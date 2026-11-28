@@ -9,7 +9,7 @@
       slug: 'taza-navidad-papa-noel',
       nombre: 'Taza Navideña Papá Noel',
       precio: 59.90,
-      reserva: 20.00,
+      reserva: 30.00,
       fecha: '10 de Diciembre',
       imagen: '/imagenes/Artesanitas/reservas_navidad_2026/Taza_navidad_papa_noel_1.jpeg',
       descripcion: 'Hermosa taza artesanal con la figura de Papá Noel modelada y pintada a mano en cerámica fina, edición especial de Navidad.'
@@ -18,7 +18,7 @@
       slug: 'taza-muneco-de-nieve',
       nombre: 'Taza Muñeco de Nieve',
       precio: 59.90,
-      reserva: 20.00,
+      reserva: 30.00,
       fecha: '10 de Diciembre',
       imagen: '/imagenes/Artesanitas/reservas_navidad_2026/Taza_muneco_de_nieve_1.jpeg',
       descripcion: 'Taza artesanal con detalles de Muñeco de Nieve modelado y pintado a mano en cerámica de alta temperatura.'
@@ -27,7 +27,7 @@
       slug: 'taza-arbolito-chocolatosa',
       nombre: 'Taza Arbolito Chocolatosa',
       precio: 59.90,
-      reserva: 20.00,
+      reserva: 30.00,
       fecha: '10 de Diciembre',
       imagen: '/imagenes/Artesanitas/reservas_navidad_2026/Taza_arbolito_Chocolatosa.jpeg',
       descripcion: 'Hermosa taza artesanal con relieve de árbol de Navidad en tono chocolate cálido, modelada y pintada a mano.'
@@ -36,7 +36,7 @@
       slug: 'taza-arbolito-rosa',
       nombre: 'Taza Arbolito Rosa',
       precio: 59.90,
-      reserva: 20.00,
+      reserva: 30.00,
       fecha: '10 de Diciembre',
       imagen: '/imagenes/Artesanitas/reservas_navidad_2026/Taza_arbolito_Rosa.jpeg',
       descripcion: 'Delicado diseño artesanal con relieve de árbol de Navidad en tono rosa pastel, modelada y esmaltada a mano.'
@@ -55,7 +55,7 @@
       slug: 'taza-van-gogh',
       nombre: 'Taza Van Gogh',
       precio: 69.00,
-      reserva: 20.00,
+      reserva: 30.00,
       fecha: '10 de Diciembre',
       imagen: '/imagenes/Artesanitas/Fotos/Taza_Van_Gogh_0.jpeg',
       descripcion: 'Cerámica pintada a mano inspirada en el arte de Van Gogh.'
@@ -64,7 +64,7 @@
       slug: 'azucarera-van-gogh',
       nombre: 'Azucarera Van Gogh',
       precio: 65.00,
-      reserva: 20.00,
+      reserva: 30.00,
       fecha: '10 de Diciembre',
       imagen: '/imagenes/Artesanitas/Fotos/Azucarera_Van_Gogh_0.jpeg',
       descripcion: 'Inspirada en las pinceladas de Van Gogh, azucarera de cerámica pintada a mano que aporta arte y elegancia a tu mesa.'
@@ -73,7 +73,7 @@
       slug: 'vasito-van-gogh',
       nombre: 'Vasito Van Gogh',
       precio: 59.00,
-      reserva: 20.00,
+      reserva: 30.00,
       fecha: '10 de Diciembre',
       imagen: '/imagenes/Artesanitas/Fotos/vasito_van_gogh_0.jpeg',
       descripcion: 'Disfruta tus bebidas favoritas en este vasito de cerámica pintado a mano inspirado en la obra de Van Gogh.'
@@ -82,7 +82,7 @@
       slug: 'taza-piston-cup',
       nombre: 'Taza Piston Cup',
       precio: 59.00,
-      reserva: 20.00,
+      reserva: 30.00,
       fecha: '10 de Diciembre',
       imagen: '/imagenes/Artesanitas/Fotos/Taza_Piston_1.jpeg',
       descripcion: 'Taza de cerámica artesanal temática de Cars inspirada en la Piston Cup, modelada y pintada a mano.'
@@ -92,7 +92,7 @@
       slug: 'taza-rapunzel-morada-sin-plato',
       nombre: 'Taza Rapunzel Morada (sin plato)',
       precio: 65.00,
-      reserva: 20.00,
+      reserva: 30.00,
       fecha: '10 de Diciembre',
       imagen: '/imagenes/Artesanitas/Fotos/Taza_Rapunzel_Morada_sinplato_1.jpeg',
       descripcion: 'Pieza artesanal inspirada en Rapunzel, en color morado entero (sin plato), modelada y pintada a mano.'
@@ -101,7 +101,7 @@
       slug: 'taza-rapunzel-rosa-flamenco-sin-plato',
       nombre: 'Taza Rapunzel Rosa Flamenco (sin plato)',
       precio: 65.00,
-      reserva: 20.00,
+      reserva: 30.00,
       fecha: '10 de Diciembre',
       imagen: '/imagenes/Artesanitas/Fotos/Taza_Rapunzel_RosaFlamenco_sinplato_1.jpeg',
       descripcion: 'Pieza artesanal inspirada en Rapunzel, en tono rosa flamenco entero (sin plato), modelada y pintada a mano.'
@@ -110,7 +110,7 @@
       slug: 'taza-rapunzel-palo-rosa-sin-plato',
       nombre: 'Taza Rapunzel Palo Rosa (sin plato)',
       precio: 65.00,
-      reserva: 20.00,
+      reserva: 30.00,
       fecha: '10 de Diciembre',
       imagen: '/imagenes/Artesanitas/Fotos/Taza_Rapunzel_Palo_Rosa_sin_plato_1.jpeg',
       descripcion: 'Pieza artesanal inspirada en Rapunzel, en tono palo rosa entero (sin plato), modelada y pintada a mano.'
@@ -119,7 +119,7 @@
       slug: 'taza-stich',
       nombre: 'Taza Stich',
       precio: 65.00,
-      reserva: 20.00,
+      reserva: 30.00,
       fecha: '10 de Diciembre',
       imagen: '/imagenes/Artesanitas/Fotos/taza_stich_2.jpeg',
       descripcion: 'Taza de cerámica artesanal temática de Stich pintada a mano con detalle "OHANA", modelada en cerámica fina.'
@@ -128,7 +128,7 @@
       slug: 'taza-stich',
       nombre: 'Taza Stich',
       precio: 65.00,
-      reserva: 20.00,
+      reserva: 30.00,
       fecha: '10 de Diciembre',
       imagen: '/imagenes/Artesanitas/Fotos/taza_stich_2.jpeg',
       descripcion: 'Taza de cerámica artesanal temática de Stich pintada a mano con detalle "OHANA", modelada en cerámica fina.'
@@ -138,7 +138,7 @@
       slug: 'taza-rapunzel-morada-lineas',
       nombre: 'Taza Rapunzel Morada con líneas',
       precio: 69.90,
-      reserva: 20.00,
+      reserva: 30.00,
       fecha: '10 de Diciembre',
       imagen: '/imagenes/Artesanitas/Fotos/taza_Rapunzel_Morada_con_lineas_1.jpeg',
       descripcion: 'Pieza artesanal inspirada en Rapunzel en color morado con líneas texturizadas, modelada y pintada a mano.'
@@ -147,7 +147,7 @@
       slug: 'taza-rapunzel-palo-rosa-lineas',
       nombre: 'Taza Rapunzel Palo Rosa con líneas',
       precio: 69.90,
-      reserva: 20.00,
+      reserva: 30.00,
       fecha: '10 de Diciembre',
       imagen: '/imagenes/Artesanitas/Fotos/Taza_Rapunzel_PaloRosa_con-lineas_1.jpeg',
       descripcion: 'Pieza artesanal inspirada en Rapunzel en color palo rosa con líneas texturizadas, modelada y pintada a mano.'
@@ -157,7 +157,7 @@
       slug: 'taza-rapunzel-morada-plato',
       nombre: 'Taza Rapunzel Morada + plato',
       precio: 89.90,
-      reserva: 20.00,
+      reserva: 30.00,
       fecha: '10 de Diciembre',
       imagen: '/imagenes/Artesanitas/Fotos/Taza_Rapunzel_Morada_con_plato_1.jpeg',
       descripcion: 'Set de Taza Rapunzel morada + platito a juego modelado y esmaltado a mano.'
@@ -166,7 +166,7 @@
       slug: 'taza-rapunzel-moradito',
       nombre: 'Taza Rapunzel Moradito',
       precio: 95.00,
-      reserva: 20.00,
+      reserva: 30.00,
       fecha: '10 de Diciembre',
       imagen: '/imagenes/Artesanitas/Fotos/Taza Rapunzel Moradito 95.jpeg',
       descripcion: 'Taza Rapunzel morada con platito, con esmalte morado vibrante.'
@@ -175,7 +175,7 @@
       slug: 'taza-rapunzel-palo-rosa-plato',
       nombre: 'Taza Rapunzel Palo Rosa + plato',
       precio: 89.90,
-      reserva: 20.00,
+      reserva: 30.00,
       fecha: '10 de Diciembre',
       imagen: '/imagenes/Artesanitas/Fotos/Taza_Rapunzel_PaloRosa_Con-Plato_1.jpeg',
       descripcion: 'Set de Taza Rapunzel palo rosa + platito a juego modelado y esmaltado a mano.'
@@ -184,7 +184,7 @@
       slug: 'taza-rapunzel-morada-lineas-plato',
       nombre: 'Taza Rapunzel Morada con líneas + plato',
       precio: 99.00,
-      reserva: 20.00,
+      reserva: 30.00,
       fecha: '10 de Diciembre',
       imagen: '/imagenes/Artesanitas/Fotos/Taza_Rapunzel_Morada_con_lineas_y_plato_1.jpeg',
       descripcion: 'Set exclusivo de Taza Rapunzel morada con líneas texturizadas + platito artesanal a juego.'
@@ -193,7 +193,7 @@
       slug: 'taza-rapunzel-palo-rosa-lineas-plato',
       nombre: 'Taza Rapunzel Palo Rosa con líneas + plato',
       precio: 99.00,
-      reserva: 20.00,
+      reserva: 30.00,
       fecha: '10 de Diciembre',
       imagen: '/imagenes/Artesanitas/Fotos/Taza_Rapunzel_PaloRosa_con_lineas_y_plato_1.jpeg',
       descripcion: 'Set exclusivo de Taza Rapunzel palo rosa con líneas texturizadas + platito artesanal a juego.'
@@ -202,7 +202,7 @@
       slug: 'taza-rapunzel-morada-sin-plato',
       nombre: 'Taza Rapunzel Morada (sin plato)',
       precio: 65.00,
-      reserva: 20.00,
+      reserva: 30.00,
       fecha: '10 de Diciembre',
       imagen: '/imagenes/Artesanitas/Fotos/Taza_Rapunzel_Morada_sinplato_1.jpeg',
       descripcion: 'Pieza artesanal inspirada en Rapunzel, en color morado entero (sin plato), modelada y pintada a mano.'
@@ -211,7 +211,7 @@
       slug: 'palo-rosa-lb',
       nombre: 'Palo Rosa LB (Colección Rapunzel)',
       precio: 69.00,
-      reserva: 20.00,
+      reserva: 30.00,
       fecha: '10 de Diciembre',
       imagen: '/imagenes/Artesanitas/Fotos/Taza_Rapunzel_PaloRosa_con-lineas_1.jpeg',
       descripcion: 'Taza artesanal con líneas texturizadas en tono palo rosa, acabado único hecho a mano.'
@@ -220,7 +220,7 @@
       slug: 'taza-rapunzel-palo-rosa-sin-plato',
       nombre: 'Taza Rapunzel Palo Rosa (sin plato)',
       precio: 65.00,
-      reserva: 20.00,
+      reserva: 30.00,
       fecha: '10 de Diciembre',
       imagen: '/imagenes/Artesanitas/Fotos/Taza_Rapunzel_Palo_Rosa_sin_plato_1.jpeg',
       descripcion: 'Taza artesanal en color palo rosa entero, acabado suave y diseño elegante.'
@@ -229,7 +229,7 @@
       slug: 'taza-rapunzel-morada-sin-plato',
       nombre: 'Taza Rapunzel Morada (sin plato)',
       precio: 65.00,
-      reserva: 20.00,
+      reserva: 30.00,
       fecha: '10 de Diciembre',
       imagen: '/imagenes/Artesanitas/Fotos/Taza_Rapunzel_Morada_sinplato_1.jpeg',
       descripcion: 'Taza artesanal en color morado entero, modelada con esmalte satinado.'
@@ -238,7 +238,7 @@
       slug: 'taza-rapunzel-morada-lineas',
       nombre: 'Taza Rapunzel Morada con líneas',
       precio: 69.90,
-      reserva: 20.00,
+      reserva: 30.00,
       fecha: '10 de Diciembre',
       imagen: '/imagenes/Artesanitas/Fotos/taza_Rapunzel_Morada_con_lineas_1.jpeg',
       descripcion: 'Taza artesanal morada con líneas texturizadas en relieve.'
@@ -247,7 +247,7 @@
       slug: 'vasito-van-gogh',
       nombre: 'Vasito Van Gogh',
       precio: 59.00,
-      reserva: 20.00,
+      reserva: 30.00,
       fecha: '10 de Diciembre',
       imagen: '/imagenes/Artesanitas/Fotos/vasito_van_gogh_0.jpeg',
       descripcion: 'Vasito de cerámica inspirado en Van Gogh, ideal para café, té o infusiones especiales.'
@@ -256,7 +256,7 @@
       slug: 'taza-piston-cup',
       nombre: 'Taza Copa Pistón',
       precio: 59.00,
-      reserva: 20.00,
+      reserva: 30.00,
       fecha: '10 de Diciembre',
       imagen: '/imagenes/Artesanitas/Fotos/Taza_Piston_1.jpeg',
       descripcion: 'Taza de cerámica artesanal temática inspirada en la Copa Pistón, modelada y esmaltada a mano.'
@@ -443,7 +443,7 @@
               slug: item.slug,
               nombre: item.nombre || item.slug,
               precio: Number(item.precio) || 59.90,
-              reserva: Number(item.reserva) || 20.00,
+              reserva: Math.max(30.00, Number(item.reserva) || 30.00),
               fecha: '10 de Diciembre',
               imagen: item.imagen || '/imagenes/Artesanitas/logo_artesanitas.peru.jpg',
               descripcion: item.descripcion || 'Pieza artesanal modelada y pintada a mano por Artesanitas Perú.'
@@ -454,7 +454,7 @@
             slug: finalProd.slug,
             nombre: finalProd.nombre,
             precio: Number(finalProd.precio) || Number(item.precio) || 59.90,
-            reserva: Number(finalProd.reserva) || Number(item.reserva) || 20.00,
+            reserva: Math.max(30.00, Number(finalProd.reserva) || Number(item.reserva) || 30.00),
             cantidad: cant,
             imagen: finalProd.imagen || item.imagen || '/imagenes/Artesanitas/logo_artesanitas.peru.jpg',
             descripcion: finalProd.descripcion || item.descripcion || ''
@@ -517,7 +517,7 @@
         slug: prod.slug,
         nombre: prod.nombre,
         precio: Number(prod.precio) || 0,
-        reserva: Number(prod.reserva) || 20.00,
+        reserva: Number(prod.reserva) || 30.00,
         cantidad: cant,
         imagen: prod.imagen,
         descripcion: prod.descripcion || ''
@@ -683,7 +683,7 @@
       if (totalPiezas > 0) {
         badgeReserva.textContent = `Reserva con S/ ${totalReserva.toFixed(2)} por Plin`;
       } else {
-        badgeReserva.textContent = 'Reserva con S/ 20 por Plin';
+        badgeReserva.textContent = 'Reserva desde S/ 30 por Plin';
       }
     }
 
@@ -714,7 +714,7 @@
 
     const qrMontoTxt = document.getElementById('qr-monto-reserva-txt');
     if (qrMontoTxt) {
-      qrMontoTxt.textContent = totalReserva > 0 ? `S/ ${totalReserva.toFixed(2)}` : 'S/ 20.00';
+      qrMontoTxt.textContent = totalReserva > 0 ? `S/ ${totalReserva.toFixed(2)}` : 'S/ 30.00';
     }
 
     const dropzoneHint = document.getElementById('dropzone-hint-txt');
@@ -1111,7 +1111,7 @@
 
     const rowsHtml = items.map(it => {
       const sub = (Number(it.precio || 0) * Number(it.cantidad || 1)).toFixed(2);
-      const mod = (it.modalidad === 'compra_directa' || Number(it.reserva) >= Number(it.precio)) ? 'Compra Directa (100%)' : 'Preventa (Reserva S/ 20)';
+      const mod = (it.modalidad === 'compra_directa' || Number(it.reserva) >= Number(it.precio)) ? 'Compra Directa (100%)' : 'Preventa (Reserva S/ 30)';
       return '<tr>' +
         '<td style="padding:10px;border-bottom:1px solid #EBE5DE;"><strong>' + escapeHtml(it.nombre || '') + '</strong><br><span style="font-size:11px;color:#8C7A6B;font-family:monospace;">' + (it.sku ? 'SKU: ' + escapeHtml(it.sku) + ' · ' : '') + mod + '</span></td>' +
         '<td style="padding:10px;border-bottom:1px solid #EBE5DE;text-align:center;font-weight:bold;">' + Number(it.cantidad || 1) + '</td>' +
@@ -1334,7 +1334,7 @@
             slug: p.slug,
             nombre: p.nombre || prev.nombre || p.slug,
             precio: precioFinal || prev.precio || 59.90,
-            reserva: 20.00,
+            reserva: 30.00,
             fecha: p.fecha_entrega_estimada ? String(p.fecha_entrega_estimada).slice(0, 10) : (prev.fecha || '10 de Diciembre'),
             imagen: (Array.isArray(p.imagenes) && p.imagenes[0]) || prev.imagen || '/imagenes/Artesanitas/logo_artesanitas.peru.jpg',
             descripcion: p.descripcion || prev.descripcion || 'Pieza artesanal modelada y pintada a mano.'

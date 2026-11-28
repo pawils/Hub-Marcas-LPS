@@ -1099,7 +1099,7 @@
     en_produccion: '4. En Pintura / Acabados',
     recibido_taller: '5. Listo en Taller Artesanitas (QA OK)',
     enviado: '6. Enviado (Shalom / Courier)',
-    entregado: '7. Entregado al Cliente',
+    entregado: '7. Despachado / Entregado',
     post_venta: '8. Post-Venta Completada',
     cancelado: 'Cancelado'
   };
@@ -1151,26 +1151,30 @@
   }
 
   function updatePedidosVistaButtons(activosCount, archivadosCount) {
+    const totalCount = activosCount + archivadosCount;
     const btnAct = document.getElementById('btn-pedidos-vista-activos');
     const btnArc = document.getElementById('btn-pedidos-vista-archivados');
     const btnTod = document.getElementById('btn-pedidos-vista-todos');
     const cAct = document.getElementById('count-pedidos-activos');
     const cArc = document.getElementById('count-pedidos-archivados');
+    const cTod = document.getElementById('count-pedidos-todos');
     const resEl = document.getElementById('pedidos-vista-resumen');
     if (cAct) cAct.textContent = activosCount;
     if (cArc) cArc.textContent = archivadosCount;
+    if (cTod) cTod.textContent = totalCount;
 
-    const activeCls = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-[#4A3C31] text-white transition-colors inline-flex items-center gap-1.5 cursor-pointer';
-    const idleCls = 'px-3.5 py-2 rounded-xl text-xs font-semibold text-[#8C7A6B] hover:text-[#4A3C31] hover:bg-[#F9F6F0] transition-colors inline-flex items-center gap-1.5 cursor-pointer';
+    const activeCls = 'px-3.5 py-2 rounded-lg text-xs font-bold bg-[#4A3C31] text-white transition-all inline-flex items-center gap-2 cursor-pointer shadow-2xs';
+    const idleCls = 'px-3.5 py-2 rounded-lg text-xs font-semibold text-[#8C7A6B] hover:text-[#4A3C31] hover:bg-[#F9F6F0] transition-all inline-flex items-center gap-1.5 cursor-pointer';
     if (btnAct) btnAct.className = pedidosVistaFiltro === 'activos' ? activeCls : idleCls;
     if (btnArc) btnArc.className = pedidosVistaFiltro === 'archivados' ? activeCls : idleCls;
     if (btnTod) btnTod.className = pedidosVistaFiltro === 'todos' ? activeCls : idleCls;
     if (cAct) cAct.className = pedidosVistaFiltro === 'activos' ? 'bg-white/20 text-white text-[10px] px-1.5 py-0.5 rounded-full font-extrabold' : 'bg-[#F1EDE7] text-[#4A3C31] text-[10px] px-1.5 py-0.5 rounded-full font-bold';
     if (cArc) cArc.className = pedidosVistaFiltro === 'archivados' ? 'bg-white/20 text-white text-[10px] px-1.5 py-0.5 rounded-full font-extrabold' : 'bg-[#F1EDE7] text-[#4A3C31] text-[10px] px-1.5 py-0.5 rounded-full font-bold';
+    if (cTod) cTod.className = pedidosVistaFiltro === 'todos' ? 'bg-white/20 text-white text-[10px] px-1.5 py-0.5 rounded-full font-extrabold' : 'bg-[#F1EDE7] text-[#4A3C31] text-[10px] px-1.5 py-0.5 rounded-full font-bold';
     if (resEl) {
       resEl.textContent = pedidosVistaFiltro === 'activos'
-        ? `Mostrando ${activosCount} órdenes por entregar`
-        : (pedidosVistaFiltro === 'archivados' ? `Mostrando ${archivadosCount} órdenes despachadas / archivadas` : `Mostrando ${pedidosCache.length} órdenes en total`);
+        ? `Cola activa: ${activosCount} ${activosCount === 1 ? 'orden pendiente de entrega' : 'órdenes pendientes de entrega'}`
+        : (pedidosVistaFiltro === 'archivados' ? `Historial: ${archivadosCount} ${archivadosCount === 1 ? 'orden despachada / archivada' : 'órdenes despachadas / archivadas'}` : `Vista global: ${totalCount} órdenes registradas`);
     }
   }
 
@@ -1254,118 +1258,139 @@
       const estadoOpts = Object.keys(ESTADO_PEDIDO_LABELS).map(k =>
         `<option value="${k}" ${p.estado_pedido === k ? 'selected' : ''}>${ESTADO_PEDIDO_LABELS[k]}</option>`).join('');
 
+      const codOrden = p.codigo_pedido || ('DAP-' + p.id);
+      const waTrackingUrl = `https://wa.me/51${cleanPhone}?text=${encodeURIComponent(`Hola ${p.nombre}! Te escribimos de Artesanitas Perú. El estado de tu pedido (${codOrden}) es: ${ESTADO_PEDIDO_LABELS[p.estado_pedido] || p.estado_pedido}${p.ciudad_destino ? ' con destino a ' + p.ciudad_destino : ''}${p.fecha_entrega ? ' (Entrega estimada: ' + String(p.fecha_entrega).slice(0, 10) + ')' : ''}${p.guia_envio ? '. Tu guía ' + (p.empresa_envio || 'Shalom') + ' es: ' + p.guia_envio : ''}. Puedes rastrearlo en vivo aquí: ${window.location.origin}/seguimiento?codigo=${p.codigo_pedido || ''}`)}`;
+
       return `
-        <tr class="border-b border-[#F1EDE7] last:border-0 hover:bg-[#F9F6F0]/40 transition-colors">
-          <td data-label="Orden / Cliente" class="px-4 py-3 align-top">
-            <div class="inline-flex items-center bg-[#4A3C31] text-[#F9F6F0] font-mono font-bold text-[10px] px-2 py-0.5 rounded-md mb-1 whitespace-nowrap">
-              ${escapeHtml(p.codigo_pedido || ('DAP-' + p.id))}
+        <tr class="border-b border-[#F1EDE7] last:border-0 hover:bg-[#F9F6F0]/50 transition-colors">
+          <td data-label="Orden & Cliente" class="px-4 py-3.5 align-top">
+            <div class="flex items-center gap-1.5 mb-1 whitespace-nowrap">
+              <span class="inline-flex items-center bg-[#4A3C31] text-[#F9F6F0] font-mono font-bold text-[10px] px-2 py-0.5 rounded-md tracking-wide">
+                ${escapeHtml(codOrden)}
+              </span>
+              <span class="text-[10px] text-[#8C7A6B] font-medium">${registradoEl}</span>
             </div>
             <div class="font-bold text-[#4A3C31] text-xs sm:text-sm leading-snug">${escapeHtml(p.nombre)}</div>
-            <div class="text-[11px] text-[#8C7A6B] font-mono whitespace-nowrap">DNI: ${escapeHtml(p.dni)} · ${registradoEl}</div>
+            <div class="text-[11px] text-[#8C7A6B] font-mono whitespace-nowrap mt-0.5">DNI: ${escapeHtml(p.dni)}</div>
           </td>
-          <td data-label="Contacto" class="px-3 py-3 align-top whitespace-nowrap">
-            <a href="https://wa.me/51${cleanPhone}" target="_blank" rel="noreferrer"
-              class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#008f6b] hover:underline bg-[#00D09C]/10 px-2.5 py-1 rounded-lg whitespace-nowrap">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5 shrink-0"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-              <span>${escapeHtml(p.whatsapp)}</span>
-            </a>
+          <td data-label="Contacto & CX" class="px-3 py-3.5 align-top whitespace-nowrap">
+            <div class="flex flex-col items-start gap-1.5">
+              <a href="https://wa.me/51${cleanPhone}" target="_blank" rel="noreferrer"
+                class="inline-flex items-center gap-1.5 text-xs font-bold text-[#008f6b] hover:bg-[#00D09C]/20 bg-[#00D09C]/10 border border-[#008f6b]/20 px-2.5 py-1 rounded-lg transition-colors whitespace-nowrap"
+                title="Abrir chat directo de WhatsApp">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5 shrink-0"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                <span>${escapeHtml(p.whatsapp)}</span>
+              </a>
+              <a href="${waTrackingUrl}" target="_blank" rel="noreferrer"
+                class="inline-flex items-center gap-1 text-[10px] font-semibold text-[#8C7A6B] hover:text-[#008f6b] hover:underline whitespace-nowrap"
+                title="Enviar actualización de estado y link de rastreo en vivo al cliente">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3 h-3 text-[#B87352] shrink-0"><path d="M22 2 11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                <span>Notificar estado + tracking</span>
+              </a>
+            </div>
           </td>
-          <td data-label="Logística / Destino" class="px-3 py-3 text-xs align-top max-w-[230px]">
-            ${esLocal ? `
-              <span class="inline-flex items-center gap-1 bg-[#00D09C]/10 text-[#008f6b] text-[11px] font-bold px-2 py-0.5 rounded-md mb-0.5 whitespace-nowrap">
-                Recojo en Local
-              </span>
-              <span class="font-semibold text-[#4A3C31] block">Taller Trujillo (Gratis)</span>
-            ` : `
-              <span class="inline-flex items-center gap-1 bg-[#742284]/10 text-[#742284] text-[11px] font-bold px-2 py-0.5 rounded-md mb-0.5 whitespace-nowrap">
-                Envío Shalom
-              </span>
-              <span class="font-semibold text-[#4A3C31] block leading-snug">${escapeHtml(p.sede_shalom)}</span>
-            `}
-            ${p.direccion_adicional ? `<span class="text-[#8C7A6B] text-[11px] block leading-snug">${escapeHtml(p.direccion_adicional)}</span>` : ''}
+          <td data-label="Logística & Destino" class="px-3 py-3.5 text-xs align-top max-w-[235px]">
+            <div class="space-y-1">
+              ${esLocal ? `
+                <span class="inline-flex items-center gap-1 bg-[#00D09C]/10 text-[#008f6b] border border-[#008f6b]/20 text-[10px] font-bold px-2 py-0.5 rounded-md whitespace-nowrap">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3 h-3 shrink-0"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                  <span>Recojo en Local</span>
+                </span>
+                <span class="font-semibold text-[#4A3C31] block leading-snug">Taller Trujillo (Gratis)</span>
+              ` : `
+                <span class="inline-flex items-center gap-1 bg-[#742284]/10 text-[#742284] border border-[#742284]/20 text-[10px] font-bold px-2 py-0.5 rounded-md whitespace-nowrap">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3 h-3 shrink-0"><rect width="16" height="13" x="1" y="3"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                  <span>Agencia Shalom</span>
+                </span>
+                <span class="font-semibold text-[#4A3C31] block leading-snug">${escapeHtml(p.sede_shalom)}</span>
+              `}
+              ${p.direccion_adicional ? `<span class="text-[#8C7A6B] text-[11px] block leading-snug">${escapeHtml(p.direccion_adicional)}</span>` : ''}
+              ${p.guia_envio ? `<span class="inline-flex items-center gap-1 text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-[#742284]/10 text-[#742284]">Guía: ${escapeHtml(p.guia_envio)}</span>` : ''}
+            </div>
           </td>
-          <td data-label="Ítems / Entrega" class="px-3 py-3 text-xs align-top min-w-[200px]">
+          <td data-label="Ítems & Entrega" class="px-3 py-3.5 text-xs align-top min-w-[210px]">
             ${p.items && Array.isArray(p.items) && p.items.length > 0 ? `
-              <div class="space-y-1">
+              <div class="space-y-1.5">
                 ${p.items.map(it => `
-                  <div class="flex items-center gap-1.5">
-                    <span class="bg-[#B87352]/15 text-[#B87352] font-extrabold text-[11px] px-1.5 py-0.5 rounded-md border border-[#B87352]/30 shrink-0">${it.cantidad}x</span>
-                    <strong class="text-[#B87352] leading-snug">${escapeHtml(it.nombre)}</strong>
+                  <div class="flex items-start gap-1.5">
+                    <span class="bg-[#B87352]/15 text-[#B87352] font-extrabold text-[10px] px-1.5 py-0.5 rounded-md border border-[#B87352]/30 shrink-0 mt-0.5 leading-none">${it.cantidad}x</span>
+                    <strong class="text-[#4A3C31] font-bold leading-snug">${escapeHtml(it.nombre)}</strong>
                   </div>
                 `).join('')}
               </div>
             ` : `
-              <div class="flex items-center gap-1.5">
-                ${p.cantidad && Number(p.cantidad) > 1 ? `<span class="bg-[#B87352]/15 text-[#B87352] font-extrabold text-[11px] px-1.5 py-0.5 rounded-md border border-[#B87352]/30 shrink-0">${p.cantidad}x</span>` : '<span class="bg-[#B87352]/15 text-[#B87352] font-extrabold text-[11px] px-1.5 py-0.5 rounded-md border border-[#B87352]/30 shrink-0">1x</span>'}
-                <strong class="text-[#B87352] leading-snug">${escapeHtml(p.producto_nombre)}</strong>
+              <div class="flex items-start gap-1.5">
+                <span class="bg-[#B87352]/15 text-[#B87352] font-extrabold text-[10px] px-1.5 py-0.5 rounded-md border border-[#B87352]/30 shrink-0 mt-0.5 leading-none">${p.cantidad && Number(p.cantidad) > 1 ? `${p.cantidad}x` : '1x'}</span>
+                <strong class="text-[#4A3C31] font-bold leading-snug">${escapeHtml(p.producto_nombre)}</strong>
               </div>
             `}
-            <div class="text-[11px] text-[#8C7A6B] mt-1 whitespace-nowrap">
-              Entrega: <strong class="text-[#4A3C31]">${fechaEntrega}</strong> · <span class="text-[#742284] font-semibold">${esLocal ? 'S/ 0.00' : `Flete S/ ${Number(p.costo_envio).toFixed(2)}`}</span>
+            <div class="inline-flex items-center gap-1.5 text-[11px] text-[#8C7A6B] bg-[#F9F6F0] border border-[#EBE5DE] px-2 py-0.5 rounded-md mt-2 whitespace-nowrap">
+              <span>Entrega: <strong class="text-[#4A3C31]">${fechaEntrega}</strong></span>
+              <span>·</span>
+              <span class="text-[#742284] font-semibold">${esLocal ? 'Flete S/ 0.00' : `Flete S/ ${Number(p.costo_envio).toFixed(2)}`}</span>
             </div>
           </td>
-          <td data-label="Finanzas & IA" class="px-3 py-3 space-y-1 align-top whitespace-nowrap">
-            <select data-id="${p.id}" class="select-pedido-pago text-xs font-medium px-2.5 py-1 rounded-lg border-0 ${PAGO_CLASSES[p.estado_pago] || ''}">
-              ${pagoOpts}
-            </select>
-            <div class="text-[11px] text-[#4A3C31] font-medium mt-1">
-              Pagado: <strong>S/ ${Number(p.monto_pagado).toFixed(2)}</strong> de S/ ${Number(p.producto_precio).toFixed(2)}
-            </div>
-            ${Number(p.saldo_pendiente) > 0
-              ? `<div class="text-[10px] font-semibold text-red-600">Saldo pendiente: S/ ${Number(p.saldo_pendiente).toFixed(2)}</div>`
-              : `<div class="text-[10px] font-semibold text-green-700">Producto pagado 100%</div>`}
-            ${(() => {
-              const verif = p.voucher_verificacion_ia || 'pendiente';
-              const op = p.voucher_nro_operacion ? `Op #${escapeHtml(p.voucher_nro_operacion)}` : 'Sin N° Op';
-              const mDet = p.voucher_monto_detectado !== null && p.voucher_monto_detectado !== undefined
-                ? ` · S/ ${Number(p.voucher_monto_detectado).toFixed(2)}`
-                : '';
-              const ent = p.voucher_entidad_detectada ? ` (${escapeHtml(p.voucher_entidad_detectada)})` : '';
-              if (verif === 'verificado') {
-                return `<div class="inline-block text-[10px] font-bold bg-green-50 text-green-800 border border-green-200 px-2 py-0.5 rounded-md">IA Verificado: ${op}${mDet}${ent} (OK)</div>`;
-              }
-              if (verif === 'duplicado') {
-                return `<div class="inline-block text-[10px] font-extrabold bg-red-100 text-red-800 border border-red-300 px-2 py-0.5 rounded-md">ALERTA IA: Voucher Duplicado (${op})</div>`;
-              }
-              if (verif === 'monto_difiere') {
-                return `<div class="inline-block text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-md">OBSERVACIÓN IA: Monto difiere (${op}${mDet})</div>`;
-              }
-              return `<div class="inline-block text-[10px] font-medium bg-[#F1EDE7] text-[#8C7A6B] px-2 py-0.5 rounded-md">IA: ${p.voucher_nro_operacion ? op + mDet : 'Pendiente validación'}</div>`;
-            })()}
-            ${p.tiene_comprobante ? `
-              <div>
-                <button type="button" data-ver-voucher="${p.id}"
-                  class="btn-ver-voucher inline-flex items-center gap-1 text-[10px] font-bold text-[#007A78] hover:underline cursor-pointer">
-                  <span class="flex items-center gap-1.5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg> Ver / Auditar voucher</span>
-                </button>
+          <td data-label="Finanzas & IA" class="px-3 py-3.5 align-top whitespace-nowrap">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-1.5">
+                <select data-id="${p.id}" class="select-pedido-pago text-xs font-bold px-2.5 py-1 rounded-lg border-0 cursor-pointer ${PAGO_CLASSES[p.estado_pago] || ''}">
+                  ${pagoOpts}
+                </select>
+                ${p.tiene_comprobante ? `
+                  <button type="button" data-ver-voucher="${p.id}"
+                    class="btn-ver-voucher inline-flex items-center gap-1 text-[10px] font-bold text-[#007A78] bg-[#007A78]/10 hover:bg-[#007A78]/20 px-2 py-1 rounded-lg transition-colors cursor-pointer"
+                    title="Ver y auditar captura del comprobante de pago">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3 h-3 shrink-0"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                    <span>Voucher</span>
+                  </button>
+                ` : ''}
               </div>
-            ` : ''}
+              <div class="text-[11px] text-[#4A3C31] font-medium">
+                Abonado: <strong class="text-[#008f6b]">S/ ${Number(p.monto_pagado).toFixed(2)}</strong> <span class="text-[#8C7A6B]">de S/ ${Number(p.producto_precio).toFixed(2)}</span>
+              </div>
+              <div>
+                ${Number(p.saldo_pendiente) > 0
+                  ? `<span class="inline-block text-[10px] font-bold text-[#B87352] bg-[#B87352]/10 border border-[#B87352]/25 px-2 py-0.5 rounded-md">Por cobrar: S/ ${Number(p.saldo_pendiente).toFixed(2)}</span>`
+                  : `<span class="inline-block text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">Pagado 100%</span>`}
+              </div>
+              <div>
+                ${(() => {
+                  const verif = p.voucher_verificacion_ia || 'pendiente';
+                  const op = p.voucher_nro_operacion ? `Op #${escapeHtml(p.voucher_nro_operacion)}` : 'Sin N° Op';
+                  const mDet = p.voucher_monto_detectado !== null && p.voucher_monto_detectado !== undefined
+                    ? ` · S/ ${Number(p.voucher_monto_detectado).toFixed(2)}`
+                    : '';
+                  const ent = p.voucher_entidad_detectada ? ` (${escapeHtml(p.voucher_entidad_detectada)})` : '';
+                  if (verif === 'verificado') {
+                    return `<span class="inline-block text-[10px] font-bold bg-green-50 text-green-800 border border-green-200 px-2 py-0.5 rounded-md">IA OK: ${op}${mDet}${ent}</span>`;
+                  }
+                  if (verif === 'duplicado') {
+                    return `<span class="inline-block text-[10px] font-extrabold bg-red-100 text-red-800 border border-red-300 px-2 py-0.5 rounded-md">ALERTA IA: Duplicado (${op})</span>`;
+                  }
+                  if (verif === 'monto_difiere') {
+                    return `<span class="inline-block text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-md">OBS. IA: Monto difiere (${op}${mDet})</span>`;
+                  }
+                  return `<span class="inline-block text-[10px] font-medium bg-[#F1EDE7] text-[#8C7A6B] px-2 py-0.5 rounded-md">IA: ${p.voucher_nro_operacion ? op + mDet : 'Pendiente validación'}</span>`;
+                })()}
+              </div>
+            </div>
           </td>
-          <td data-label="Estado & OT" class="px-4 py-3 space-y-1.5 min-w-[260px]">
-            <select data-id="${p.id}" class="select-pedido-estado text-xs font-semibold px-2.5 py-1.5 rounded-xl border-0 w-full cursor-pointer ${ESTADO_PEDIDO_CLASSES[p.estado_pedido] || ''}">
+          <td data-label="Etapa & OT" class="px-4 py-3.5 space-y-1.5 align-top min-w-[250px]">
+            <select data-id="${p.id}" class="select-pedido-estado text-xs font-bold px-2.5 py-1.5 rounded-xl border-0 w-full cursor-pointer ${ESTADO_PEDIDO_CLASSES[p.estado_pedido] || ''}">
               ${estadoOpts}
             </select>
-            <div class="flex flex-wrap items-center gap-1 pt-0.5">
+            <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
               <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-[#F9F6F0] text-[#4A3C31] border border-[#EBE5DE]">
                 Taller: <strong>${escapeHtml(p.artesano_nombre || 'Sin asignar')}</strong>
               </span>
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${p.qa_estado === 'aprobado' ? 'bg-green-100 text-green-800' : (p.qa_estado === 'observado' ? 'bg-red-100 text-red-800' : 'bg-[#F1EDE7] text-[#8C7A6B]')}">
                 QA: ${p.qa_estado === 'aprobado' ? 'OK' : (p.qa_estado === 'observado' ? 'Obs.' : 'Pend.')}
               </span>
-              ${p.guia_envio ? `<span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-[#742284]/10 text-[#742284]">Guía: ${escapeHtml(p.guia_envio)}</span>` : ''}
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
               <button type="button" data-toggle-ot="${p.id}"
-                class="btn-toggle-ot-pedido inline-flex items-center gap-1 text-[11px] font-bold text-[#4A3C31] bg-[#F9F6F0] hover:bg-[#EBE5DE] px-2.5 py-1 rounded-lg border border-[#D5C9BD] transition-colors cursor-pointer">
-                <span>Gestionar OT / Logística</span>
-                <span class="text-[10px]">▾</span>
+                class="btn-toggle-ot-pedido inline-flex items-center gap-1 text-[10px] font-bold text-[#4A3C31] bg-white hover:bg-[#F9F6F0] px-2 py-0.5 rounded-md border border-[#D5C9BD] transition-colors cursor-pointer ml-auto">
+                <span>OT / Guía</span>
+                <span>▾</span>
               </button>
-              <a href="https://wa.me/51${cleanPhone}?text=${encodeURIComponent(`Hola ${p.nombre}! Te escribimos de Artesanitas Perú. El estado de tu pedido (${p.codigo_pedido || ('ART-' + p.id)}) es: ${ESTADO_PEDIDO_LABELS[p.estado_pedido] || p.estado_pedido}${p.ciudad_destino ? ' con destino a ' + p.ciudad_destino : ''}${p.fecha_entrega ? ' (Entrega estimada: ' + String(p.fecha_entrega).slice(0, 10) + ')' : ''}${p.guia_envio ? '. Tu guía ' + (p.empresa_envio || 'Shalom') + ' es: ' + p.guia_envio : ''}. Puedes rastrearlo en vivo aquí: ${window.location.origin}/seguimiento?codigo=${p.codigo_pedido || ''}`)}"
-                target="_blank" rel="noreferrer"
-                class="inline-flex items-center gap-1 text-[10px] font-bold text-[#008f6b] hover:underline">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3 h-3"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-                <span>Tracking</span>
-              </a>
             </div>
             <div data-ot-panel="${p.id}" class="hidden bg-[#F9F6F0] p-3 rounded-xl border border-[#D5C9BD] space-y-2 mt-1.5 text-left shadow-inner">
               <div class="flex items-center justify-between">
@@ -1445,29 +1470,36 @@
               </div>
             </div>
           </td>
-          <td data-label="Acciones" class="px-4 py-3 text-right align-top whitespace-nowrap">
+          <td data-label="Despacho & Acciones" class="px-4 py-3.5 text-right align-top whitespace-nowrap">
             <div class="flex flex-col items-end gap-1.5">
               ${!esPedidoArchivado(p) ? `
                 <button type="button" data-despachar-id="${p.id}"
-                  class="btn-despachar-pedido bg-[#008f6b] hover:bg-[#007356] text-white text-[11px] font-bold px-2.5 py-1 rounded-lg inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
-                  title="Marcar como Despachado / Entregado y mover a Archivados">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="w-3 h-3"><polyline points="20 6 9 17 4 12"/></svg>
-                  <span>Despachado</span>
+                  class="btn-despachar-pedido group bg-white hover:bg-[#4A3C31] text-[#4A3C31] hover:text-white border border-[#4A3C31] text-[11px] font-bold px-3 py-1.5 rounded-xl inline-flex items-center gap-1.5 cursor-pointer transition-all shadow-2xs whitespace-nowrap"
+                  title="Confirmar entrega o despacho al cliente y archivar orden">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5 text-[#B87352] group-hover:text-white transition-colors shrink-0"><path d="m7.5 4.27 9 5.15M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
+                  <span>Marcar Despacho →</span>
                 </button>
               ` : `
+                <div class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-bold px-2.5 py-1 rounded-lg whitespace-nowrap">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="w-3 h-3 shrink-0"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Entregado / Archivado</span>
+                </div>
                 <button type="button" data-reactivar-id="${p.id}"
-                  class="btn-reactivar-pedido bg-[#F9F6F0] hover:bg-[#EBE5DE] text-[#4A3C31] border border-[#D5C9BD] text-[11px] font-bold px-2.5 py-1 rounded-lg inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
-                  title="Devolver a Por Entregar">
-                  <span>Reactivar</span>
+                  class="btn-reactivar-pedido text-[10px] font-bold text-[#8C7A6B] hover:text-[#4A3C31] hover:underline inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
+                  title="Devolver esta orden a la bandeja Por Entregar">
+                  <span>↺ Reactivar a Por Entregar</span>
                 </button>
               `}
-              <button type="button" data-imprimir-guia="${p.id}" class="btn-imprimir-guia-despacho text-xs font-bold text-[#007A78] hover:underline inline-flex items-center gap-1 cursor-pointer whitespace-nowrap">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3 h-3"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
-                <span>Packing Slip</span>
-              </button>
-              <button data-id="${p.id}" data-nombre="${escapeHtml(p.nombre)}" class="btn-eliminar-pedido text-xs font-medium text-red-600 hover:underline cursor-pointer whitespace-nowrap">
-                Eliminar
-              </button>
+              <div class="flex items-center justify-end gap-2.5 pt-0.5">
+                <button type="button" data-imprimir-guia="${p.id}" class="btn-imprimir-guia-despacho text-[11px] font-bold text-[#007A78] hover:underline inline-flex items-center gap-1 cursor-pointer whitespace-nowrap" title="Imprimir guía de empaque (Packing Slip)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3 h-3 shrink-0"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                  <span>Packing Slip</span>
+                </button>
+                <span class="text-[#D5C9BD]">·</span>
+                <button data-id="${p.id}" data-nombre="${escapeHtml(p.nombre)}" class="btn-eliminar-pedido text-[11px] font-medium text-[#8C7A6B] hover:text-red-600 hover:underline cursor-pointer whitespace-nowrap" title="Eliminar registro">
+                  Eliminar
+                </button>
+              </div>
             </div>
           </td>
         </tr>

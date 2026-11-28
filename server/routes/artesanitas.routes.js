@@ -188,7 +188,7 @@ router.get('/producto/:slug', async (req, res) => {
             sku: producto.sku || '1001',
             nombre: producto.nombre,
             precio: Number(producto.precio),
-            reserva: esReserva ? 20.00 : Number(producto.precio),
+            reserva: esReserva ? 30.00 : Number(producto.precio),
             modalidad: esReserva ? 'reserva' : 'compra_directa',
             imagen: mainImage
         }).replace(/</g, '\\u003c');
@@ -239,7 +239,7 @@ router.get('/producto/:slug', async (req, res) => {
             ? `<span class="bg-white/90 text-[#008f6b] text-[10px] font-bold px-2.5 py-1 rounded-full shadow">En Stock (${producto.stock_actual} disponibles)</span>`
             : (agotado
                 ? `<span class="bg-red-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-full shadow">Agotado</span>`
-                : (esReserva ? `<span class="bg-white/90 text-[#4A3C31] text-[10px] font-semibold px-2.5 py-1 rounded-full shadow">A pedido · Preventa S/ 20</span>` : `<span class="bg-white/90 text-[#007A78] text-[10px] font-bold px-2.5 py-1 rounded-full shadow">Compra Directa · Envío Inmediato</span>`))}
+                : (esReserva ? `<span class="bg-white/90 text-[#4A3C31] text-[10px] font-semibold px-2.5 py-1 rounded-full shadow">A pedido · Preventa S/ 30</span>` : `<span class="bg-white/90 text-[#007A78] text-[10px] font-bold px-2.5 py-1 rounded-full shadow">Compra Directa · Envío Inmediato</span>`))}
       </div>
     </div>
     ${dots}
@@ -251,7 +251,7 @@ router.get('/producto/:slug', async (req, res) => {
         <p class="text-2xl font-bold text-[#B87352]">${precioTexto}</p>
         ${producto.has_promo ? `<span class="text-sm line-through text-[#8C7A6B]">S/ ${Number(producto.precio_regular).toFixed(2)}</span>` : ''}
         ${esReserva
-            ? `<span class="text-xs font-semibold text-[#007A78] bg-[#007A78]/10 px-2.5 py-0.5 rounded-full">Reserva con S/ 20.00</span>`
+            ? `<span class="text-xs font-semibold text-[#007A78] bg-[#007A78]/10 px-2.5 py-0.5 rounded-full">Reserva con S/ 30.00</span>`
             : `<span class="text-xs font-semibold text-[#007A78] bg-[#007A78]/10 px-2.5 py-0.5 rounded-full">Compra Directa 100% Online</span>`}
       </div>
       <p class="text-[#8C7A6B] text-sm leading-relaxed whitespace-pre-line">${escapeHtml(producto.descripcion)}</p>
@@ -273,7 +273,7 @@ router.get('/producto/:slug', async (req, res) => {
           <line x1="3" y1="6" x2="21" y2="6"></line>
           <path d="M16 10a4 4 0 0 1-8 0"></path>
         </svg>
-        ${esReserva ? 'Reservar Ahora (S/ 20 por Plin)' : `Ir a Pagar (${precioTexto})`}
+        ${esReserva ? 'Reservar Ahora (S/ 30 por Plin)' : `Ir a Pagar (${precioTexto})`}
       </a>
       `}
       <a href="${urlWhatsapp(producto)}" target="_blank" rel="noreferrer"

@@ -310,7 +310,7 @@ initSlider('slider-taza-navidad');
       return '' +
         '<div class="grid grid-cols-2 gap-1.5">' +
         '<button type="button" onclick="window.ArtesanitasCart.addBySlug(\'' + slugAttr + '\', this)" class="w-full rounded-full bg-[#333c48] hover:bg-[#1e242b] text-white font-bold text-xs py-2.5 px-3 transition-all cursor-pointer shadow-xs">+ Reserva</button>' +
-        '<a href="/pedido?producto=' + encodeURIComponent(slug) + '" class="w-full rounded-full bg-[#B87352] hover:bg-[#A36244] text-white font-bold text-xs py-2.5 px-3 transition-all text-center shadow-xs flex items-center justify-center">Reservar S/ 20</a>' +
+        '<a href="/pedido?producto=' + encodeURIComponent(slug) + '" class="w-full rounded-full bg-[#B87352] hover:bg-[#A36244] text-white font-bold text-xs py-2.5 px-3 transition-all text-center shadow-xs flex items-center justify-center">Reservar S/ 30</a>' +
         '</div>';
     }
 
@@ -334,7 +334,7 @@ initSlider('slider-taza-navidad');
     var discountPct = hasPromo ? Math.round(((precioRegular - precioNum) / precioRegular) * 100) : 0;
 
     var pillsHtml = isRes
-      ? '<span class="inline-block bg-[#fef3c7] text-[#92400e] text-[11px] font-bold px-2 py-0.5 rounded">Preventa · Reserva S/ 20</span>' +
+      ? '<span class="inline-block bg-[#fef3c7] text-[#92400e] text-[11px] font-bold px-2 py-0.5 rounded">Preventa · Reserva S/ 30</span>' +
         '<span class="inline-block bg-[#e6f4ea] text-[#137333] text-[11px] font-bold px-2 py-0.5 rounded">Entrega 10 Dic</span>'
       : '<span class="inline-block bg-[#e6f4ea] text-[#137333] text-[11px] font-bold px-2 py-0.5 rounded">Despacho inmediato</span>' +
         '<span class="inline-block bg-[#e6f4ea] text-[#137333] text-[11px] font-bold px-2 py-0.5 rounded">Retira o Envío Shalom</span>';
@@ -409,7 +409,7 @@ initSlider('slider-taza-navidad');
     var agotado = stockNum <= 0 && !permiteSinStock;
     var isRes = permiteSinStock;
     var precioEfectivo = hasPromo ? Number(p.precio_oferta) : Number(p.precio);
-    var reservaUnit = isRes ? 20.00 : precioEfectivo;
+    var reservaUnit = isRes ? 30.00 : precioEfectivo;
     var modalidadStr = isRes ? 'reserva' : 'compra_directa';
     var slugJs = escapeHtml(p.slug).replace(/'/g, "\\'");
     var imgsList = (Array.isArray(p.imagenes) && p.imagenes.length > 0) ? p.imagenes : [img];
@@ -549,10 +549,10 @@ initSlider('slider-taza-navidad');
       } else if (isRes) {
         modeBadge.textContent = prod.stock_actual <= 0 && prod.vender_sin_stock ? 'Disponible a Pedido' : 'Colección en Preventa';
         modeBadge.className = 'bg-[#B87352] text-white text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full shadow';
-        stockBadge.textContent = fechaEstFmt ? ('Entrega estimada: ' + fechaEstFmt) : 'Reserva hoy con S/ 20.00';
-        payHint.textContent = fechaEstFmt ? ('Compra o reserva · Entrega: ' + fechaEstFmt) : 'Reserva con S/ 20.00 · Saldo al entregar';
+        stockBadge.textContent = fechaEstFmt ? ('Entrega estimada: ' + fechaEstFmt) : 'Reserva hoy con S/ 30.00';
+        payHint.textContent = fechaEstFmt ? ('Compra o reserva · Entrega: ' + fechaEstFmt) : 'Reserva con S/ 30.00 · Saldo al entregar';
         btnAddTxt.textContent = 'Agregar a Reserva';
-        btnBuyTxt.textContent = 'Reservar Ahora (S/ 20)';
+        btnBuyTxt.textContent = 'Reservar Ahora (S/ 30)';
       } else {
         modeBadge.textContent = 'Venta Directa Online';
         modeBadge.className = 'bg-[#137333] text-white text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full shadow';
@@ -605,7 +605,7 @@ initSlider('slider-taza-navidad');
             sku: prod.sku,
             nombre: prod.nombre,
             precio: prod.precio,
-            reserva: isRes ? 20.00 : prod.precio,
+            reserva: isRes ? 30.00 : prod.precio,
             modalidad: prod.modalidad,
             imagen: imgs[0]
           }, k === 0 ? btnAdd : null);
@@ -619,7 +619,7 @@ initSlider('slider-taza-navidad');
             sku: prod.sku,
             nombre: prod.nombre,
             precio: prod.precio,
-            reserva: isRes ? 20.00 : prod.precio,
+            reserva: isRes ? 30.00 : prod.precio,
             modalidad: prod.modalidad,
             imagen: imgs[0]
           });
@@ -692,7 +692,7 @@ initSlider('slider-taza-navidad');
     var totalPrecio = cartItems.reduce(function (acc, item) { return acc + ((Number(item.precio) || 0) * (Number(item.cantidad) || 0)); }, 0);
     var totalPagarHoy = cartItems.reduce(function (acc, item) {
       var esRes = item.modalidad === 'reserva' || (item.modalidad !== 'compra_directa' && esProductoReserva(item.slug));
-      var unitHoy = esRes ? (Number(item.reserva) || 20) : Number(item.precio || 0);
+      var unitHoy = esRes ? Math.max(30, Number(item.reserva) || 30) : Number(item.precio || 0);
       return acc + (unitHoy * (Number(item.cantidad) || 0));
     }, 0);
 
@@ -747,7 +747,7 @@ initSlider('slider-taza-navidad');
           var slugAttr = escapeHtml(item.slug).replace(/'/g, "\\'");
           var esRes = item.modalidad === 'reserva' || (item.modalidad !== 'compra_directa' && esProductoReserva(item.slug));
           var subItem = (Number(item.precio) || 0) * (Number(item.cantidad) || 1);
-          var hoyItem = (esRes ? (Number(item.reserva) || 20) : Number(item.precio || 0)) * (Number(item.cantidad) || 1);
+          var hoyItem = (esRes ? Math.max(30, Number(item.reserva) || 30) : Number(item.precio || 0)) * (Number(item.cantidad) || 1);
           return '' +
             '<div class="bg-white p-3.5 rounded-2xl border border-[#EBE5DE] shadow-2xs flex items-center justify-between gap-3">' +
             '<div class="flex items-center gap-3 min-w-0">' +
@@ -789,7 +789,7 @@ initSlider('slider-taza-navidad');
         sku: prod.sku,
         nombre: prod.nombre,
         precio: prod.precio,
-        reserva: prod.modalidad === 'reserva' ? 20.00 : prod.precio,
+        reserva: prod.modalidad === 'reserva' ? 30.00 : prod.precio,
         modalidad: prod.modalidad,
         imagen: imgs[0]
       }, btnEl);
@@ -798,7 +798,7 @@ initSlider('slider-taza-navidad');
       if (!prod || !prod.slug) return;
       var esRes = prod.modalidad ? (prod.modalidad === 'reserva') : esProductoReserva(prod.slug);
       var precioNum = Number(prod.precio) || 59.90;
-      var reservaNum = esRes ? (Number(prod.reserva) || 20.00) : precioNum;
+      var reservaNum = esRes ? Math.max(30.00, Number(prod.reserva) || 30.00) : precioNum;
       var modalidadFinal = esRes ? 'reserva' : 'compra_directa';
 
       var idx = -1;
@@ -939,7 +939,7 @@ initSlider('slider-taza-navidad');
         nombre: nombre,
         precio: precio,
         precio_regular: precio,
-        reserva: isRes ? 20.00 : precio,
+        reserva: isRes ? 30.00 : precio,
         modalidad: isRes ? 'reserva' : 'compra_directa',
         categoria: cat,
         agotado: false,
@@ -1221,7 +1221,7 @@ initSlider('slider-taza-navidad');
             nombre: cleanProductTitle(p.nombre),
             precio: precioEf,
             precio_regular: Number(p.precio),
-            reserva: isRes ? 20.00 : precioEf,
+            reserva: isRes ? 30.00 : precioEf,
             modalidad: isRes ? 'reserva' : 'compra_directa',
             stock_actual: Number(p.stock_actual || 0),
             vender_sin_stock: permiteSinStock,

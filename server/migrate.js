@@ -170,7 +170,7 @@ async function runMigrations() {
         producto_slug VARCHAR(120) NOT NULL DEFAULT 'taza-van-gogh',
         producto_nombre VARCHAR(200) NOT NULL DEFAULT 'Taza Van Gogh',
         producto_precio NUMERIC(10, 2) NOT NULL DEFAULT 69.00,
-        monto_reserva NUMERIC(10, 2) NOT NULL DEFAULT 20.00,
+        monto_reserva NUMERIC(10, 2) NOT NULL DEFAULT 30.00,
         costo_envio NUMERIC(10, 2) NOT NULL DEFAULT 10.00,
         tipo_entrega VARCHAR(50) NOT NULL DEFAULT 'provincia',
         fecha_entrega DATE NOT NULL DEFAULT '2026-12-10',
@@ -180,7 +180,7 @@ async function runMigrations() {
         sede_shalom TEXT,
         direccion_adicional TEXT,
         estado_pago VARCHAR(20) NOT NULL DEFAULT 'pendiente',
-        monto_pagado NUMERIC(10, 2) NOT NULL DEFAULT 20.00,
+        monto_pagado NUMERIC(10, 2) NOT NULL DEFAULT 30.00,
         estado_pedido VARCHAR(30) NOT NULL DEFAULT 'reservado',
         comprobante_mime VARCHAR(50),
         comprobante_data BYTEA,
@@ -208,7 +208,7 @@ async function runMigrations() {
       ALTER TABLE negocio_pedidos ADD COLUMN IF NOT EXISTS dni VARCHAR(20);
       ALTER TABLE negocio_pedidos ADD COLUMN IF NOT EXISTS whatsapp VARCHAR(25);
       ALTER TABLE negocio_pedidos ADD COLUMN IF NOT EXISTS direccion_adicional TEXT;
-      ALTER TABLE negocio_pedidos ADD COLUMN IF NOT EXISTS monto_reserva NUMERIC(10, 2) NOT NULL DEFAULT 20.00;
+      ALTER TABLE negocio_pedidos ADD COLUMN IF NOT EXISTS monto_reserva NUMERIC(10, 2) NOT NULL DEFAULT 30.00;
       ALTER TABLE negocio_pedidos ADD COLUMN IF NOT EXISTS comprobante_mime VARCHAR(50);
       ALTER TABLE negocio_pedidos ADD COLUMN IF NOT EXISTS comprobante_data BYTEA;
       ALTER TABLE negocio_pedidos ADD COLUMN IF NOT EXISTS metodo_pago VARCHAR(30) DEFAULT 'plin_yape';
