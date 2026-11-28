@@ -1224,13 +1224,14 @@
       const data = await res.json();
       pedidosCache = (data && data.pedidos) || [];
 
-      // Actualizar KPIs
-      const total = pedidosCache.length;
+      // Actualizar KPIs (excluyendo pedidos descartados/cancelados de los montos válidos)
+      const pedidosValidos = pedidosCache.filter(p => String(p.estado_pedido || '').toLowerCase() !== 'cancelado');
+      const total = pedidosValidos.length;
       const activosCount = pedidosCache.filter(p => !esPedidoArchivado(p)).length;
-      const recaudado = pedidosCache.reduce((acc, p) => acc + Number(p.monto_pagado || 0), 0);
-      const saldo = pedidosCache.reduce((acc, p) => acc + Math.max(0, Number(p.saldo_pendiente || 0)), 0);
-      const provinciaCount = pedidosCache.filter(p => p.tipo_entrega === 'provincia').length;
-      const localCount = pedidosCache.filter(p => p.tipo_entrega === 'recojo_local').length;
+      const recaudado = pedidosValidos.reduce((acc, p) => acc + Number(p.monto_pagado || 0), 0);
+      const saldo = pedidosValidos.reduce((acc, p) => acc + Math.max(0, Number(p.saldo_pendiente || 0)), 0);
+      const provinciaCount = pedidosValidos.filter(p => p.tipo_entrega === 'provincia').length;
+      const localCount = pedidosValidos.filter(p => p.tipo_entrega === 'recojo_local').length;
 
       const kpT = document.getElementById('kpi-pedidos-total'); if (kpT) kpT.textContent = total;
       const kpR = document.getElementById('kpi-pedidos-recaudado'); if (kpR) kpR.textContent = `S/ ${recaudado.toFixed(2)}`;
@@ -1390,16 +1391,44 @@
                     ? ` · S/ ${Number(p.voucher_monto_detectado).toFixed(2)}`
                     : '';
                   const ent = p.voucher_entidad_detectada ? ` (${escapeHtml(p.voucher_entidad_detectada)})` : '';
+                  const esCancelado = String(p.estado_pedido || '').toLowerCase() === 'cancelado';
+                  const waValidarMsg = verif === 'duplicado'
+                    ? `Hola ${p.nombre}! Te escribimos de Artesanitas Perú. Notamos que tu pedido ${codOrden} registra el mismo N° de operación Plin (${op}) que otro pedido reciente. ¿Nos confirmas si se envió por error para anular el duplicado, o si deseas mantener ambos?`
+                    : `Hola ${p.nombre}! Te escribimos de Artesanitas Perú. Al revisar el comprobante de tu pedido ${codOrden}, notamos una diferencia en el monto (${op}${mDet} vs reserva S/ ${Number(p.monto_reserva || p.monto_pagado || 30).toFixed(2)}). ¿Podrías ayudarnos a confirmarlo?`;
+                  const waValidarUrl = `https://wa.me/51${cleanPhone}?text=${encodeURIComponent(waValidarMsg)}`;
+                  const accionesAlertaHtml = (!esCancelado && (verif === 'duplicado' || verif === 'monto_difiere')) ? `
+                    <div class="flex flex-wrap items-center gap-1 mt-1.5">
+                      <a href="${waValidarUrl}" target="_blank" rel="noreferrer"
+                        class="inline-flex items-center gap-1 text-[10px] font-bold text-[#008f6b] bg-[#00D09C]/10 hover:bg-[#00D09C]/20 border border-[#008f6b]/25 px-2 py-0.5 rounded-md transition-colors whitespace-nowrap"
+                        title="Consultar y validar por WhatsApp con el cliente">
+                        <span>Validar cliente</span>
+                      </a>
+                      <button type="button" data-descartar-id="${p.id}" data-descartar-cod="${escapeHtml(codOrden)}" data-descartar-nombre="${escapeHtml(p.nombre)}" data-descartar-alerta="${verif}"
+                        class="btn-descartar-pedido inline-flex items-center gap-1 text-[10px] font-bold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 px-2 py-0.5 rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                        title="Descartar y archivar pedido duplicado u observado">
+                        <span>Descartar / Archivar</span>
+                      </button>
+                      <button type="button" data-aprobar-ia-id="${p.id}"
+                        class="btn-aprobar-ia-pedido inline-flex items-center gap-0.5 text-[10px] font-bold text-[#4A3C31] bg-[#F9F6F0] hover:bg-[#EBE5DE] border border-[#D5C9BD] px-2 py-0.5 rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                        title="Ya validé con el cliente: aprobar alerta IA">
+                        <span>✓ Válido</span>
+                      </button>
+                    </div>
+                  ` : '';
+                  const motivoDescarteHtml = (esCancelado && p.notas)
+                    ? `<div class="text-[10px] text-red-700 bg-red-50/80 border border-red-200 px-2 py-0.5 rounded-md mt-1 max-w-[230px] whitespace-normal leading-snug"><strong>Motivo:</strong> ${escapeHtml(p.notas)}</div>`
+                    : '';
+
                   if (verif === 'verificado') {
-                    return `<span class="inline-block text-[10px] font-bold bg-green-50 text-green-800 border border-green-200 px-2 py-0.5 rounded-md">IA OK: ${op}${mDet}${ent}</span>`;
+                    return `<span class="inline-block text-[10px] font-bold bg-green-50 text-green-800 border border-green-200 px-2 py-0.5 rounded-md">IA OK: ${op}${mDet}${ent}</span>${motivoDescarteHtml}`;
                   }
                   if (verif === 'duplicado') {
-                    return `<span class="inline-block text-[10px] font-extrabold bg-red-100 text-red-800 border border-red-300 px-2 py-0.5 rounded-md">ALERTA IA: Duplicado (${op})</span>`;
+                    return `<span class="inline-block text-[10px] font-extrabold bg-red-100 text-red-800 border border-red-300 px-2 py-0.5 rounded-md">ALERTA IA: Duplicado (${op})</span>${accionesAlertaHtml}${motivoDescarteHtml}`;
                   }
                   if (verif === 'monto_difiere') {
-                    return `<span class="inline-block text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-md">OBS. IA: Monto difiere (${op}${mDet})</span>`;
+                    return `<span class="inline-block text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-md">OBS. IA: Monto difiere (${op}${mDet})</span>${accionesAlertaHtml}${motivoDescarteHtml}`;
                   }
-                  return `<span class="inline-block text-[10px] font-medium bg-[#F1EDE7] text-[#8C7A6B] px-2 py-0.5 rounded-md">IA: ${p.voucher_nro_operacion ? op + mDet : 'Pendiente validación'}</span>`;
+                  return `<span class="inline-block text-[10px] font-medium bg-[#F1EDE7] text-[#8C7A6B] px-2 py-0.5 rounded-md">IA: ${p.voucher_nro_operacion ? op + mDet : 'Pendiente validación'}</span>${motivoDescarteHtml}`;
                 })()}
               </div>
             </div>
@@ -1509,9 +1538,9 @@
                   <span>Marcar Despacho →</span>
                 </button>
               ` : `
-                <div class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-bold px-2.5 py-1 rounded-lg whitespace-nowrap">
+                <div class="inline-flex items-center gap-1 ${String(p.estado_pedido || '').toLowerCase() === 'cancelado' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-emerald-50 text-emerald-800 border-emerald-200'} border text-[10px] font-bold px-2.5 py-1 rounded-lg whitespace-nowrap">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="w-3 h-3 shrink-0"><polyline points="20 6 9 17 4 12"/></svg>
-                  <span>Entregado / Archivado</span>
+                  <span>${String(p.estado_pedido || '').toLowerCase() === 'cancelado' ? 'Descartado / Archivado' : 'Entregado / Archivado'}</span>
                 </div>
                 <button type="button" data-reactivar-id="${p.id}"
                   class="btn-reactivar-pedido text-[10px] font-bold text-[#8C7A6B] hover:text-[#4A3C31] hover:underline inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
@@ -1569,6 +1598,38 @@
           loadPedidos();
         } else {
           btn.disabled = false;
+        }
+      });
+    });
+
+    // Eventos Descartar / Archivar pedido (Duplicado u otro motivo) y Aprobar Alerta IA
+    tbody.querySelectorAll('.btn-descartar-pedido').forEach(btn => {
+      btn.addEventListener('click', () => {
+        abrirModalDescartarPedido({
+          id: btn.dataset.descartarId,
+          codigo: btn.dataset.descartarCod,
+          nombre: btn.dataset.descartarNombre,
+          alerta: btn.dataset.descartarAlerta
+        });
+      });
+    });
+
+    tbody.querySelectorAll('.btn-aprobar-ia-pedido').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.aprobarIaId;
+        btn.disabled = true;
+        btn.textContent = '...';
+        const res = await apiFetch(`/pedidos/${id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ voucher_verificacion_ia: 'verificado' })
+        });
+        if (res.ok) {
+          window.LpsModal.toast('Alerta IA marcada como válida tras verificación.', 'success');
+          loadPedidos();
+        } else {
+          btn.disabled = false;
+          btn.textContent = '✓ Válido';
         }
       });
     });
@@ -1821,6 +1882,85 @@
     }
   }
   initVisorVoucherModal();
+
+  let descartarPedidoTargetId = null;
+
+  function abrirModalDescartarPedido({ id, codigo, nombre, alerta }) {
+    const modal = document.getElementById('modal-descartar-pedido');
+    const subEl = document.getElementById('descartar-pedido-subtitulo');
+    const selEl = document.getElementById('descartar-motivo-select');
+    const detEl = document.getElementById('descartar-detalle-input');
+    if (!modal) return;
+    descartarPedidoTargetId = id;
+    if (subEl) subEl.textContent = `${codigo || ('DAP-' + id)} · ${nombre || ''}`;
+    if (selEl) {
+      selEl.value = alerta === 'monto_difiere'
+        ? 'Voucher inválido o monto no abonado'
+        : 'Pedido duplicado (mismo voucher / envío doble)';
+    }
+    if (detEl) detEl.value = '';
+    modal.classList.remove('hidden');
+  }
+
+  function cerrarModalDescartarPedido() {
+    const modal = document.getElementById('modal-descartar-pedido');
+    if (modal) modal.classList.add('hidden');
+    descartarPedidoTargetId = null;
+  }
+
+  function initDescartarPedidoModal() {
+    const modal = document.getElementById('modal-descartar-pedido');
+    const btnCerrar = document.getElementById('btn-cerrar-modal-descartar');
+    const btnCancelar = document.getElementById('btn-cancelar-descartar');
+    const form = document.getElementById('form-descartar-pedido');
+    if (btnCerrar) btnCerrar.addEventListener('click', cerrarModalDescartarPedido);
+    if (btnCancelar) btnCancelar.addEventListener('click', cerrarModalDescartarPedido);
+    if (modal) {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal || e.target.hasAttribute('data-modal-backdrop')) cerrarModalDescartarPedido();
+      });
+    }
+    if (form) {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!descartarPedidoTargetId) return;
+        const motivo = document.getElementById('descartar-motivo-select')?.value || 'Pedido duplicado';
+        const detalle = document.getElementById('descartar-detalle-input')?.value.trim() || '';
+        const notaFinal = detalle ? `${motivo} — ${detalle}` : motivo;
+        const btnConfirm = document.getElementById('btn-confirmar-descartar');
+        const orig = btnConfirm ? btnConfirm.textContent : '';
+        if (btnConfirm) {
+          btnConfirm.disabled = true;
+          btnConfirm.textContent = 'Archivando...';
+        }
+        try {
+          const res = await apiFetch(`/pedidos/${descartarPedidoTargetId}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              estado_pedido: 'cancelado',
+              notas: notaFinal
+            })
+          });
+          if (res.ok) {
+            window.LpsModal.toast('Pedido descartado y movido a Archivados.', 'success');
+            cerrarModalDescartarPedido();
+            loadPedidos();
+          } else {
+            window.LpsModal.toast('No se pudo descartar el pedido.', 'error');
+          }
+        } catch {
+          window.LpsModal.toast('Error de conexión al descartar el pedido.', 'error');
+        } finally {
+          if (btnConfirm) {
+            btnConfirm.disabled = false;
+            btnConfirm.textContent = orig || 'Descartar y Archivar';
+          }
+        }
+      });
+    }
+  }
+  initDescartarPedidoModal();
 
   // Eventos filtros de pedidos
   const filtroPedidoVoucherEl = document.getElementById('filtro-pedido-voucher');
