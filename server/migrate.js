@@ -237,6 +237,12 @@ async function runMigrations() {
       CREATE INDEX IF NOT EXISTS idx_negocio_pedidos_negocio ON negocio_pedidos (negocio_id, created_at DESC);
       CREATE INDEX IF NOT EXISTS idx_negocio_pedidos_dni ON negocio_pedidos (negocio_id, dni);
       CREATE INDEX IF NOT EXISTS idx_negocio_pedidos_voucher_op ON negocio_pedidos (negocio_id, voucher_nro_operacion) WHERE voucher_nro_operacion IS NOT NULL;
+
+      UPDATE negocio_pedidos
+      SET estado_pedido = 'entregado',
+          updated_at = NOW()
+      WHERE created_at < '2026-11-01T00:00:00-05:00'
+        AND estado_pedido NOT IN ('enviado', 'entregado', 'post_venta', 'cancelado');
     `);
 
     // Sprint 3: Tabla de Artesanos Tercerizados (Magic Link Portal)

@@ -74,17 +74,31 @@ function uploadComprobante(req, res, next) {
     });
 }
 
-// Genera un código único legible para seguimiento (ej: ART-2026-8F4B)
-async function generarCodigoPedidoUnico(negocioSlug) {
-    const prefix = String(negocioSlug || 'NEG').replace(/[^a-zA-Z]/g, '').slice(0, 3).toUpperCase() || 'NEG';
-    const year = new Date().getFullYear();
-    for (let intento = 0; intento < 8; intento++) {
-        const suffix = crypto.randomBytes(2).toString('hex').toUpperCase();
-        const codigo = `${prefix}-${year}-${suffix}`;
-        const { rows } = await pool.query(`SELECT id FROM negocio_pedidos WHERE codigo_pedido = $1`, [codigo]);
+// Genera un código correlativo estructurado DAP-MMYY-0101 (ej: DAP-0126-0101, DAP-1126-0102)
+async function generarCodigoPedidoUnico(_negocioSlug) {
+    const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/Lima',
+        month: '2-digit',
+        year: '2-digit'
+    }).formatToParts(new Date());
+    const mm = parts.find(p => p.type === 'month')?.value || '01';
+    const yy = parts.find(p => p.type === 'year')?.value || '26';
+    const periodo = `${mm}${yy}`;
+
+    const { rows: seqRows } = await pool.query(
+        `SELECT COALESCE(MAX(NULLIF(regexp_replace(split_part(codigo_pedido, '-', 3), '\\D', '', 'g'), '')::int), 100) AS max_seq
+         FROM negocio_pedidos
+         WHERE codigo_pedido LIKE 'DAP-%-%'`
+    );
+    let seq = Math.max(100, Number(seqRows[0]?.max_seq || 100)) + 1;
+
+    for (let intento = 0; intento < 20; intento++) {
+        const numStr = String(seq + intento).padStart(4, '0');
+        const codigo = `DAP-${periodo}-${numStr}`;
+        const { rows } = await pool.query(`SELECT id FROM negocio_pedidos WHERE codigo_pedido = $1 LIMIT 1`, [codigo]);
         if (rows.length === 0) return codigo;
     }
-    return `${prefix}-${year}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+    return `DAP-${periodo}-${String(Date.now()).slice(-6)}`;
 }
 
 const FECHA_ENTREGA_OFICIAL = '2026-12-10';

@@ -1143,6 +1143,46 @@
   }
 
   let pedidosCache = [];
+  let pedidosVistaFiltro = 'activos'; // 'activos' | 'archivados' | 'todos'
+  const ARCHIVED_PEDIDO_STATES = new Set(['enviado', 'entregado', 'post_venta', 'cancelado']);
+
+  function esPedidoArchivado(p) {
+    return ARCHIVED_PEDIDO_STATES.has(String(p?.estado_pedido || '').toLowerCase());
+  }
+
+  function updatePedidosVistaButtons(activosCount, archivadosCount) {
+    const btnAct = document.getElementById('btn-pedidos-vista-activos');
+    const btnArc = document.getElementById('btn-pedidos-vista-archivados');
+    const btnTod = document.getElementById('btn-pedidos-vista-todos');
+    const cAct = document.getElementById('count-pedidos-activos');
+    const cArc = document.getElementById('count-pedidos-archivados');
+    const resEl = document.getElementById('pedidos-vista-resumen');
+    if (cAct) cAct.textContent = activosCount;
+    if (cArc) cArc.textContent = archivadosCount;
+
+    const activeCls = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-[#4A3C31] text-white transition-colors inline-flex items-center gap-1.5 cursor-pointer';
+    const idleCls = 'px-3.5 py-2 rounded-xl text-xs font-semibold text-[#8C7A6B] hover:text-[#4A3C31] hover:bg-[#F9F6F0] transition-colors inline-flex items-center gap-1.5 cursor-pointer';
+    if (btnAct) btnAct.className = pedidosVistaFiltro === 'activos' ? activeCls : idleCls;
+    if (btnArc) btnArc.className = pedidosVistaFiltro === 'archivados' ? activeCls : idleCls;
+    if (btnTod) btnTod.className = pedidosVistaFiltro === 'todos' ? activeCls : idleCls;
+    if (cAct) cAct.className = pedidosVistaFiltro === 'activos' ? 'bg-white/20 text-white text-[10px] px-1.5 py-0.5 rounded-full font-extrabold' : 'bg-[#F1EDE7] text-[#4A3C31] text-[10px] px-1.5 py-0.5 rounded-full font-bold';
+    if (cArc) cArc.className = pedidosVistaFiltro === 'archivados' ? 'bg-white/20 text-white text-[10px] px-1.5 py-0.5 rounded-full font-extrabold' : 'bg-[#F1EDE7] text-[#4A3C31] text-[10px] px-1.5 py-0.5 rounded-full font-bold';
+    if (resEl) {
+      resEl.textContent = pedidosVistaFiltro === 'activos'
+        ? `Mostrando ${activosCount} órdenes por entregar`
+        : (pedidosVistaFiltro === 'archivados' ? `Mostrando ${archivadosCount} órdenes despachadas / archivadas` : `Mostrando ${pedidosCache.length} órdenes en total`);
+    }
+  }
+
+  ['activos', 'archivados', 'todos'].forEach(mode => {
+    const b = document.getElementById(`btn-pedidos-vista-${mode}`);
+    if (b) {
+      b.addEventListener('click', () => {
+        pedidosVistaFiltro = mode;
+        renderPedidosTable();
+      });
+    }
+  });
 
   async function loadPedidos() {
     try {
@@ -1153,6 +1193,7 @@
 
       // Actualizar KPIs
       const total = pedidosCache.length;
+      const activosCount = pedidosCache.filter(p => !esPedidoArchivado(p)).length;
       const recaudado = pedidosCache.reduce((acc, p) => acc + Number(p.monto_pagado || 0), 0);
       const saldo = pedidosCache.reduce((acc, p) => acc + Math.max(0, Number(p.saldo_pendiente || 0)), 0);
       const provinciaCount = pedidosCache.filter(p => p.tipo_entrega === 'provincia').length;
@@ -1164,8 +1205,8 @@
       const kpE = document.getElementById('kpi-pedidos-envios'); if (kpE) kpE.textContent = `${provinciaCount} Shalom / ${localCount} Taller`;
 
       if (badgePedidosCount) {
-        if (total > 0) {
-          badgePedidosCount.textContent = total;
+        if (activosCount > 0) {
+          badgePedidosCount.textContent = activosCount;
           badgePedidosCount.classList.remove('hidden');
         } else {
           badgePedidosCount.classList.add('hidden');
@@ -1181,10 +1222,19 @@
   function renderPedidosTable() {
     const tbody = document.getElementById('pedidos-tbody');
     const empty = document.getElementById('pedidos-empty');
-    if (empty) empty.classList.toggle('hidden', pedidosCache.length > 0);
+    const activosLista = pedidosCache.filter(p => !esPedidoArchivado(p));
+    const archivadosLista = pedidosCache.filter(p => esPedidoArchivado(p));
+    updatePedidosVistaButtons(activosLista.length, archivadosLista.length);
+
+    const estadoSelectVal = filtroPedidoEstado ? filtroPedidoEstado.value : '';
+    const listaMostrar = estadoSelectVal
+      ? pedidosCache
+      : (pedidosVistaFiltro === 'activos' ? activosLista : (pedidosVistaFiltro === 'archivados' ? archivadosLista : pedidosCache));
+
+    if (empty) empty.classList.toggle('hidden', listaMostrar.length > 0);
     if (!tbody) return;
 
-    tbody.innerHTML = pedidosCache.map(p => {
+    tbody.innerHTML = listaMostrar.map(p => {
       const registradoEl = new Date(p.created_at).toLocaleDateString('es-PE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
       let fechaEntrega = '19 Sep';
       if (p.fecha_entrega) {
@@ -1206,57 +1256,55 @@
 
       return `
         <tr class="border-b border-[#F1EDE7] last:border-0 hover:bg-[#F9F6F0]/40 transition-colors">
-          <td data-label="Cliente / DNI" class="px-4 py-3">
-            <div class="inline-block bg-[#4A3C31] text-[#F9F6F0] font-mono font-bold text-[10px] px-2 py-0.5 rounded-md mb-1">
-              ${escapeHtml(p.codigo_pedido || ('ART-' + p.id))}
+          <td data-label="Orden / Cliente" class="px-4 py-3 align-top">
+            <div class="inline-flex items-center bg-[#4A3C31] text-[#F9F6F0] font-mono font-bold text-[10px] px-2 py-0.5 rounded-md mb-1 whitespace-nowrap">
+              ${escapeHtml(p.codigo_pedido || ('DAP-' + p.id))}
             </div>
-            <div class="font-bold text-[#4A3C31]">${escapeHtml(p.nombre)}</div>
-            <div class="text-xs text-[#8C7A6B] font-mono">DNI: ${escapeHtml(p.dni)}</div>
-            <div class="text-[10px] text-[#8C7A6B]/80">${registradoEl}</div>
+            <div class="font-bold text-[#4A3C31] text-xs sm:text-sm leading-snug">${escapeHtml(p.nombre)}</div>
+            <div class="text-[11px] text-[#8C7A6B] font-mono whitespace-nowrap">DNI: ${escapeHtml(p.dni)} · ${registradoEl}</div>
           </td>
-          <td data-label="WhatsApp" class="px-4 py-3">
+          <td data-label="Contacto" class="px-3 py-3 align-top whitespace-nowrap">
             <a href="https://wa.me/51${cleanPhone}" target="_blank" rel="noreferrer"
-              class="inline-flex items-center gap-1 text-xs font-semibold text-[#008f6b] hover:underline bg-[#00D09C]/10 px-2.5 py-1 rounded-lg">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#008f6b] hover:underline bg-[#00D09C]/10 px-2.5 py-1 rounded-lg whitespace-nowrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5 shrink-0"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
               <span>${escapeHtml(p.whatsapp)}</span>
             </a>
           </td>
-          <td data-label="Entrega / Sede" class="px-4 py-3 text-xs">
+          <td data-label="Logística / Destino" class="px-3 py-3 text-xs align-top max-w-[230px]">
             ${esLocal ? `
-              <span class="inline-flex items-center gap-1 bg-[#00D09C]/10 text-[#008f6b] text-[11px] font-bold px-2 py-0.5 rounded-md mb-0.5">
+              <span class="inline-flex items-center gap-1 bg-[#00D09C]/10 text-[#008f6b] text-[11px] font-bold px-2 py-0.5 rounded-md mb-0.5 whitespace-nowrap">
                 Recojo en Local
               </span>
               <span class="font-semibold text-[#4A3C31] block">Taller Trujillo (Gratis)</span>
             ` : `
-              <span class="inline-flex items-center gap-1 bg-[#742284]/10 text-[#742284] text-[11px] font-bold px-2 py-0.5 rounded-md mb-0.5">
+              <span class="inline-flex items-center gap-1 bg-[#742284]/10 text-[#742284] text-[11px] font-bold px-2 py-0.5 rounded-md mb-0.5 whitespace-nowrap">
                 Envío Shalom
               </span>
-              <span class="font-semibold text-[#4A3C31] block">${escapeHtml(p.sede_shalom)}</span>
+              <span class="font-semibold text-[#4A3C31] block leading-snug">${escapeHtml(p.sede_shalom)}</span>
             `}
-            ${p.direccion_adicional ? `<span class="text-[#8C7A6B] text-[11px] block">${escapeHtml(p.direccion_adicional)}</span>` : ''}
+            ${p.direccion_adicional ? `<span class="text-[#8C7A6B] text-[11px] block leading-snug">${escapeHtml(p.direccion_adicional)}</span>` : ''}
           </td>
-          <td data-label="Producto / Fecha" class="px-4 py-3 text-xs">
+          <td data-label="Ítems / Entrega" class="px-3 py-3 text-xs align-top min-w-[200px]">
             ${p.items && Array.isArray(p.items) && p.items.length > 0 ? `
               <div class="space-y-1">
                 ${p.items.map(it => `
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="bg-[#B87352]/15 text-[#B87352] font-extrabold text-[11px] px-1.5 py-0.5 rounded-md border border-[#B87352]/30">${it.cantidad}x</span>
-                    <strong class="text-[#B87352]">${escapeHtml(it.nombre)}</strong>
+                  <div class="flex items-center gap-1.5">
+                    <span class="bg-[#B87352]/15 text-[#B87352] font-extrabold text-[11px] px-1.5 py-0.5 rounded-md border border-[#B87352]/30 shrink-0">${it.cantidad}x</span>
+                    <strong class="text-[#B87352] leading-snug">${escapeHtml(it.nombre)}</strong>
                   </div>
                 `).join('')}
               </div>
             ` : `
-              <div class="flex items-center gap-1.5 flex-wrap">
-                ${p.cantidad && Number(p.cantidad) > 1 ? `<span class="bg-[#B87352]/15 text-[#B87352] font-extrabold text-[11px] px-1.5 py-0.5 rounded-md border border-[#B87352]/30">${p.cantidad}x</span>` : ''}
-                <strong class="text-[#B87352]">${escapeHtml(p.producto_nombre)}</strong>
+              <div class="flex items-center gap-1.5">
+                ${p.cantidad && Number(p.cantidad) > 1 ? `<span class="bg-[#B87352]/15 text-[#B87352] font-extrabold text-[11px] px-1.5 py-0.5 rounded-md border border-[#B87352]/30 shrink-0">${p.cantidad}x</span>` : '<span class="bg-[#B87352]/15 text-[#B87352] font-extrabold text-[11px] px-1.5 py-0.5 rounded-md border border-[#B87352]/30 shrink-0">1x</span>'}
+                <strong class="text-[#B87352] leading-snug">${escapeHtml(p.producto_nombre)}</strong>
               </div>
             `}
-            <span class="text-[#8C7A6B] block mt-1">Entrega: ${fechaEntrega}</span>
-            <span class="text-[10px] text-[#742284] block font-medium">
-              ${esLocal ? 'Envío: S/ 0.00 (Taller)' : `Flete Shalom: S/ ${Number(p.costo_envio).toFixed(2)}`}
-            </span>
+            <div class="text-[11px] text-[#8C7A6B] mt-1 whitespace-nowrap">
+              Entrega: <strong class="text-[#4A3C31]">${fechaEntrega}</strong> · <span class="text-[#742284] font-semibold">${esLocal ? 'S/ 0.00' : `Flete S/ ${Number(p.costo_envio).toFixed(2)}`}</span>
+            </div>
           </td>
-          <td data-label="Pago" class="px-4 py-3 space-y-1">
+          <td data-label="Finanzas & IA" class="px-3 py-3 space-y-1 align-top whitespace-nowrap">
             <select data-id="${p.id}" class="select-pedido-pago text-xs font-medium px-2.5 py-1 rounded-lg border-0 ${PAGO_CLASSES[p.estado_pago] || ''}">
               ${pagoOpts}
             </select>
@@ -1397,17 +1445,72 @@
               </div>
             </div>
           </td>
-          <td data-label="Acciones" class="px-4 py-3 text-right">
-            <button type="button" data-imprimir-guia="${p.id}" class="btn-imprimir-guia-despacho text-xs font-bold text-[#007A78] hover:underline flex items-center gap-1 cursor-pointer justify-end mb-1 ml-auto">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3 h-3"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg> Packing Slip
-            </button>
-            <button data-id="${p.id}" data-nombre="${escapeHtml(p.nombre)}" class="btn-eliminar-pedido text-xs font-medium text-red-600 hover:underline cursor-pointer">
-              Eliminar
-            </button>
+          <td data-label="Acciones" class="px-4 py-3 text-right align-top whitespace-nowrap">
+            <div class="flex flex-col items-end gap-1.5">
+              ${!esPedidoArchivado(p) ? `
+                <button type="button" data-despachar-id="${p.id}"
+                  class="btn-despachar-pedido bg-[#008f6b] hover:bg-[#007356] text-white text-[11px] font-bold px-2.5 py-1 rounded-lg inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
+                  title="Marcar como Despachado / Entregado y mover a Archivados">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="w-3 h-3"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Despachado</span>
+                </button>
+              ` : `
+                <button type="button" data-reactivar-id="${p.id}"
+                  class="btn-reactivar-pedido bg-[#F9F6F0] hover:bg-[#EBE5DE] text-[#4A3C31] border border-[#D5C9BD] text-[11px] font-bold px-2.5 py-1 rounded-lg inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
+                  title="Devolver a Por Entregar">
+                  <span>Reactivar</span>
+                </button>
+              `}
+              <button type="button" data-imprimir-guia="${p.id}" class="btn-imprimir-guia-despacho text-xs font-bold text-[#007A78] hover:underline inline-flex items-center gap-1 cursor-pointer whitespace-nowrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3 h-3"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                <span>Packing Slip</span>
+              </button>
+              <button data-id="${p.id}" data-nombre="${escapeHtml(p.nombre)}" class="btn-eliminar-pedido text-xs font-medium text-red-600 hover:underline cursor-pointer whitespace-nowrap">
+                Eliminar
+              </button>
+            </div>
           </td>
         </tr>
       `;
     }).join('');
+
+    // Eventos 1-clic Despachado (archivar) y Reactivar
+    tbody.querySelectorAll('.btn-despachar-pedido').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.despacharId;
+        btn.disabled = true;
+        btn.textContent = '...';
+        const res = await apiFetch(`/pedidos/${id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ estado_pedido: 'entregado' })
+        });
+        if (res.ok) {
+          window.LpsModal.toast('Pedido marcado como Despachado y movido a Archivados.', 'success');
+          loadPedidos();
+        } else {
+          btn.disabled = false;
+        }
+      });
+    });
+
+    tbody.querySelectorAll('.btn-reactivar-pedido').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.reactivarId;
+        btn.disabled = true;
+        const res = await apiFetch(`/pedidos/${id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ estado_pedido: 'reservado' })
+        });
+        if (res.ok) {
+          window.LpsModal.toast('Pedido reactivado en Por Entregar.', 'success');
+          loadPedidos();
+        } else {
+          btn.disabled = false;
+        }
+      });
+    });
 
     // Eventos desplegar / colapsar panel OT / Logística por fila
     tbody.querySelectorAll('.btn-toggle-ot-pedido').forEach(btn => {

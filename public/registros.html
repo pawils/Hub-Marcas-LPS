@@ -510,7 +510,7 @@
               <option value="en_produccion">4. En Pintura / Acabado</option>
               <option value="recibido_taller">5. Recibido en Taller (Listo)</option>
               <option value="enviado">6. Enviado (Shalom / Courier)</option>
-              <option value="entregado">7. Entregado al Cliente</option>
+              <option value="entregado">7. Despachado / Entregado</option>
               <option value="post_venta">8. Post-Venta</option>
               <option value="cancelado">Cancelado</option>
             </select>
@@ -548,6 +548,27 @@
           <div id="artesanos-magic-links-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-1"></div>
         </div>
       </details>
+
+      <!-- Pestañas de Cola Operativa OMS (Por Entregar vs Despachados / Archivados) -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="inline-flex items-center bg-white rounded-2xl border border-[#EBE5DE] p-1 shadow-2xs gap-1">
+          <button type="button" id="btn-pedidos-vista-activos"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#4A3C31] text-white transition-colors inline-flex items-center gap-1.5 cursor-pointer">
+            <span>Por Entregar</span>
+            <span id="count-pedidos-activos" class="bg-white/20 text-white text-[10px] px-1.5 py-0.5 rounded-full font-extrabold">0</span>
+          </button>
+          <button type="button" id="btn-pedidos-vista-archivados"
+            class="px-3.5 py-2 rounded-xl text-xs font-semibold text-[#8C7A6B] hover:text-[#4A3C31] hover:bg-[#F9F6F0] transition-colors inline-flex items-center gap-1.5 cursor-pointer">
+            <span>Despachados / Archivados</span>
+            <span id="count-pedidos-archivados" class="bg-[#F1EDE7] text-[#4A3C31] text-[10px] px-1.5 py-0.5 rounded-full font-bold">0</span>
+          </button>
+          <button type="button" id="btn-pedidos-vista-todos"
+            class="px-3.5 py-2 rounded-xl text-xs font-semibold text-[#8C7A6B] hover:text-[#4A3C31] hover:bg-[#F9F6F0] transition-colors inline-flex items-center gap-1.5 cursor-pointer">
+            <span>Todos</span>
+          </button>
+        </div>
+        <span id="pedidos-vista-resumen" class="text-xs font-medium text-[#8C7A6B]">Mostrando órdenes pendientes de entrega</span>
+      </div>
 
       <!-- Tabla de Pedidos & Reservas (Alta Densidad ERP) -->
       <div class="artesanitas-table-wrap bg-white rounded-2xl border border-[#EBE5DE] overflow-x-auto shadow-2xs">
@@ -1745,7 +1766,7 @@
   <script src="/js/erp/fin-bi.module.js?v=20261126_s1"></script>
   <script src="/js/erp/wms-scanner.module.js?v=20261126_s1"></script>
   <script src="/js/erp/pim-ai.module.js?v=20261126_s1"></script>
-  <script src="/js/registros.js?v=20261126_s17"></script>
+  <script src="/js/registros.js?v=20261128_s1"></script>
 </body>
 
 </html>
