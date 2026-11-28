@@ -1188,6 +1188,35 @@
     }
   });
 
+  const btnAuditarPendientes = document.getElementById('btn-auditar-vouchers-pendientes');
+  if (btnAuditarPendientes) {
+    btnAuditarPendientes.addEventListener('click', async () => {
+      const originalHtml = btnAuditarPendientes.innerHTML;
+      btnAuditarPendientes.disabled = true;
+      btnAuditarPendientes.textContent = 'Auditando con IA...';
+      try {
+        const res = await apiFetch('/pedidos/reanalizar-pendientes', { method: 'POST' });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          window.LpsModal.toast(
+            data.total === 0
+              ? 'No hay vouchers pendientes de validación.'
+              : `Auditoría IA completada: ${data.verificados} de ${data.procesados} voucher(s) validados.`,
+            'success'
+          );
+          await loadPedidos();
+        } else {
+          window.LpsModal.toast(data.message || 'No se pudo ejecutar la auditoría IA.', 'error');
+        }
+      } catch {
+        window.LpsModal.toast('Error de conexión al auditar vouchers.', 'error');
+      } finally {
+        btnAuditarPendientes.disabled = false;
+        btnAuditarPendientes.innerHTML = originalHtml;
+      }
+    });
+  }
+
   async function loadPedidos() {
     try {
       const qs = filtrosPedidosQuery();

@@ -31,42 +31,94 @@ async function analizarVoucherConIA({ fileBuffer, mimeType, montoEsperado, negoc
 Devuelve ÚNICAMENTE un objeto JSON válido sin markdown con las siguientes claves:
 {
   "nro_operacion": "string con solo dígitos o código de operación, o null si no es legible",
-  "monto": numero decimal del monto transferido en soles (ej. 20.00) o null,
+  "monto": numero decimal del monto transferido en soles (ej. 30.00) o null,
   "fecha": "fecha detectada en texto o null",
   "billetera": "Plin" | "Yape" | "BCP" | "Interbank" | "BBVA" | "Scotiabank" | "Otro"
 }`;
 
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const response = await fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                contents: [
-                    {
-                        parts: [
-                            { text: prompt },
-                            {
-                                inline_data: {
-                                    mime_type: mimeType || 'image/jpeg',
-                                    data: b64Image
-                                }
+        const payload = JSON.stringify({
+            contents: [
+                {
+                    parts: [
+                        { text: prompt },
+                        {
+                            inline_data: {
+                                mime_type: mimeType || 'image/jpeg',
+                                data: b64Image
                             }
-                        ]
-                    }
-                ],
-                generationConfig: {
-                    temperature: 0.1,
-                    responseMimeType: 'application/json'
+                        }
+                    ]
                 }
-            })
+            ],
+            generationConfig: {
+                temperature: 0.1,
+                responseMimeType: 'application/json'
+            }
         });
 
-        if (!response.ok) {
-            logger.warn('Voucher IA: Gemini API respondió con estado no OK', { status: response.status });
+        const models = ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-3-flash-preview'];
+        const triedModels = new Set();
+        let data = null;
+        let lastStatus = 502;
+
+        async function callGemini(modelName) {
+            const cleanModel = String(modelName || '').replace(/^models\//, '');
+            if (!cleanModel || triedModels.has(cleanModel)) return null;
+            triedModels.add(cleanModel);
+
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${cleanModel}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const response = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: payload
+            });
+            if (response.ok) {
+                return { ok: true, data: await response.json() };
+            }
+            logger.warn('Voucher IA: Gemini API respondió con estado no OK', { model: cleanModel, status: response.status });
+            return { ok: false, status: response.status };
+        }
+
+        for (const model of models) {
+            const attempt = await callGemini(model);
+            if (!attempt) continue;
+            if (attempt.ok) {
+                data = attempt.data;
+                break;
+            }
+            lastStatus = attempt.status;
+            if (lastStatus === 401 || lastStatus === 403) break;
+        }
+
+        if (!data && (lastStatus === 404 || lastStatus === 400)) {
+            const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`).catch(() => null);
+            if (listRes && listRes.ok) {
+                const listJson = await listRes.json().catch(() => ({}));
+                const available = (listJson.models || [])
+                    .filter(m =>
+                        Array.isArray(m.supportedGenerationMethods) &&
+                        m.supportedGenerationMethods.includes('generateContent') &&
+                        /gemini/i.test(m.name || '') &&
+                        !/embedding|tts|imagen|veo|aqa|robotics|native-audio|lite/i.test(m.name || '')
+                    )
+                    .sort((a, b) => (/flash/i.test(a.name) ? 0 : 1) - (/flash/i.test(b.name) ? 0 : 1));
+                for (const m of available) {
+                    const retry = await callGemini(m.name);
+                    if (!retry) continue;
+                    if (retry.ok) {
+                        data = retry.data;
+                        break;
+                    }
+                    lastStatus = retry.status;
+                    if (lastStatus === 401 || lastStatus === 403) break;
+                }
+            }
+        }
+
+        if (!data) {
             return defaultResult;
         }
 
-        const data = await response.json();
         const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
         if (!rawText) return defaultResult;
 

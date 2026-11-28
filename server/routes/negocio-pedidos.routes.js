@@ -1654,6 +1654,51 @@ router.get('/:negocioSlug/pedidos/:id/comprobante', requireNegocioAuth, async (r
     }
 });
 
+// ── 2D-0. POST /api/negocios/:negocioSlug/pedidos/reanalizar-pendientes — Admin: Auditar en lote vouchers pendientes con IA ──
+router.post('/:negocioSlug/pedidos/reanalizar-pendientes', requireNegocioAuth, async (req, res) => {
+    try {
+        const { rows } = await pool.query(
+            `SELECT id, codigo_pedido, monto_reserva, comprobante_mime, comprobante_data
+             FROM negocio_pedidos
+             WHERE negocio_id = $1
+               AND comprobante_data IS NOT NULL
+               AND (voucher_verificacion_ia IS NULL OR voucher_verificacion_ia = 'pendiente')
+             ORDER BY created_at DESC
+             LIMIT 25`,
+            [req.negocio.id]
+        );
+        let procesados = 0;
+        let verificados = 0;
+        for (const ped of rows) {
+            const ai = await analizarVoucherConIA({
+                fileBuffer: ped.comprobante_data,
+                mimeType: ped.comprobante_mime,
+                montoEsperado: Number(ped.monto_reserva || 30),
+                negocioId: req.negocio.id,
+                pedidoIdActual: ped.id
+            });
+            await pool.query(
+                `UPDATE negocio_pedidos
+                 SET voucher_nro_operacion = $1,
+                     voucher_monto_detectado = $2,
+                     voucher_entidad_detectada = $3,
+                     voucher_verificacion_ia = $4,
+                     updated_at = NOW()
+                 WHERE id = $5 AND negocio_id = $6`,
+                [ai.nro_operacion, ai.monto_detectado, ai.entidad_detectada, ai.verificacion_ia, ped.id, req.negocio.id]
+            );
+            procesados++;
+            if (ai.verificacion_ia && ai.verificacion_ia !== 'pendiente') {
+                verificados++;
+            }
+        }
+        res.json({ success: true, total: rows.length, procesados, verificados });
+    } catch (error) {
+        logger.error('Negocios: error en auditoría masiva de vouchers IA', { error: error.message });
+        res.status(500).json({ success: false, message: 'No se pudo auditar los vouchers pendientes.' });
+    }
+});
+
 // ── 2D. POST /api/negocios/:negocioSlug/pedidos/:id/reanalizar-voucher — Admin: Re-auditar voucher con Visión IA ──
 router.post('/:negocioSlug/pedidos/:id/reanalizar-voucher', requireNegocioAuth, async (req, res) => {
     try {
