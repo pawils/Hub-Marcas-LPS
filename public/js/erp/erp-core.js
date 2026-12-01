@@ -8,6 +8,7 @@
 
   var ACTIVE_MODULE_KEY = 'lps_erp_active_module_v1';
   var modulesRegistry = {};
+  var applyHashRouteFn = null;
 
   function escapeHtml(s) {
     return String(s ?? '').replace(/[&<>"']/g, function (c) {
@@ -65,7 +66,13 @@
     // tabMap: { pedidos: { btn, tab }, inventario: { btn, tab }, catalogo: { btn, tab }, bi: { btn, tab }, talleres: { btn, tab }, registros: { btn, tab } }
     var keys = Object.keys(tabMap);
 
+    function isPanelVisible() {
+      var panelEl = document.getElementById('panel');
+      return Boolean(panelEl && !panelEl.classList.contains('hidden'));
+    }
+
     function applyHashRoute() {
+      if (!isPanelVisible()) return;
       var rawHash = (window.location.hash || '').replace(/^#/, '').toLowerCase();
       var chosen = tabMap[rawHash] ? rawHash : (localStorage.getItem(ACTIVE_MODULE_KEY) || 'pedidos');
       if (!tabMap[chosen]) chosen = keys[0];
@@ -74,6 +81,8 @@
         entry.btn.click();
       }
     }
+
+    applyHashRouteFn = applyHashRoute;
 
     keys.forEach(function (k) {
       var entry = tabMap[k];
@@ -90,6 +99,7 @@
 
     // Atajos de teclado ejecutivos: Alt+1..6 para cambiar de módulo, '/' para enfocar el buscador del módulo activo
     document.addEventListener('keydown', function (ev) {
+      if (!isPanelVisible()) return;
       var tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toLowerCase() : '';
       var isTyping = tag === 'input' || tag === 'textarea' || tag === 'select' || (ev.target && ev.target.isContentEditable);
 
@@ -127,6 +137,9 @@
     cleanProductTitle: cleanProductTitle,
     comprimirImagenWeb: comprimirImagenWeb,
     initErpRouter: initErpRouter,
+    applyHashRoute: function () {
+      if (typeof applyHashRouteFn === 'function') applyHashRouteFn();
+    },
     registerModule: function (name, api) {
       modulesRegistry[name] = api;
       global.LpsErp[name] = api;

@@ -33,16 +33,42 @@
     return `/api/negocios/${NEGOCIO}${path}`;
   }
 
+  let sesionExpiradaEnCurso = false;
+  let cargandoPanelInicial = false;
+
+  function volverALogin() {
+    localStorage.removeItem(STORAGE_KEY);
+    if (panel) panel.classList.add('hidden');
+    if (keyGate) keyGate.classList.remove('hidden');
+    if (keyInput) keyInput.value = '';
+    if (usernameInput) usernameInput.focus();
+  }
+
   async function apiFetch(path, options = {}) {
     const token = localStorage.getItem(STORAGE_KEY);
+    if (!token) {
+      volverALogin();
+      throw new Error('No autenticado');
+    }
     const res = await fetch(apiUrl(path), {
       ...options,
-      headers: { ...(options.headers || {}), ...(token ? { 'Authorization': `Bearer ${token}` } : {}) }
+      headers: { ...(options.headers || {}), 'Authorization': `Bearer ${token}` }
     });
     if (res.status === 401) {
-      localStorage.removeItem(STORAGE_KEY);
-      await window.LpsModal.alert({ title: 'Sesión expirada', message: 'Tu sesión expiró. Vuelve a ingresar.', type: 'warning' });
-      location.reload();
+      volverALogin();
+      if (!sesionExpiradaEnCurso) {
+        sesionExpiradaEnCurso = true;
+        try {
+          await window.LpsModal.alert({
+            title: 'Sesión expirada',
+            message: 'Tu sesión expiró. Vuelve a ingresar.',
+            type: 'warning'
+          });
+        } finally {
+          sesionExpiradaEnCurso = false;
+          if (usernameInput) usernameInput.focus();
+        }
+      }
       throw new Error('No autenticado');
     }
     return res;
@@ -53,6 +79,14 @@
     if (panel) panel.classList.remove('hidden');
     if (negocioNombre && document.getElementById('panel-negocio-nombre')) {
       document.getElementById('panel-negocio-nombre').textContent = negocioNombre;
+    }
+    cargandoPanelInicial = true;
+    try {
+      if (window.LpsErp && typeof window.LpsErp.applyHashRoute === 'function') {
+        window.LpsErp.applyHashRoute();
+      }
+    } finally {
+      cargandoPanelInicial = false;
     }
     loadTalleres();
     loadRegistros();
@@ -103,8 +137,7 @@
   const btnCerrarSesion = document.getElementById('btn-cerrar-sesion');
   if (btnCerrarSesion) {
     btnCerrarSesion.addEventListener('click', () => {
-      localStorage.removeItem(STORAGE_KEY);
-      location.reload();
+      volverALogin();
     });
   }
 
@@ -148,11 +181,13 @@
       ]);
       modBadge.textContent = mapLabel.get(tab) || 'ERP SUITE';
     }
-    if (tab === tabBi) {
-      loadBiResumen();
-    }
-    if (tab === tabInventario) {
-      loadInventario();
+    if (!cargandoPanelInicial && Boolean(localStorage.getItem(STORAGE_KEY)) && panel && !panel.classList.contains('hidden')) {
+      if (tab === tabBi) {
+        loadBiResumen();
+      }
+      if (tab === tabInventario) {
+        loadInventario();
+      }
     }
   }
 
