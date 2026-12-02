@@ -962,10 +962,29 @@
       </div>
 
       <!-- Arquitectura 2 Columnas estilo Amazon / Falabella (Sidebar Izquierdo + Resultados Derecha) -->
+      <style>
+        .art-sidebar-scroll {
+          scrollbar-width: thin;
+          scrollbar-color: #D5C9BD transparent;
+        }
+        .art-sidebar-scroll::-webkit-scrollbar {
+          width: 5px;
+        }
+        .art-sidebar-scroll::-webkit-scrollbar-track {
+          background: transparent;
+        }
+        .art-sidebar-scroll::-webkit-scrollbar-thumb {
+          background-color: #D5C9BD;
+          border-radius: 9999px;
+        }
+        .art-sidebar-scroll::-webkit-scrollbar-thumb:hover {
+          background-color: #B87352;
+        }
+      </style>
       <div class="flex flex-col lg:flex-row gap-7 items-start">
-        <!-- Columna Izquierda: Sidebar de Filtros Plegables -->
+        <!-- Columna Izquierda: Sidebar de Filtros Plegables (Scroll independiente) -->
         <aside id="catalog-sidebar" aria-label="Filtros del catálogo"
-          class="hidden lg:block w-full lg:w-64 xl:w-[270px] shrink-0 lg:sticky lg:top-[128px] bg-white rounded-2xl border border-[#EBE5DE] p-5 shadow-2xs space-y-5">
+          class="hidden lg:block w-full lg:w-64 xl:w-[270px] shrink-0 lg:sticky lg:top-[128px] max-h-[75vh] lg:max-h-[calc(100vh-144px)] overflow-y-auto overscroll-contain art-sidebar-scroll bg-white rounded-2xl border border-[#EBE5DE] p-5 shadow-2xs space-y-5">
           <div class="flex items-center justify-between pb-3 border-b border-[#F1EDE7]">
             <h3 class="text-sm font-bold text-[#4A3C31] uppercase tracking-wider">Filtros</h3>
             <div class="flex items-center gap-2">
