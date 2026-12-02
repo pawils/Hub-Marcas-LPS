@@ -300,7 +300,7 @@ initSlider('slider-taza-navidad');
         '<span class="text-xs font-extrabold tracking-wide px-2">' + itemInCart.cantidad + ' en tu carro</span>' +
         '<button type="button" onclick="window.ArtesanitasCart.changeQty(\'' + slugAttr + '\', 1)" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/30 text-white font-extrabold text-sm flex items-center justify-center transition-colors cursor-pointer" aria-label="Sumar 1">+</button>' +
         '</div>' +
-        '<a href="' + targetUrl + '" class="w-full rounded-full bg-[#008f6b] hover:bg-[#007759] text-white font-bold text-[11px] py-1.5 px-3 flex items-center justify-center gap-1 transition-all shadow-2xs">' +
+        '<a href="' + targetUrl + '" class="w-full rounded-full bg-[#B87352] hover:bg-[#A36244] text-white font-bold text-[11px] py-1.5 px-3 flex items-center justify-center gap-1 transition-all shadow-2xs">' +
         '<span>' + (isRes ? 'Completar Reserva →' : 'Ir a Pagar (Checkout) →') + '</span>' +
         '</a>' +
         '</div>';
@@ -334,12 +334,12 @@ initSlider('slider-taza-navidad');
     var discountPct = hasPromo ? Math.round(((precioRegular - precioNum) / precioRegular) * 100) : 0;
 
     var pillsHtml = prod.agotado
-      ? '<span class="inline-block bg-[#F1EDE7] text-[#6B5D50] text-[11px] font-bold px-2.5 py-0.5 rounded">Agotado · No disponible para pedido</span>'
+      ? '<span class="inline-block bg-[#EBE5DE] text-[#4A3C31] border border-[#C7B9AA] text-[11px] font-bold px-2.5 py-0.5 rounded">Agotado · No disponible para pedido</span>'
       : (isRes
-        ? '<span class="inline-block bg-[#fef3c7] text-[#92400e] text-[11px] font-bold px-2 py-0.5 rounded">Preventa · Reserva S/ 30</span>' +
-          '<span class="inline-block bg-[#e6f4ea] text-[#137333] text-[11px] font-bold px-2 py-0.5 rounded">Entrega 10 Dic</span>'
-        : '<span class="inline-block bg-[#e6f4ea] text-[#137333] text-[11px] font-bold px-2 py-0.5 rounded">Despacho inmediato</span>' +
-          '<span class="inline-block bg-[#e6f4ea] text-[#137333] text-[11px] font-bold px-2 py-0.5 rounded">Retira o Envío Shalom</span>');
+        ? '<span class="inline-block bg-[#B87352]/15 text-[#8F4E30] text-[11px] font-bold px-2 py-0.5 rounded">Preventa · Reserva S/ 30</span>' +
+          '<span class="inline-block bg-[#F4EDE4] text-[#4A3C31] border border-[#D5C9BD] text-[11px] font-bold px-2 py-0.5 rounded">Entrega 10 Dic</span>'
+        : '<span class="inline-block bg-[#4A3C31] text-[#F9F6F0] text-[11px] font-bold px-2 py-0.5 rounded">Despacho inmediato</span>' +
+          '<span class="inline-block bg-[#F4EDE4] text-[#4A3C31] border border-[#D5C9BD] text-[11px] font-bold px-2 py-0.5 rounded">Retira o Envío Shalom</span>');
 
     return '' +
       '<div class="flex flex-col flex-grow justify-between pt-3 px-1 space-y-2.5">' +
@@ -361,7 +361,7 @@ initSlider('slider-taza-navidad');
       '<!-- Vendedor + SKU Numérico -->' +
       '<div class="flex items-center gap-1.5 text-[11px] text-[#8C7A6B]">' +
       '<span>Por Artesanitas</span>' +
-      '<span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-xs bg-[#82c91e] text-white font-serif font-bold text-[10px] leading-none">A</span>' +
+      '<span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-xs bg-[#B87352] text-white font-serif font-bold text-[10px] leading-none">A</span>' +
       '<span class="font-mono text-[10px] text-[#8C7A6B] ml-auto" data-card-sku="' + escapeHtml(slug) + '">SKU ' + escapeHtml(prod.sku || '1001') + '</span>' +
       '</div>' +
 
@@ -394,7 +394,7 @@ initSlider('slider-taza-navidad');
       '</div>' +
       '<a href="' + waLink(prod.nombre + ' (SKU ' + (prod.sku || '') + ')') + '" target="_blank" rel="noreferrer" ' +
       'class="w-full py-1 text-[11px] text-[#8C7A6B] hover:text-[#4A3C31] flex items-center justify-center gap-1 transition-colors">' +
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3 h-3 text-[#008f6b]"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3 h-3 text-[#B87352]"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>' +
       '<span>Consultar duda por WhatsApp</span>' +
       '</a>' +
       '</div>' +
@@ -442,8 +442,8 @@ initSlider('slider-taza-navidad');
     return '' +
       '<div class="group flex flex-col bg-white rounded-3xl p-3.5 border border-[#EBE5DE] shadow-2xs hover:shadow-md transition-all" data-slug="' + escapeHtml(p.slug) + '" data-cat="' + cat + '" data-coleccion="' + escapeHtml((p.coleccion || '').toLowerCase()) + '" data-price="' + precioEfectivo + '" data-name="' + nombre.toLowerCase() + '" data-sku="' + escapeHtml(prodObj.sku) + '" data-modalidad="' + modalidadStr + '" data-agotado="' + (agotado ? 'true' : 'false') + '">' +
       '<div class="relative aspect-[4/5] overflow-hidden rounded-2xl bg-[#F9F6F0] cursor-pointer" onclick="window.ArtesanitasQuickView && window.ArtesanitasQuickView.open(\'' + slugJs + '\')">' +
-      '<img src="' + escapeHtml(img) + '" alt="' + nombre + '" loading="lazy" onerror="this.onerror=null; this.src=\'/imagenes/Artesanitas/logo_artesanitas.peru.jpg\';" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105' + (agotado ? ' grayscale opacity-70' : '') + '" />' +
-      (agotado ? '<span class="agotado-overlay-badge absolute top-3 left-3 bg-[#2A211A]/85 text-white text-[10px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full shadow">Agotado</span>' : '') +
+      '<img src="' + escapeHtml(img) + '" alt="' + nombre + '" loading="lazy" onerror="this.onerror=null; this.src=\'/imagenes/Artesanitas/logo_artesanitas.peru.jpg\';" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />' +
+      (agotado ? '<span class="agotado-overlay-badge absolute top-3 left-3 bg-[#4A3C31]/95 text-[#F9F6F0] border border-white/25 text-[10px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full shadow-md">Agotado</span>' : '') +
       '</div>' +
       buildFalabellaCardBodyHtml(prodObj) +
       '</div>';
@@ -559,7 +559,7 @@ initSlider('slider-taza-navidad');
         btnBuyTxt.textContent = 'Reservar Ahora (S/ 30)';
       } else {
         modeBadge.textContent = 'Venta Directa Online';
-        modeBadge.className = 'bg-[#137333] text-white text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full shadow';
+        modeBadge.className = 'bg-[#4A3C31] text-white text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full shadow';
         stockBadge.textContent = prod.stock_actual > 0
           ? ('En Stock (' + prod.stock_actual + ' disp.) · Despacho Inmediato')
           : (fechaEstFmt ? ('A pedido · Entrega: ' + fechaEstFmt) : 'Disponible para Despacho Inmediato');
@@ -1551,9 +1551,9 @@ initSlider('slider-taza-navidad');
         var img = (p.imagenes && p.imagenes[0]) || '/imagenes/Artesanitas/logo_artesanitas.peru.jpg';
         var slugAttr = escapeHtml(p.slug).replace(/'/g, "\\'");
         var badge = p.agotado ? 'Agotado' : (p.modalidad === 'reserva' ? 'Preventa' : 'En Stock');
-        var badgeCls = p.agotado ? 'text-[#8C7A6B]' : (p.modalidad === 'reserva' ? 'text-[#B87352]' : 'text-[#008f6b]');
+        var badgeCls = p.agotado ? 'text-[#8C7A6B]' : (p.modalidad === 'reserva' ? 'text-[#B87352]' : 'text-[#4A3C31]');
         return '<button type="button" data-search-slug="' + slugAttr + '" class="w-full px-3.5 py-2.5 flex items-center gap-3 hover:bg-[#F9F6F0] text-left transition-colors cursor-pointer">' +
-          '<img src="' + escapeHtml(img) + '" alt="' + escapeHtml(p.nombre) + '" class="w-11 h-11 rounded-lg object-cover border border-[#EBE5DE] shrink-0 bg-[#F9F6F0]' + (p.agotado ? ' grayscale opacity-60' : '') + '" />' +
+          '<img src="' + escapeHtml(img) + '" alt="' + escapeHtml(p.nombre) + '" class="w-11 h-11 rounded-lg object-cover border border-[#EBE5DE] shrink-0 bg-[#F9F6F0]" />' +
           '<div class="min-w-0 flex-1">' +
           '<span class="text-xs font-bold ' + (p.agotado ? 'text-[#8C7A6B]' : 'text-[#4A3C31]') + ' block truncate">' + escapeHtml(p.nombre) + '</span>' +
           '<span class="text-[10px] text-[#8C7A6B] font-mono">SKU ' + escapeHtml(p.sku || '1001') + ' · <strong class="' + badgeCls + '">' + badge + '</strong></span>' +
@@ -1801,14 +1801,10 @@ initSlider('slider-taza-navidad');
             staticCard.setAttribute('data-agotado', agotado ? 'true' : 'false');
             staticCard.setAttribute('data-cat', cat);
             var staticImg = staticCard.querySelector('img');
-            if (staticImg) {
-              staticImg.classList.toggle('grayscale', agotado);
-              staticImg.classList.toggle('opacity-70', agotado);
-            }
             var oldBadge = staticCard.querySelector('.agotado-overlay-badge');
             if (agotado && !oldBadge && staticImg && staticImg.parentElement) {
               var ov = document.createElement('span');
-              ov.className = 'agotado-overlay-badge absolute top-3 left-3 bg-[#2A211A]/85 text-white text-[10px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full shadow';
+              ov.className = 'agotado-overlay-badge absolute top-3 left-3 bg-[#4A3C31]/95 text-[#F9F6F0] border border-white/25 text-[10px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full shadow-md';
               ov.textContent = 'Agotado';
               staticImg.parentElement.appendChild(ov);
             } else if (!agotado && oldBadge) {
