@@ -3036,6 +3036,17 @@
         fichaColEl.appendChild(optExtra);
       }
       fichaColEl.value = fichaColVal;
+      if (window.LpsErp && window.LpsErp.pimAi && window.LpsErp.pimAi.renderFichaColeccionPills) {
+        window.LpsErp.pimAi.renderFichaColeccionPills(inventarioCache, fichaColVal);
+      }
+      if (!fichaColEl.dataset.boundPills) {
+        fichaColEl.dataset.boundPills = '1';
+        fichaColEl.addEventListener('change', function () {
+          if (window.LpsErp && window.LpsErp.pimAi && window.LpsErp.pimAi.renderFichaColeccionPills) {
+            window.LpsErp.pimAi.renderFichaColeccionPills(inventarioCache, fichaColEl.value);
+          }
+        });
+      }
     }
     document.getElementById('ficha-ubicacion').value = p.ubicacion_almacen || 'Almacén Principal Trujillo';
 

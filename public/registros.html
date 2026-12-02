@@ -1063,7 +1063,7 @@
                   class="w-full px-3 py-2 rounded-xl border border-[#D5C9BD] bg-white text-xs sm:text-sm font-mono font-bold text-[#007A78] focus:outline-none focus:border-[#B87352]">
               </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label class="block text-[11px] font-semibold text-[#8C7A6B] mb-1">Línea Retail</label>
                 <select id="ficha-linea" class="w-full px-3 py-2 rounded-xl border border-[#D5C9BD] bg-white text-xs font-medium">
@@ -1079,30 +1079,45 @@
                   class="w-full px-3 py-2 rounded-xl border border-[#D5C9BD] bg-white text-xs font-medium">
               </div>
               <div>
-                <div class="flex items-center justify-between gap-1 mb-1">
-                  <label class="block text-[11px] font-semibold text-[#8C7A6B]">Colección</label>
-                  <button type="button" data-target-coleccion="ficha-coleccion" class="btn-crear-coleccion text-[10px] font-bold text-[#B87352] hover:underline cursor-pointer">+ Crear</button>
-                </div>
-                <select id="ficha-coleccion" class="w-full px-3 py-2 rounded-xl border border-[#D5C9BD] bg-white text-xs font-medium">
-                  <option value="Catálogo General">Catálogo General</option>
-                  <option value="Colección Navidad">Colección Navidad</option>
-                  <option value="Colección Van Gogh">Colección Van Gogh</option>
-                  <option value="Colección Rapunzel">Colección Rapunzel</option>
-                  <option value="Regalos & Temporada">Regalos &amp; Temporada</option>
-                </select>
-                <datalist id="lps-colecciones-list">
-                  <option value="Catálogo General"></option>
-                  <option value="Colección Navidad"></option>
-                  <option value="Colección Van Gogh"></option>
-                  <option value="Colección Rapunzel"></option>
-                  <option value="Regalos &amp; Temporada"></option>
-                </datalist>
-              </div>
-              <div>
                 <label class="block text-[11px] font-semibold text-[#8C7A6B] mb-1">Ubicación en Almacén</label>
                 <input type="text" id="ficha-ubicacion" maxlength="80" placeholder="Estante A - Nivel 1"
                   class="w-full px-3 py-2 rounded-xl border border-[#D5C9BD] bg-white text-xs font-medium">
               </div>
+            </div>
+
+            <!-- Matrícula en Colección (Tienda Online) + Crear Nueva Colección -->
+            <div class="bg-[#F9F6F0] p-3.5 rounded-xl border border-[#EBE5DE] space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <label for="ficha-coleccion" class="text-xs font-bold text-[#4A3C31] block">Matrícula en Colección (Tienda Online)</label>
+                  <span class="text-[11px] text-[#8C7A6B]">Selecciona una colección con 1 clic o crea una nueva para agrupar este producto en la tienda.</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <select id="ficha-coleccion" class="px-3 py-1.5 rounded-xl border border-[#D5C9BD] bg-white text-xs font-bold text-[#4A3C31] focus:outline-none focus:border-[#B87352]">
+                    <option value="Catálogo General">Catálogo General</option>
+                    <option value="Colección Navidad">Colección Navidad</option>
+                    <option value="Colección Van Gogh">Colección Van Gogh</option>
+                    <option value="Colección Rapunzel">Colección Rapunzel</option>
+                    <option value="Colección Stitch">Colección Stitch</option>
+                    <option value="Colección Fórmula 1">Colección Fórmula 1</option>
+                    <option value="Regalos & Temporada">Regalos &amp; Temporada</option>
+                  </select>
+                  <button type="button" data-target-coleccion="ficha-coleccion"
+                    class="btn-crear-coleccion inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#B87352]/15 hover:bg-[#B87352] text-[#B87352] hover:text-white text-xs font-bold transition-colors cursor-pointer shrink-0">
+                    + Nueva Colección
+                  </button>
+                </div>
+              </div>
+              <div id="ficha-coleccion-pills" class="flex flex-wrap gap-1.5"></div>
+              <datalist id="lps-colecciones-list">
+                <option value="Catálogo General"></option>
+                <option value="Colección Navidad"></option>
+                <option value="Colección Van Gogh"></option>
+                <option value="Colección Rapunzel"></option>
+                <option value="Colección Stitch"></option>
+                <option value="Colección Fórmula 1"></option>
+                <option value="Regalos &amp; Temporada"></option>
+              </datalist>
             </div>
           </div>
 
@@ -1829,8 +1844,8 @@
   <script src="/js/erp/erp-core.js?v=20261201_s1"></script>
   <script src="/js/erp/fin-bi.module.js?v=20261126_s1"></script>
   <script src="/js/erp/wms-scanner.module.js?v=20261126_s1"></script>
-  <script src="/js/erp/pim-ai.module.js?v=20261126_s1"></script>
-  <script src="/js/registros.js?v=20261201_s1"></script>
+  <script src="/js/erp/pim-ai.module.js?v=20261202_s1"></script>
+  <script src="/js/registros.js?v=20261202_s1"></script>
 </body>
 
 </html>

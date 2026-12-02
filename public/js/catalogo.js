@@ -503,6 +503,7 @@ initSlider('slider-taza-navidad');
       vender_sin_stock: data.vender_sin_stock !== undefined ? Boolean(data.vender_sin_stock) : Boolean(existing.vender_sin_stock),
       fecha_entrega_estimada: data.fecha_entrega_estimada !== undefined ? data.fecha_entrega_estimada : (existing.fecha_entrega_estimada || null),
       agotado: Boolean(data.agotado),
+      coleccion: data.coleccion || existing.coleccion || 'Catálogo General',
       imagenes: (Array.isArray(data.imagenes) && data.imagenes.length > 0) ? data.imagenes : (existing.imagenes || ['/imagenes/Artesanitas/logo_artesanitas.peru.jpg']),
       descripcion: data.descripcion || existing.descripcion || 'Pieza artesanal modelada y esmaltada a mano en cerámica de alta temperatura.',
       tamano_dimensiones: data.tamano_dimensiones || existing.tamano_dimensiones || '12 oz (350 ml) · Medida estándar artesanal',
@@ -1034,8 +1035,11 @@ initSlider('slider-taza-navidad');
     return idx === -1 ? 99 : idx;
   }
 
-  function matchesTheme(theme, textBlob) {
+  function matchesTheme(theme, textBlob, colProd) {
     if (theme === 'all') return true;
+    if (theme.indexOf('col:') === 0) {
+      return String(colProd || '').toLowerCase() === theme.slice(4);
+    }
     if (theme === 'rapunzel') return /rapunzel|palo-rosa|morada-full|morada-con-lineas/.test(textBlob);
     if (theme === 'stich') return /stich|stitch|ohana/.test(textBlob);
     if (theme === 'vangogh') return /van-gogh|van gogh|noche estrellada/.test(textBlob);
@@ -1270,7 +1274,7 @@ initSlider('slider-taza-navidad');
       var matchQuery = !q || name.indexOf(q) !== -1 || slug.indexOf(q) !== -1 || sku.indexOf(q) !== -1 || desc.indexOf(q) !== -1 || colProd.indexOf(q) !== -1;
       var matchAvail = matchesAvailability(activeAvailability, modalidad, isAgotado);
       var matchPrice = matchesPriceRange(activePriceRange, priceVal);
-      var matchTheme = matchesTheme(activeTheme, textBlob);
+      var matchTheme = matchesTheme(activeTheme, textBlob, colProd);
 
       if (matchCat && matchQuery && matchAvail && matchPrice && matchTheme) {
         card.style.display = '';
@@ -1667,6 +1671,44 @@ initSlider('slider-taza-navidad');
   try { updateCartUI(); } catch (e4) { if (window.console) console.warn('[Catalogo] cart', e4); }
   try { applyCatalogFilters(); } catch (e5) { if (window.console) console.warn('[Catalogo] filters', e5); }
 
+  var STATIC_SLUG_ALIAS = {
+    'taza-rapunzel-palo-rosa-sin-plato': 'palo-rosa-full',
+    'taza-rapunzel-morada-sin-plato': 'morada-full',
+    'taza-rapunzel-morada-lineas': 'morada-con-lineas',
+    'taza-rapunzel-palo-rosa-plato': 'taza-rapunzel-palo-rosa',
+    'taza-rapunzel-morada-plato': 'taza-rapunzel-moradito'
+  };
+
+  function syncDynamicCollectionPills() {
+    var box = document.getElementById('facet-body-theme');
+    if (!box) return;
+    box.querySelectorAll('[data-dynamic-theme="1"]').forEach(function (el) { el.remove(); });
+    var builtInRegex = /^(cat[áa]logo general|regalos & temporada|colecci[óo]n (rapunzel|navidad|van gogh|stich|stitch|f[óo]rmula 1))$/i;
+    var seen = {};
+    Object.keys(PRODUCTOS_STORE_MAP).forEach(function (slug) {
+      var prod = PRODUCTOS_STORE_MAP[slug];
+      var col = String((prod && prod.coleccion) || '').trim();
+      if (!col || builtInRegex.test(col)) return;
+      var k = col.toLowerCase();
+      if (seen[k]) return;
+      seen[k] = col;
+    });
+    Object.keys(seen).forEach(function (k) {
+      var colLabel = seen[k];
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('data-theme', 'col:' + k);
+      btn.setAttribute('data-dynamic-theme', '1');
+      btn.className = 'sidebar-theme-btn px-2.5 py-1 rounded-lg border border-[#D5C9BD] bg-[#F9F6F0] text-[#4A3C31] hover:border-[#333c48] text-[11px] font-semibold transition-colors cursor-pointer';
+      btn.textContent = colLabel;
+      btn.addEventListener('click', function () {
+        activeTheme = btn.getAttribute('data-theme') || 'all';
+        applyCatalogFilters();
+      });
+      box.appendChild(btn);
+    });
+  }
+
   function cargarProductosDinamicos() {
     var mainGrid = document.getElementById('catalog-grid') || (document.getElementById('catalogo') && document.getElementById('catalogo').querySelector('.grid'));
     fetch('/api/negocios/artesanitas/productos')
@@ -1675,7 +1717,8 @@ initSlider('slider-taza-navidad');
         var productos = (data && data.productos) || [];
         var nuevosDinamicos = [];
         productos.forEach(function (p) {
-          var staticCard = document.querySelector('[data-slug="' + p.slug + '"]');
+          var aliasSlug = STATIC_SLUG_ALIAS[p.slug];
+          var staticCard = document.querySelector('[data-slug="' + p.slug + '"]') || (aliasSlug ? document.querySelector('[data-slug="' + aliasSlug + '"]') : null);
           var precioEf = (p.precio_oferta && Number(p.precio_oferta) > 0 && Number(p.precio_oferta) < Number(p.precio)) ? Number(p.precio_oferta) : Number(p.precio);
           var permiteSinStock = p.vender_sin_stock === true;
           var isRes = permiteSinStock;
@@ -1703,9 +1746,32 @@ initSlider('slider-taza-navidad');
             caracteristicas: p.caracteristicas
           });
           if (staticCard) {
+            if (aliasSlug) {
+              registerProductInStore({
+                slug: aliasSlug,
+                sku: p.sku,
+                nombre: cleanNombre,
+                precio: precioEf,
+                precio_regular: Number(p.precio),
+                reserva: isRes ? 30.00 : precioEf,
+                modalidad: isRes ? 'reserva' : 'compra_directa',
+                categoria: cat,
+                stock_actual: Number(p.stock_actual || 0),
+                vender_sin_stock: permiteSinStock,
+                fecha_entrega_estimada: p.fecha_entrega_estimada || null,
+                agotado: agotado,
+                coleccion: p.coleccion || 'Catálogo General',
+                imagenes: Array.isArray(p.imagenes) && p.imagenes.length > 0 ? p.imagenes : undefined,
+                descripcion: p.descripcion,
+                tamano_dimensiones: p.tamano_dimensiones,
+                color: p.color,
+                caracteristicas: p.caracteristicas
+              });
+            }
             if (p.sku) {
               staticCard.setAttribute('data-sku', p.sku);
-              var skuBadge = staticCard.querySelector('[data-card-sku="' + p.slug + '"]');
+              var targetSkuSlug = aliasSlug || p.slug;
+              var skuBadge = staticCard.querySelector('[data-card-sku="' + targetSkuSlug + '"]');
               if (skuBadge) skuBadge.textContent = 'SKU ' + p.sku;
             }
             staticCard.setAttribute('data-price', String(precioEf));
@@ -1713,7 +1779,7 @@ initSlider('slider-taza-navidad');
             staticCard.setAttribute('data-modalidad', isRes ? 'reserva' : 'compra_directa');
             staticCard.setAttribute('data-agotado', agotado ? 'true' : 'false');
             staticCard.setAttribute('data-cat', cat);
-          } else if (p.slug.indexOf('taza-rapunzel-') !== 0 && p.slug !== 'vasito-van-gogh' && p.slug !== 'taza-stich') {
+          } else if (p.slug !== 'vasito-van-gogh' && p.slug !== 'taza-stich') {
             nuevosDinamicos.push(p);
           }
         });
@@ -1734,6 +1800,7 @@ initSlider('slider-taza-navidad');
           });
           navDinamicosBox.innerHTML = navItems.map(cardHtml).join('');
         }
+        syncDynamicCollectionPills();
         refreshCardActionSlots();
         applyCatalogFilters();
       })
@@ -1747,7 +1814,8 @@ initSlider('slider-taza-navidad');
         var slugs = (data && data.slugs) || [];
         slugs.forEach(function (slug) {
           if (slug === 'taza-formula-1') return;
-          var el = document.querySelector('[data-slug="' + slug + '"]');
+          var aliasSlug = STATIC_SLUG_ALIAS[slug];
+          var el = document.querySelector('[data-slug="' + slug + '"]') || (aliasSlug ? document.querySelector('[data-slug="' + aliasSlug + '"]') : null);
           if (el) {
             el.dataset.paused = 'true';
             el.style.display = 'none';

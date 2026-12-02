@@ -7,7 +7,7 @@
   var COLECCIONES_KEY = 'lps_custom_collections_v1';
 
   function getColeccionesDisponibles(inventarioCache) {
-    var base = ['Catálogo General', 'Colección Navidad', 'Colección Van Gogh', 'Colección Rapunzel', 'Regalos & Temporada'];
+    var base = ['Catálogo General', 'Colección Navidad', 'Colección Van Gogh', 'Colección Rapunzel', 'Colección Stitch', 'Colección Fórmula 1', 'Regalos & Temporada'];
     var custom = [];
     try {
       var raw = JSON.parse(localStorage.getItem(COLECCIONES_KEY) || '[]');
@@ -27,6 +27,40 @@
     return merged;
   }
 
+  function renderFichaColeccionPills(inventarioCache, selectedVal) {
+    var escapeHtml = global.LpsErp ? global.LpsErp.escapeHtml : function (s) { return String(s || ''); };
+    var box = document.getElementById('ficha-coleccion-pills');
+    var sel = document.getElementById('ficha-coleccion');
+    if (!box) return;
+    var activeVal = String(selectedVal || (sel ? sel.value : '') || 'Catálogo General').trim();
+    var lista = getColeccionesDisponibles(inventarioCache);
+    if (activeVal && !lista.some(function (c) { return c.toLowerCase() === activeVal.toLowerCase(); })) {
+      lista.push(activeVal);
+    }
+    box.innerHTML = lista.map(function (c) {
+      var isAct = c.toLowerCase() === activeVal.toLowerCase();
+      return '<button type="button" data-ficha-col="' + escapeHtml(c) + '" class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ' +
+        (isAct ? 'bg-[#333c48] text-white border-[#333c48]' : 'bg-white text-[#4A3C31] border-[#D5C9BD] hover:border-[#B87352]') + '">' +
+        (isAct ? '✓ ' : '') + escapeHtml(c) + '</button>';
+    }).join('');
+    box.querySelectorAll('[data-ficha-col]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var val = btn.getAttribute('data-ficha-col') || 'Catálogo General';
+        if (sel) {
+          if (!Array.from(sel.options).some(function (o) { return o.value === val; })) {
+            var opt = document.createElement('option');
+            opt.value = val;
+            opt.textContent = val;
+            sel.appendChild(opt);
+          }
+          sel.value = val;
+          sel.dispatchEvent(new Event('change'));
+        }
+        renderFichaColeccionPills(inventarioCache, val);
+      });
+    });
+  }
+
   function syncColeccionesDisponibles(inventarioCache) {
     var escapeHtml = global.LpsErp ? global.LpsErp.escapeHtml : function (s) { return String(s || ''); };
     var lista = getColeccionesDisponibles(inventarioCache);
@@ -37,6 +71,7 @@
       sel.innerHTML = lista.map(function (c) { return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>'; }).join('');
       if (prev && lista.includes(prev)) sel.value = prev;
     });
+    renderFichaColeccionPills(inventarioCache);
     var dl = document.getElementById('lps-colecciones-list');
     if (dl) {
       dl.innerHTML = lista.map(function (c) { return '<option value="' + escapeHtml(c) + '"></option>'; }).join('');
@@ -75,12 +110,17 @@
           custom.push(nombreCol);
           localStorage.setItem(COLECCIONES_KEY, JSON.stringify(custom));
         }
-        syncColeccionesDisponibles(typeof getInventarioCache === 'function' ? getInventarioCache() : []);
+        var invCache = typeof getInventarioCache === 'function' ? getInventarioCache() : [];
+        syncColeccionesDisponibles(invCache);
 
         var targetEl = targetId ? document.getElementById(targetId) : null;
         if (targetEl) {
           targetEl.value = nombreCol;
           targetEl.dispatchEvent(new Event('input'));
+          targetEl.dispatchEvent(new Event('change'));
+        }
+        if (targetId === 'ficha-coleccion') {
+          renderFichaColeccionPills(invCache, nombreCol);
         }
         window.LpsModal.toast('Colección "' + nombreCol + '" creada y seleccionada.', 'success');
       });
@@ -139,6 +179,7 @@
     global.LpsErp.registerModule('pimAi', {
       getColeccionesDisponibles: getColeccionesDisponibles,
       syncColeccionesDisponibles: syncColeccionesDisponibles,
+      renderFichaColeccionPills: renderFichaColeccionPills,
       bindBotonesCrearColeccion: bindBotonesCrearColeccion,
       solicitarDescripcionIa: solicitarDescripcionIa
     });
