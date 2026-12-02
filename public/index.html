@@ -116,12 +116,12 @@
             class="h-11 w-11 object-cover rounded-full shadow-sm border border-[#EBE5DE] group-hover:scale-105 transition-transform">
           <div class="leading-tight">
             <span class="font-serif text-lg font-bold text-[#4A3C31] tracking-tight block">Artesanitas</span>
-            <span class="hidden sm:block text-[10px] uppercase tracking-[0.16em] text-[#8C7A6B] font-medium">Platos | Tazas | Talleres</span>
+            <span class="hidden sm:block text-[11px] tracking-wide text-[#8C7A6B] font-normal lowercase">tazas | platos | talleres</span>
           </div>
         </a>
 
         <!-- Menú principal desktop (tipografía pura, sin iconos ni emoticones) -->
-        <div class="hidden lg:flex items-center gap-7 xl:gap-9 text-xs font-semibold tracking-[0.12em] uppercase text-[#4A3C31] whitespace-nowrap">
+        <div class="hidden lg:flex items-center gap-6 xl:gap-8 text-xs font-semibold tracking-[0.12em] uppercase text-[#4A3C31] whitespace-nowrap">
           <a href="#coleccion-navidad" class="relative py-2 text-[#B87352] hover:text-[#A36244] transition-colors after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-[2px] after:bg-[#B87352] hover:after:w-full after:transition-all after:duration-200">Navidad</a>
           <a href="#catalogo" class="relative py-2 hover:text-[#B87352] transition-colors after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-[2px] after:bg-[#4A3C31] hover:after:w-full after:transition-all after:duration-200">Catálogo</a>
           <a href="#coleccion-van-gogh" class="relative py-2 hover:text-[#B87352] transition-colors after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-[2px] after:bg-[#4A3C31] hover:after:w-full after:transition-all after:duration-200">Van Gogh</a>
@@ -129,25 +129,35 @@
           <a href="#cumpleanos" class="relative py-2 hover:text-[#B87352] transition-colors after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-0 after:h-[2px] after:bg-[#4A3C31] hover:after:w-full after:transition-all after:duration-200">Cumpleaños</a>
         </div>
 
-        <!-- Utilidades derechas (Buscador Global Único 2026 con Resultados en Vivo + Carro) -->
+        <!-- Utilidades derechas (Buscador Scoped estilo Amazon / Falabella + Único Carro) -->
         <div class="flex items-center gap-2.5 shrink-0">
-          <div id="nav-search-wrap" class="hidden md:flex items-center relative w-52 xl:w-64">
-            <input type="search" id="nav-search-input" autocomplete="off" placeholder="Buscar tazas, SKU, colección..."
-              class="w-full h-10 pl-4 pr-14 rounded-full border border-[#D5C9BD] bg-white/95 focus:bg-white text-xs font-medium text-[#4A3C31] placeholder:text-[#8C7A6B] focus:outline-none focus:border-[#4A3C31] transition-all">
+          <div id="nav-search-wrap" class="hidden md:flex items-center relative w-72 xl:w-[340px] h-10 rounded-full border border-[#D5C9BD] bg-white shadow-2xs focus-within:border-[#333c48] focus-within:ring-2 focus-within:ring-[#333c48]/10 transition-all">
+            <select id="nav-search-scope" aria-label="Categoría de búsqueda"
+              class="h-full pl-3.5 pr-1.5 bg-[#F9F6F0] text-[11px] font-bold text-[#4A3C31] rounded-l-full border-r border-[#EBE5DE] focus:outline-none cursor-pointer max-w-[96px] truncate">
+              <option value="todos">Todo</option>
+              <option value="tazas">Tazas</option>
+              <option value="sets">Sets</option>
+              <option value="teteras">Teteras</option>
+              <option value="platos">Platos</option>
+              <option value="decoracion">Adornos</option>
+              <option value="navidad">Navidad</option>
+            </select>
+            <input type="search" id="nav-search-input" autocomplete="off" placeholder="¿Qué pieza buscas hoy?"
+              class="flex-1 min-w-0 h-full pl-3 pr-7 bg-transparent text-xs font-medium text-[#4A3C31] placeholder:text-[#8C7A6B] focus:outline-none">
             <button type="button" id="nav-search-clear" aria-label="Limpiar búsqueda"
-              class="hidden absolute right-9 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full text-[#8C7A6B] hover:text-[#4A3C31] hover:bg-[#EBE5DE] items-center justify-center transition-colors cursor-pointer">
+              class="hidden w-5 h-5 mr-1 rounded-full text-[#8C7A6B] hover:text-[#4A3C31] hover:bg-[#EBE5DE] items-center justify-center transition-colors cursor-pointer shrink-0">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="w-3 h-3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
             <button type="button" id="nav-search-btn" aria-label="Buscar en catálogo"
-              class="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full text-[#4A3C31] hover:bg-[#EBE5DE] flex items-center justify-center transition-colors cursor-pointer">
+              class="mr-1 w-8 h-8 rounded-full bg-[#333c48] hover:bg-[#B87352] text-white flex items-center justify-center transition-colors cursor-pointer shrink-0">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="w-4 h-4">
                 <circle cx="11" cy="11" r="8"></circle>
                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
               </svg>
             </button>
-            <!-- Dropdown de resultados instantáneos (Estándar E-Commerce 2026) -->
-            <div id="nav-search-dropdown" class="hidden absolute left-0 right-0 sm:w-80 sm:left-auto sm:right-0 top-12 bg-white rounded-2xl border border-[#EBE5DE] shadow-xl overflow-hidden z-50">
-              <div id="nav-search-results" class="max-h-80 overflow-y-auto divide-y divide-[#F1EDE7]"></div>
+            <!-- Popover inteligente estilo Amazon / Falabella (Sugerencias populares + Resultados en vivo) -->
+            <div id="nav-search-dropdown" class="hidden absolute left-0 right-0 top-12 bg-white rounded-2xl border border-[#EBE5DE] shadow-xl overflow-hidden z-50">
+              <div id="nav-search-results" class="max-h-96 overflow-y-auto divide-y divide-[#F1EDE7]"></div>
             </div>
           </div>
           <button type="button" id="nav-cart-btn" onclick="window.ArtesanitasCart && window.ArtesanitasCart.openDrawer()"
@@ -485,60 +495,47 @@
     </div>
   </section>
 
-  <!-- Barra rápida de descubrimiento por temáticas (sin duplicar el buscador del header) -->
-  <section id="hero-discovery-strip" class="relative z-20 bg-[#F9F6F0] border-b border-[#EBE5DE] py-4">
-    <div class="max-w-7xl mx-auto px-5 sm:px-6 flex flex-wrap items-center justify-center gap-2 text-xs">
-      <span class="text-[#8C7A6B] font-semibold uppercase tracking-wider text-[11px] mr-1">Búsquedas populares:</span>
-      <button type="button" class="hero-search-chip px-3.5 py-1.5 rounded-full bg-white hover:bg-[#4A3C31] hover:text-white text-[#4A3C31] border border-[#D5C9BD] font-semibold transition-colors cursor-pointer" data-query="Fórmula 1">Taza Fórmula 1</button>
-      <button type="button" class="hero-search-chip px-3.5 py-1.5 rounded-full bg-white hover:bg-[#4A3C31] hover:text-white text-[#4A3C31] border border-[#D5C9BD] font-semibold transition-colors cursor-pointer" data-query="Navidad">Navidad</button>
-      <button type="button" class="hero-search-chip px-3.5 py-1.5 rounded-full bg-white hover:bg-[#4A3C31] hover:text-white text-[#4A3C31] border border-[#D5C9BD] font-semibold transition-colors cursor-pointer" data-query="Rapunzel">Rapunzel</button>
-      <button type="button" class="hero-search-chip px-3.5 py-1.5 rounded-full bg-white hover:bg-[#4A3C31] hover:text-white text-[#4A3C31] border border-[#D5C9BD] font-semibold transition-colors cursor-pointer" data-query="Van Gogh">Van Gogh</button>
-      <button type="button" class="hero-search-chip px-3.5 py-1.5 rounded-full bg-white hover:bg-[#4A3C31] hover:text-white text-[#4A3C31] border border-[#D5C9BD] font-semibold transition-colors cursor-pointer" data-query="Stich">Stitch</button>
-      <button type="button" class="hero-search-chip px-3.5 py-1.5 rounded-full bg-white hover:bg-[#4A3C31] hover:text-white text-[#4A3C31] border border-[#D5C9BD] font-semibold transition-colors cursor-pointer" data-query="Tetera">Teteras</button>
-    </div>
-  </section>
-
-  <!-- Beneficios -->
-  <section class="py-10 md:py-14 bg-[#EBE5DE] relative">
-    <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12 lg:gap-20">
-      <div class="flex flex-col items-center text-center space-y-5">
-        <div
-          class="w-20 h-20 bg-[#F9F6F0] rounded-full flex items-center justify-center shadow-sm text-[#B87352] transition-transform hover:-translate-y-1">
+  <!-- Barra Compacta de Confianza (Estándar E-Commerce 2026) -->
+  <section class="py-4 sm:py-5 bg-[#EBE5DE]/75 border-b border-[#D5C9BD]/60 relative">
+    <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-8">
+      <div class="flex items-center gap-3.5">
+        <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-2xs text-[#B87352] shrink-0">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-            stroke-linejoin="round" class="w-8 h-8">
+            stroke-linejoin="round" class="w-5 h-5">
             <path
               d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
           </svg>
         </div>
-        <h3 class="text-xl font-serif font-bold text-[#4A3C31]">Hecho a Mano</h3>
-        <p class="text-base text-[#8C7A6B] max-w-[250px]">Cada pieza es única, modelada con amor y paciencia en nuestro
-          taller.</p>
+        <div>
+          <h3 class="text-sm font-serif font-bold text-[#4A3C31] leading-tight">100% Hecho a Mano</h3>
+          <p class="text-xs text-[#8C7A6B]">Piezas únicas modeladas y pintadas en taller.</p>
+        </div>
       </div>
-      <div class="flex flex-col items-center text-center space-y-5">
-        <div
-          class="w-20 h-20 bg-[#F9F6F0] rounded-full flex items-center justify-center shadow-sm text-[#B87352] transition-transform hover:-translate-y-1">
+      <div class="flex items-center gap-3.5">
+        <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-2xs text-[#B87352] shrink-0">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-            stroke-linejoin="round" class="w-8 h-8">
+            stroke-linejoin="round" class="w-5 h-5">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
             <polyline points="9 12 11 14 15 10" />
           </svg>
         </div>
-        <h3 class="text-xl font-serif font-bold text-[#4A3C31]">Calidad Premium</h3>
-        <p class="text-base text-[#8C7A6B] max-w-[250px]">Utilizamos arcillas y esmaltes de alta temperatura para mayor
-          durabilidad.</p>
+        <div>
+          <h3 class="text-sm font-serif font-bold text-[#4A3C31] leading-tight">Calidad de Alta Temperatura</h3>
+          <p class="text-xs text-[#8C7A6B]">Arcillas y esmaltes durables aptos para uso diario.</p>
+        </div>
       </div>
-      <div class="flex flex-col items-center text-center space-y-5">
-        <div
-          class="w-20 h-20 bg-[#F9F6F0] rounded-full flex items-center justify-center shadow-sm text-[#B87352] transition-transform hover:-translate-y-1">
+      <div class="flex items-center gap-3.5">
+        <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-2xs text-[#B87352] shrink-0">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-            stroke-linejoin="round" class="w-8 h-8">
+            stroke-linejoin="round" class="w-5 h-5">
             <circle cx="12" cy="12" r="10" />
             <polyline points="12 6 12 12 16 14" />
           </svg>
         </div>
-        <h3 class="text-xl font-serif font-bold text-[#4A3C31]">Envío Seguro</h3>
-        <p class="text-base text-[#8C7A6B] max-w-[250px]">Embalaje ecológico especial para asegurar que tus piezas
-          lleguen intactas.</p>
+        <div>
+          <h3 class="text-sm font-serif font-bold text-[#4A3C31] leading-tight">Envío Seguro a Todo el Perú</h3>
+          <p class="text-xs text-[#8C7A6B]">Embalaje protector especial para que lleguen intactas.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -939,120 +936,99 @@
   <!-- Catálogo de Productos -->
   <section id="catalogo" class="py-14 md:py-20 px-6">
     <div class="max-w-7xl mx-auto">
-      <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-6">
-        <div class="space-y-3 max-w-2xl">
+      <div class="mb-6">
+        <div class="space-y-2 max-w-2xl">
           <span class="inline-flex items-center gap-1.5 bg-[#008f6b]/10 text-[#008f6b] text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
             Tienda Online · Compra Directa y Despacho Nacional
           </span>
           <h2 class="text-4xl md:text-5xl font-serif text-[#4A3C31]">Nuestra Colección</h2>
           <p class="text-[#8C7A6B] text-base sm:text-lg">Haz clic en cualquier pieza para ver sus medidas y detalles, agrégala a tu carro de compras y paga online con descarga automática de stock.</p>
         </div>
-        <div class="flex items-center gap-3 self-stretch md:self-auto">
-          <a href="/checkout" class="flex-1 md:flex-initial bg-[#333c48] hover:bg-[#1e242b] text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-full shadow-sm transition-all flex items-center justify-center gap-2">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
-            <span>Ir al Checkout</span>
-          </a>
-        </div>
       </div>
 
-      <!-- Barra de Categorías y Filtros Facetados (Estándar 2026: sin buscador redundante) -->
-      <div id="catalog-toolbar" class="bg-white rounded-3xl border border-[#EBE5DE] p-4 sm:p-5 mb-8 shadow-sm space-y-4">
-        <!-- Fila 1: Tabs horizontales de categoría con contadores en vivo -->
-        <div id="catalog-category-pills" class="flex items-center gap-2 overflow-x-auto pb-2 border-b border-[#F1EDE7]">
-          <button type="button" data-cat="todos" class="cat-filter-pill shrink-0 bg-[#333c48] text-white text-xs font-bold px-4 py-2 rounded-full transition-all cursor-pointer inline-flex items-center gap-1.5">
+      <!-- Barra Clara de Categorías y Filtros (Estándar Falabella / Amazon) -->
+      <div id="catalog-toolbar" class="bg-white rounded-2xl border border-[#EBE5DE] p-4 sm:px-5 sm:py-4 mb-8 shadow-2xs space-y-3.5">
+        <!-- Fila 1: Tabs de categoría limpios con subrayado -->
+        <div id="catalog-category-pills" class="flex items-center gap-5 sm:gap-7 overflow-x-auto border-b border-[#F1EDE7]">
+          <button type="button" data-cat="todos" class="cat-filter-pill shrink-0 pb-2.5 border-b-2 border-[#333c48] text-[#333c48] text-xs sm:text-sm font-bold transition-all cursor-pointer inline-flex items-center gap-1.5">
             <span>Todo</span>
-            <span data-cat-count="todos" class="bg-white/20 text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold">0</span>
+            <span data-cat-count="todos" class="text-[11px] text-[#8C7A6B] font-semibold">(0)</span>
           </button>
-          <button type="button" data-cat="tazas" class="cat-filter-pill shrink-0 bg-[#F9F6F0] hover:bg-[#EBE5DE] text-[#4A3C31] border border-[#D5C9BD] text-xs font-semibold px-4 py-2 rounded-full transition-all cursor-pointer inline-flex items-center gap-1.5">
+          <button type="button" data-cat="tazas" class="cat-filter-pill shrink-0 pb-2.5 border-b-2 border-transparent text-[#8C7A6B] hover:text-[#4A3C31] text-xs sm:text-sm font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5">
             <span>Tazas y Mugs</span>
-            <span data-cat-count="tazas" class="bg-[#EBE5DE] text-[#4A3C31] text-[10px] px-1.5 py-0.5 rounded-full font-bold">0</span>
+            <span data-cat-count="tazas" class="text-[11px] text-[#8C7A6B] font-normal">(0)</span>
           </button>
-          <button type="button" data-cat="sets" class="cat-filter-pill shrink-0 bg-[#F9F6F0] hover:bg-[#EBE5DE] text-[#4A3C31] border border-[#D5C9BD] text-xs font-semibold px-4 py-2 rounded-full transition-all cursor-pointer inline-flex items-center gap-1.5">
+          <button type="button" data-cat="sets" class="cat-filter-pill shrink-0 pb-2.5 border-b-2 border-transparent text-[#8C7A6B] hover:text-[#4A3C31] text-xs sm:text-sm font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5">
             <span>Sets Taza + Platito</span>
-            <span data-cat-count="sets" class="bg-[#EBE5DE] text-[#4A3C31] text-[10px] px-1.5 py-0.5 rounded-full font-bold">0</span>
+            <span data-cat-count="sets" class="text-[11px] text-[#8C7A6B] font-normal">(0)</span>
           </button>
-          <button type="button" data-cat="teteras" class="cat-filter-pill shrink-0 bg-[#F9F6F0] hover:bg-[#EBE5DE] text-[#4A3C31] border border-[#D5C9BD] text-xs font-semibold px-4 py-2 rounded-full transition-all cursor-pointer inline-flex items-center gap-1.5">
+          <button type="button" data-cat="teteras" class="cat-filter-pill shrink-0 pb-2.5 border-b-2 border-transparent text-[#8C7A6B] hover:text-[#4A3C31] text-xs sm:text-sm font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5">
             <span>Teteras y Vasos</span>
-            <span data-cat-count="teteras" class="bg-[#EBE5DE] text-[#4A3C31] text-[10px] px-1.5 py-0.5 rounded-full font-bold">0</span>
+            <span data-cat-count="teteras" class="text-[11px] text-[#8C7A6B] font-normal">(0)</span>
           </button>
-          <button type="button" data-cat="platos" class="cat-filter-pill shrink-0 bg-[#F9F6F0] hover:bg-[#EBE5DE] text-[#4A3C31] border border-[#D5C9BD] text-xs font-semibold px-4 py-2 rounded-full transition-all cursor-pointer inline-flex items-center gap-1.5">
-            <span>Platos Artesanales</span>
-            <span data-cat-count="platos" class="bg-[#EBE5DE] text-[#4A3C31] text-[10px] px-1.5 py-0.5 rounded-full font-bold">0</span>
+          <button type="button" data-cat="platos" class="cat-filter-pill shrink-0 pb-2.5 border-b-2 border-transparent text-[#8C7A6B] hover:text-[#4A3C31] text-xs sm:text-sm font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5">
+            <span>Platos</span>
+            <span data-cat-count="platos" class="text-[11px] text-[#8C7A6B] font-normal">(0)</span>
           </button>
-          <button type="button" data-cat="decoracion" class="cat-filter-pill shrink-0 bg-[#F9F6F0] hover:bg-[#EBE5DE] text-[#4A3C31] border border-[#D5C9BD] text-xs font-semibold px-4 py-2 rounded-full transition-all cursor-pointer inline-flex items-center gap-1.5">
+          <button type="button" data-cat="decoracion" class="cat-filter-pill shrink-0 pb-2.5 border-b-2 border-transparent text-[#8C7A6B] hover:text-[#4A3C31] text-xs sm:text-sm font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5">
             <span>Adornos y Jarrones</span>
-            <span data-cat-count="decoracion" class="bg-[#EBE5DE] text-[#4A3C31] text-[10px] px-1.5 py-0.5 rounded-full font-bold">0</span>
+            <span data-cat-count="decoracion" class="text-[11px] text-[#8C7A6B] font-normal">(0)</span>
           </button>
-          <button type="button" data-cat="navidad" class="cat-filter-pill shrink-0 bg-[#F9F6F0] hover:bg-[#EBE5DE] text-[#4A3C31] border border-[#D5C9BD] text-xs font-semibold px-4 py-2 rounded-full transition-all cursor-pointer inline-flex items-center gap-1.5">
+          <button type="button" data-cat="navidad" class="cat-filter-pill shrink-0 pb-2.5 border-b-2 border-transparent text-[#B87352] hover:text-[#A36244] text-xs sm:text-sm font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5">
             <span>Navidad</span>
-            <span data-cat-count="navidad" class="bg-[#EBE5DE] text-[#4A3C31] text-[10px] px-1.5 py-0.5 rounded-full font-bold">0</span>
+            <span data-cat-count="navidad" class="text-[11px] text-[#B87352]/80 font-normal">(0)</span>
           </button>
         </div>
 
-        <!-- Fila 2: Chips activos a la izquierda + Filtrar / Ordenar / Contador a la derecha -->
-        <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Fila 2: Filtros intuitivos en línea (4 selectores claros) + Conteo -->
+        <div class="grid grid-cols-2 lg:grid-cols-12 gap-2.5 items-center">
+          <div class="lg:col-span-3">
+            <select id="filter-availability-select" aria-label="Filtrar por disponibilidad"
+              class="w-full px-3 py-2 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] text-xs font-semibold text-[#4A3C31] focus:outline-none focus:border-[#333c48] cursor-pointer">
+              <option value="all">Disponibilidad: Todas</option>
+              <option value="stock">En Stock · Envío Inmediato</option>
+              <option value="reserva">Preventa · Reserva S/ 30</option>
+            </select>
+          </div>
+          <div class="lg:col-span-3">
+            <select id="filter-price-select" aria-label="Filtrar por rango de precio"
+              class="w-full px-3 py-2 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] text-xs font-semibold text-[#4A3C31] focus:outline-none focus:border-[#333c48] cursor-pointer">
+              <option value="all">Precio: Todos</option>
+              <option value="under50">Hasta S/ 50</option>
+              <option value="50to70">De S/ 50 a S/ 70</option>
+              <option value="over70">Más de S/ 70</option>
+            </select>
+          </div>
+          <div class="lg:col-span-3">
+            <select id="filter-theme-select" aria-label="Filtrar por colección o temática"
+              class="w-full px-3 py-2 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] text-xs font-semibold text-[#4A3C31] focus:outline-none focus:border-[#333c48] cursor-pointer">
+              <option value="all">Colección: Todas</option>
+              <option value="clasicos">Autor y Clásicos</option>
+              <option value="rapunzel">Rapunzel</option>
+              <option value="stich">Stitch</option>
+              <option value="vangogh">Van Gogh</option>
+              <option value="motor">Fórmula 1 y Cars</option>
+            </select>
+          </div>
+          <div class="lg:col-span-3">
+            <select id="catalog-sort-select" aria-label="Ordenar productos"
+              class="w-full px-3 py-2 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] text-xs font-semibold text-[#4A3C31] focus:outline-none focus:border-[#333c48] cursor-pointer">
+              <option value="category">Orden: Por Categoría</option>
+              <option value="in-stock">En Stock primero</option>
+              <option value="price-asc">Precio: Menor a Mayor</option>
+              <option value="price-desc">Precio: Mayor a Menor</option>
+              <option value="name-asc">Nombre: A - Z</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Fila 3: Chips activos + Limpiar + Contador -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
           <div class="flex flex-wrap items-center gap-2">
             <div id="catalog-active-chips" class="flex flex-wrap items-center gap-1.5"></div>
-            <button type="button" id="btn-reset-catalog-filters" class="hidden text-xs font-bold text-[#B87352] hover:underline cursor-pointer">Limpiar filtros</button>
-            <span id="catalog-count-label" class="text-xs font-bold text-[#8C7A6B]">Mostrando todas las piezas</span>
+            <button type="button" id="btn-reset-catalog-filters" class="hidden text-xs font-bold text-[#B87352] hover:underline cursor-pointer">Limpiar todo</button>
           </div>
-
-          <div class="flex flex-wrap items-center gap-2 ml-auto shrink-0">
-            <button type="button" id="btn-toggle-catalog-filters" aria-expanded="false"
-              class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#D5C9BD] bg-[#F9F6F0] hover:bg-[#EBE5DE] text-xs font-bold text-[#4A3C31] transition-all cursor-pointer">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4">
-                <line x1="4" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="12" y1="18" x2="20" y2="18"></line>
-                <circle cx="6" cy="12" r="2"></circle><circle cx="10" cy="18" r="2"></circle>
-              </svg>
-              <span>Filtrar</span>
-              <span id="active-filters-badge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-[#B87352] text-white text-[10px] font-extrabold items-center justify-center">0</span>
-            </button>
-
-            <div class="flex items-center gap-2">
-              <label for="catalog-sort-select" class="text-[11px] font-bold text-[#8C7A6B] uppercase tracking-wider whitespace-nowrap hidden sm:inline">Ordenar:</label>
-              <select id="catalog-sort-select" class="px-3.5 py-2 rounded-full border border-[#D5C9BD] bg-[#F9F6F0] text-xs font-semibold text-[#4A3C31] focus:outline-none focus:border-[#333c48] cursor-pointer">
-                <option value="category">Categoría (Ordenado)</option>
-                <option value="in-stock">Disponibilidad (En Stock primero)</option>
-                <option value="price-asc">Precio: Menor a Mayor</option>
-                <option value="price-desc">Precio: Mayor a Menor</option>
-                <option value="name-asc">Nombre: A - Z</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <!-- Panel colapsable de facetas estilo Adidas / Nike -->
-        <div id="catalog-facets-panel" class="hidden pt-4 border-t border-[#F1EDE7] grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="space-y-2">
-            <span class="block text-[11px] font-bold uppercase tracking-wider text-[#8C7A6B]">Disponibilidad</span>
-            <div class="flex flex-wrap gap-1.5">
-              <button type="button" data-availability="all" class="facet-availability-btn bg-[#333c48] text-white text-xs font-bold px-3 py-1.5 rounded-full transition-colors cursor-pointer">Todas</button>
-              <button type="button" data-availability="stock" class="facet-availability-btn bg-[#F9F6F0] hover:bg-[#EBE5DE] text-[#4A3C31] border border-[#D5C9BD] text-xs font-semibold px-3 py-1.5 rounded-full transition-colors cursor-pointer">En Stock · Envío Inmediato</button>
-              <button type="button" data-availability="reserva" class="facet-availability-btn bg-[#F9F6F0] hover:bg-[#EBE5DE] text-[#4A3C31] border border-[#D5C9BD] text-xs font-semibold px-3 py-1.5 rounded-full transition-colors cursor-pointer">Preventa · Reserva S/ 30</button>
-            </div>
-          </div>
-
-          <div class="space-y-2">
-            <span class="block text-[11px] font-bold uppercase tracking-wider text-[#8C7A6B]">Rango de Precio</span>
-            <div class="flex flex-wrap gap-1.5">
-              <button type="button" data-price="all" class="facet-price-btn bg-[#333c48] text-white text-xs font-bold px-3 py-1.5 rounded-full transition-colors cursor-pointer">Todos</button>
-              <button type="button" data-price="under50" class="facet-price-btn bg-[#F9F6F0] hover:bg-[#EBE5DE] text-[#4A3C31] border border-[#D5C9BD] text-xs font-semibold px-3 py-1.5 rounded-full transition-colors cursor-pointer">Hasta S/ 50</button>
-              <button type="button" data-price="50to70" class="facet-price-btn bg-[#F9F6F0] hover:bg-[#EBE5DE] text-[#4A3C31] border border-[#D5C9BD] text-xs font-semibold px-3 py-1.5 rounded-full transition-colors cursor-pointer">S/ 50 – S/ 70</button>
-              <button type="button" data-price="over70" class="facet-price-btn bg-[#F9F6F0] hover:bg-[#EBE5DE] text-[#4A3C31] border border-[#D5C9BD] text-xs font-semibold px-3 py-1.5 rounded-full transition-colors cursor-pointer">Más de S/ 70</button>
-            </div>
-          </div>
-
-          <div class="space-y-2">
-            <span class="block text-[11px] font-bold uppercase tracking-wider text-[#8C7A6B]">Colección / Temática</span>
-            <div class="flex flex-wrap gap-1.5">
-              <button type="button" data-theme="all" class="facet-theme-btn bg-[#333c48] text-white text-xs font-bold px-3 py-1.5 rounded-full transition-colors cursor-pointer">Todas</button>
-              <button type="button" data-theme="clasicos" class="facet-theme-btn bg-[#F9F6F0] hover:bg-[#EBE5DE] text-[#4A3C31] border border-[#D5C9BD] text-xs font-semibold px-3 py-1.5 rounded-full transition-colors cursor-pointer">Autor y Clásicos</button>
-              <button type="button" data-theme="rapunzel" class="facet-theme-btn bg-[#F9F6F0] hover:bg-[#EBE5DE] text-[#4A3C31] border border-[#D5C9BD] text-xs font-semibold px-3 py-1.5 rounded-full transition-colors cursor-pointer">Rapunzel</button>
-              <button type="button" data-theme="stich" class="facet-theme-btn bg-[#F9F6F0] hover:bg-[#EBE5DE] text-[#4A3C31] border border-[#D5C9BD] text-xs font-semibold px-3 py-1.5 rounded-full transition-colors cursor-pointer">Stitch</button>
-              <button type="button" data-theme="vangogh" class="facet-theme-btn bg-[#F9F6F0] hover:bg-[#EBE5DE] text-[#4A3C31] border border-[#D5C9BD] text-xs font-semibold px-3 py-1.5 rounded-full transition-colors cursor-pointer">Van Gogh</button>
-              <button type="button" data-theme="motor" class="facet-theme-btn bg-[#F9F6F0] hover:bg-[#EBE5DE] text-[#4A3C31] border border-[#D5C9BD] text-xs font-semibold px-3 py-1.5 rounded-full transition-colors cursor-pointer">Fórmula 1 y Cars</button>
-            </div>
-          </div>
+          <span id="catalog-count-label" class="text-xs font-bold text-[#8C7A6B] ml-auto">Mostrando todas las piezas</span>
         </div>
       </div>
 
@@ -3490,7 +3466,7 @@
 
   <!-- Script modular externo con Cache-Buster -->
   <script src="/js/lps-modal.js?v=20261126_s1"></script>
-  <script src="/js/catalogo.js?v=20261202_s2"></script>
+  <script src="/js/catalogo.js?v=20261202_s3"></script>
 </body>
 
 </html>

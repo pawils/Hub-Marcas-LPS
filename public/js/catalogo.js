@@ -1076,7 +1076,7 @@ initSlider('slider-taza-navidad');
 
     Object.keys(counts).forEach(function (k) {
       var badge = document.querySelector('[data-cat-count="' + k + '"]');
-      if (badge) badge.textContent = String(counts[k]);
+      if (badge) badge.textContent = '(' + counts[k] + ')';
     });
 
     var navPill = document.querySelector('#catalog-category-pills [data-cat="navidad"]');
@@ -1087,29 +1087,26 @@ initSlider('slider-taza-navidad');
 
   function syncFacetButtonsUI() {
     document.querySelectorAll('#catalog-category-pills .cat-filter-pill').forEach(function (btn) {
-      var isAct = (btn.getAttribute('data-cat') || 'todos') === activeCategory;
+      var catKey = btn.getAttribute('data-cat') || 'todos';
+      var isAct = catKey === activeCategory;
+      var isNav = catKey === 'navidad';
       btn.className = isAct
-        ? 'cat-filter-pill shrink-0 bg-[#333c48] text-white text-xs font-bold px-4 py-2 rounded-full transition-all cursor-pointer inline-flex items-center gap-1.5'
-        : 'cat-filter-pill shrink-0 bg-[#F9F6F0] hover:bg-[#EBE5DE] text-[#4A3C31] border border-[#D5C9BD] text-xs font-semibold px-4 py-2 rounded-full transition-all cursor-pointer inline-flex items-center gap-1.5';
+        ? 'cat-filter-pill shrink-0 pb-2.5 border-b-2 border-[#333c48] text-[#333c48] text-xs sm:text-sm font-bold transition-all cursor-pointer inline-flex items-center gap-1.5'
+        : ('cat-filter-pill shrink-0 pb-2.5 border-b-2 border-transparent ' + (isNav ? 'text-[#B87352] hover:text-[#A36244]' : 'text-[#8C7A6B] hover:text-[#4A3C31]') + ' text-xs sm:text-sm font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5');
       var countEl = btn.querySelector('[data-cat-count]');
       if (countEl) {
-        countEl.className = isAct
-          ? 'bg-white/20 text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold'
-          : 'bg-[#EBE5DE] text-[#4A3C31] text-[10px] px-1.5 py-0.5 rounded-full font-bold';
+        countEl.className = isAct ? 'text-[11px] text-[#333c48] font-bold' : 'text-[11px] text-[#8C7A6B] font-normal';
       }
     });
 
-    var syncGroup = function (selector, attr, val, baseCls) {
-      document.querySelectorAll(selector).forEach(function (btn) {
-        var isAct = btn.getAttribute(attr) === val;
-        btn.className = isAct
-          ? (baseCls + ' bg-[#333c48] text-white text-xs font-bold px-3 py-1.5 rounded-full transition-colors cursor-pointer')
-          : (baseCls + ' bg-[#F9F6F0] hover:bg-[#EBE5DE] text-[#4A3C31] border border-[#D5C9BD] text-xs font-semibold px-3 py-1.5 rounded-full transition-colors cursor-pointer');
-      });
-    };
-    syncGroup('.facet-availability-btn', 'data-availability', activeAvailability, 'facet-availability-btn');
-    syncGroup('.facet-price-btn', 'data-price', activePriceRange, 'facet-price-btn');
-    syncGroup('.facet-theme-btn', 'data-theme', activeTheme, 'facet-theme-btn');
+    var selAvail = document.getElementById('filter-availability-select');
+    var selPrice = document.getElementById('filter-price-select');
+    var selTheme = document.getElementById('filter-theme-select');
+    var selScope = document.getElementById('nav-search-scope');
+    if (selAvail && selAvail.value !== activeAvailability) selAvail.value = activeAvailability;
+    if (selPrice && selPrice.value !== activePriceRange) selPrice.value = activePriceRange;
+    if (selTheme && selTheme.value !== activeTheme) selTheme.value = activeTheme;
+    if (selScope && selScope.value !== activeCategory) selScope.value = activeCategory;
   }
 
   function renderActiveFilterChips(q) {
@@ -1334,64 +1331,37 @@ initSlider('slider-taza-navidad');
   }
 
   function initStoreToolbar() {
-    var searchInput = document.getElementById('catalog-search-input');
-    var clearBtn = document.getElementById('catalog-search-clear');
     var sortSelect = document.getElementById('catalog-sort-select');
-    var toggleFiltersBtn = document.getElementById('btn-toggle-catalog-filters');
-    var facetsPanel = document.getElementById('catalog-facets-panel');
+    var availSelect = document.getElementById('filter-availability-select');
+    var priceSelect = document.getElementById('filter-price-select');
+    var themeSelect = document.getElementById('filter-theme-select');
     var resetBtn = document.getElementById('btn-reset-catalog-filters');
     var emptyResetBtn = document.getElementById('btn-empty-reset-filters');
 
-    if (searchInput) {
-      searchInput.addEventListener('input', applyCatalogFilters);
-    }
-    if (clearBtn && searchInput) {
-      clearBtn.addEventListener('click', function () {
-        searchInput.value = '';
-        ['hero-search-input', 'nav-search-input-m', 'nav-search-input'].forEach(function (id) {
-          var el = document.getElementById(id);
-          if (el) el.value = '';
-        });
-        applyCatalogFilters();
-        searchInput.focus();
-      });
-    }
     if (sortSelect) {
       sortSelect.addEventListener('change', applyCatalogFilters);
     }
-    if (toggleFiltersBtn && facetsPanel) {
-      toggleFiltersBtn.addEventListener('click', function () {
-        var isHidden = facetsPanel.classList.contains('hidden');
-        facetsPanel.classList.toggle('hidden', !isHidden);
-        toggleFiltersBtn.setAttribute('aria-expanded', String(isHidden));
-        toggleFiltersBtn.classList.toggle('bg-[#333c48]', isHidden);
-        toggleFiltersBtn.classList.toggle('text-white', isHidden);
-        toggleFiltersBtn.classList.toggle('border-[#333c48]', isHidden);
-        toggleFiltersBtn.classList.toggle('bg-[#F9F6F0]', !isHidden);
-        toggleFiltersBtn.classList.toggle('text-[#4A3C31]', !isHidden);
+    if (availSelect) {
+      availSelect.addEventListener('change', function () {
+        activeAvailability = availSelect.value || 'all';
+        applyCatalogFilters();
+      });
+    }
+    if (priceSelect) {
+      priceSelect.addEventListener('change', function () {
+        activePriceRange = priceSelect.value || 'all';
+        applyCatalogFilters();
+      });
+    }
+    if (themeSelect) {
+      themeSelect.addEventListener('change', function () {
+        activeTheme = themeSelect.value || 'all';
+        applyCatalogFilters();
       });
     }
     document.querySelectorAll('#catalog-category-pills .cat-filter-pill').forEach(function (btn) {
       btn.addEventListener('click', function () {
         activeCategory = btn.getAttribute('data-cat') || 'todos';
-        applyCatalogFilters();
-      });
-    });
-    document.querySelectorAll('.facet-availability-btn').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        activeAvailability = btn.getAttribute('data-availability') || 'all';
-        applyCatalogFilters();
-      });
-    });
-    document.querySelectorAll('.facet-price-btn').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        activePriceRange = btn.getAttribute('data-price') || 'all';
-        applyCatalogFilters();
-      });
-    });
-    document.querySelectorAll('.facet-theme-btn').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        activeTheme = btn.getAttribute('data-theme') || 'all';
         applyCatalogFilters();
       });
     });
@@ -1427,15 +1397,45 @@ initSlider('slider-taza-navidad');
     function renderLiveDropdown(value) {
       if (!dropdown || !resultsBox) return;
       var term = String(value || '').trim().toLowerCase();
+      var scopeEl = document.getElementById('nav-search-scope');
+      var scopeVal = scopeEl ? scopeEl.value : 'todos';
+
       if (term.length < 2) {
-        hideDropdown();
+        var popularTerms = [
+          { q: 'Fórmula 1', label: 'Taza Fórmula 1' },
+          { q: 'Navidad', label: 'Colección Navidad' },
+          { q: 'Rapunzel', label: 'Colección Rapunzel' },
+          { q: 'Van Gogh', label: 'Van Gogh' },
+          { q: 'Stich', label: 'Taza Stitch' },
+          { q: 'Tetera', label: 'Teteras Corazón' }
+        ];
+        resultsBox.innerHTML =
+          '<div class="p-3.5 space-y-2">' +
+          '<span class="block text-[10px] font-bold uppercase tracking-wider text-[#8C7A6B]">Búsquedas populares</span>' +
+          '<div class="flex flex-wrap gap-1.5">' +
+          popularTerms.map(function (item) {
+            return '<button type="button" data-pop-query="' + escapeHtml(item.q) + '" class="px-2.5 py-1 rounded-full bg-[#F9F6F0] hover:bg-[#333c48] hover:text-white text-[#4A3C31] border border-[#D5C9BD] text-[11px] font-semibold transition-colors cursor-pointer">' + escapeHtml(item.label) + '</button>';
+          }).join('') +
+          '</div></div>';
+        resultsBox.querySelectorAll('[data-pop-query]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var q = btn.getAttribute('data-pop-query') || '';
+            sync(q, null);
+            hideDropdown();
+            goToCatalogResults();
+          });
+        });
+        dropdown.classList.remove('hidden');
         return;
       }
 
       var matches = Object.keys(PRODUCTOS_STORE_MAP).map(function (k) {
         return PRODUCTOS_STORE_MAP[k];
       }).filter(function (p) {
-        var blob = (p.nombre + ' ' + p.slug + ' ' + (p.sku || '') + ' ' + (p.coleccion || '') + ' ' + (p.descripcion || '')).toLowerCase();
+        var colLower = String(p.coleccion || '').toLowerCase();
+        var catMatch = scopeVal === 'todos' || (scopeVal === 'navidad' ? (colLower.indexOf('navid') !== -1 || p.slug.indexOf('navid') !== -1) : p.categoria === scopeVal);
+        if (!catMatch) return false;
+        var blob = (p.nombre + ' ' + p.slug + ' ' + (p.sku || '') + ' ' + colLower + ' ' + (p.descripcion || '')).toLowerCase();
         return blob.indexOf(term) !== -1;
       });
 
@@ -1449,11 +1449,13 @@ initSlider('slider-taza-navidad');
       resultsBox.innerHTML = top.map(function (p) {
         var img = (p.imagenes && p.imagenes[0]) || '/imagenes/Artesanitas/logo_artesanitas.peru.jpg';
         var slugAttr = escapeHtml(p.slug).replace(/'/g, "\\'");
+        var badge = p.modalidad === 'reserva' ? 'Preventa' : 'En Stock';
+        var badgeCls = p.modalidad === 'reserva' ? 'text-[#B87352]' : 'text-[#008f6b]';
         return '<button type="button" data-search-slug="' + slugAttr + '" class="w-full px-3.5 py-2.5 flex items-center gap-3 hover:bg-[#F9F6F0] text-left transition-colors cursor-pointer">' +
-          '<img src="' + escapeHtml(img) + '" alt="' + escapeHtml(p.nombre) + '" class="w-10 h-10 rounded-lg object-cover border border-[#EBE5DE] shrink-0 bg-[#F9F6F0]" />' +
+          '<img src="' + escapeHtml(img) + '" alt="' + escapeHtml(p.nombre) + '" class="w-11 h-11 rounded-lg object-cover border border-[#EBE5DE] shrink-0 bg-[#F9F6F0]" />' +
           '<div class="min-w-0 flex-1">' +
           '<span class="text-xs font-bold text-[#4A3C31] block truncate">' + escapeHtml(p.nombre) + '</span>' +
-          '<span class="text-[10px] text-[#8C7A6B] font-mono">SKU ' + escapeHtml(p.sku || '1001') + '</span>' +
+          '<span class="text-[10px] text-[#8C7A6B] font-mono">SKU ' + escapeHtml(p.sku || '1001') + ' · <strong class="' + badgeCls + '">' + badge + '</strong></span>' +
           '</div>' +
           '<span class="text-xs font-extrabold text-[#B87352] shrink-0">S/ ' + Number(p.precio || 0).toFixed(2) + '</span>' +
           '</button>';
@@ -1481,6 +1483,18 @@ initSlider('slider-taza-navidad');
       dropdown.classList.remove('hidden');
     }
 
+    var scopeSelect = document.getElementById('nav-search-scope');
+    if (scopeSelect) {
+      scopeSelect.addEventListener('change', function () {
+        activeCategory = scopeSelect.value || 'todos';
+        applyCatalogFilters();
+        var navInput = document.getElementById('nav-search-input');
+        if (navInput && document.activeElement === navInput) {
+          renderLiveDropdown(navInput.value);
+        }
+      });
+    }
+
     function sync(value, origin) {
       activeSearchQuery = String(value || '');
       ids.forEach(function (id) {
@@ -1499,7 +1513,7 @@ initSlider('slider-taza-navidad');
       if (!input) return;
       input.addEventListener('input', function () { sync(input.value, input); });
       input.addEventListener('focus', function () {
-        if (input.id === 'nav-search-input' && input.value.trim().length >= 2) {
+        if (input.id === 'nav-search-input') {
           renderLiveDropdown(input.value);
         }
       });
