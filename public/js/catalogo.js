@@ -998,12 +998,13 @@ initSlider('slider-taza-navidad');
   var activeAvailability = 'all';
   var activePriceRange = 'all';
   var activeTheme = 'all';
+  var activeSearchQuery = '';
 
   var CATEGORY_ORDER = ['tazas', 'sets', 'teteras', 'platos', 'decoracion'];
   var CATEGORY_META = {
     tazas: {
       index: '01',
-      title: 'Tazas & Mugs de Autor',
+      title: 'Tazas y Mugs de Autor',
       subtitle: 'Modeladas y esmaltadas a mano para acompañar cada mañana.'
     },
     sets: {
@@ -1013,7 +1014,7 @@ initSlider('slider-taza-navidad');
     },
     teteras: {
       index: '03',
-      title: 'Teteras, Azucareras & Vasos',
+      title: 'Teteras, Azucareras y Vasos',
       subtitle: 'Piezas centrales para servir café, té o chocolate artesanal.'
     },
     platos: {
@@ -1023,7 +1024,7 @@ initSlider('slider-taza-navidad');
     },
     decoracion: {
       index: '05',
-      title: 'Adornos, Jarrones & Esculturas',
+      title: 'Adornos, Jarrones y Esculturas',
       subtitle: 'Piezas esculturales, maceteros y detalles pintables para tu hogar.'
     }
   };
@@ -1118,7 +1119,7 @@ initSlider('slider-taza-navidad');
 
     var chips = [];
     if (activeCategory !== 'todos') {
-      var catNames = { tazas: 'Tazas & Mugs', sets: 'Sets Taza + Platito', teteras: 'Teteras & Vasos', platos: 'Platos Artesanales', decoracion: 'Adornos & Jarrones', navidad: 'Navidad' };
+      var catNames = { tazas: 'Tazas y Mugs', sets: 'Sets Taza + Platito', teteras: 'Teteras y Vasos', platos: 'Platos Artesanales', decoracion: 'Adornos y Jarrones', navidad: 'Navidad' };
       chips.push({ key: 'cat', label: 'Categoría: ' + (catNames[activeCategory] || activeCategory) });
     }
     if (activeAvailability !== 'all') {
@@ -1129,7 +1130,7 @@ initSlider('slider-taza-navidad');
       chips.push({ key: 'price', label: 'Precio: ' + (priceLabels[activePriceRange] || activePriceRange) });
     }
     if (activeTheme !== 'all') {
-      var themeLabels = { clasicos: 'Autor & Clásicos', rapunzel: 'Rapunzel', stich: 'Stitch', vangogh: 'Van Gogh', motor: 'Fórmula 1 & Cars' };
+      var themeLabels = { clasicos: 'Autor y Clásicos', rapunzel: 'Rapunzel', stich: 'Stitch', vangogh: 'Van Gogh', motor: 'Fórmula 1 y Cars' };
       chips.push({ key: 'theme', label: 'Temática: ' + (themeLabels[activeTheme] || activeTheme) });
     }
     if (q) {
@@ -1162,10 +1163,16 @@ initSlider('slider-taza-navidad');
         else if (key === 'price') activePriceRange = 'all';
         else if (key === 'theme') activeTheme = 'all';
         else if (key === 'query') {
-          ['catalog-search-input', 'hero-search-input', 'nav-search-input-m', 'nav-search-input'].forEach(function (id) {
+          activeSearchQuery = '';
+          ['nav-search-input-m', 'nav-search-input'].forEach(function (id) {
             var el = document.getElementById(id);
             if (el) el.value = '';
           });
+          var navClr = document.getElementById('nav-search-clear');
+          if (navClr) {
+            navClr.classList.add('hidden');
+            navClr.classList.remove('flex');
+          }
         }
         applyCatalogFilters();
       });
@@ -1177,24 +1184,27 @@ initSlider('slider-taza-navidad');
     activeAvailability = 'all';
     activePriceRange = 'all';
     activeTheme = 'all';
-    ['catalog-search-input', 'hero-search-input', 'nav-search-input-m', 'nav-search-input'].forEach(function (id) {
+    activeSearchQuery = '';
+    ['nav-search-input-m', 'nav-search-input'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.value = '';
     });
+    var navClr = document.getElementById('nav-search-clear');
+    if (navClr) {
+      navClr.classList.add('hidden');
+      navClr.classList.remove('flex');
+    }
     var sortSelect = document.getElementById('catalog-sort-select');
     if (sortSelect) sortSelect.value = 'category';
     applyCatalogFilters();
   }
 
   function applyCatalogFilters() {
-    var searchInput = document.getElementById('catalog-search-input');
-    var clearBtn = document.getElementById('catalog-search-clear');
     var sortSelect = document.getElementById('catalog-sort-select');
     var countLabel = document.getElementById('catalog-count-label');
     var emptyState = document.getElementById('catalog-empty-state');
 
-    var q = searchInput ? searchInput.value.trim().toLowerCase() : '';
-    if (clearBtn) clearBtn.classList.toggle('hidden', !q);
+    var q = activeSearchQuery.trim().toLowerCase();
 
     var sortMode = sortSelect ? sortSelect.value : 'category';
     var grid = document.getElementById('catalog-grid') || (document.getElementById('catalogo') && document.getElementById('catalogo').querySelector('.grid'));
@@ -1398,47 +1408,124 @@ initSlider('slider-taza-navidad');
   }
 
   function initHeaderSearch() {
-    var main = document.getElementById('catalog-search-input');
-    var clearMainBtn = document.getElementById('catalog-search-clear');
-    var heroClearBtn = document.getElementById('hero-search-clear');
-    var ids = ['hero-search-input', 'nav-search-input-m', 'nav-search-input'];
+    var navClearBtn = document.getElementById('nav-search-clear');
+    var dropdown = document.getElementById('nav-search-dropdown');
+    var resultsBox = document.getElementById('nav-search-results');
+    var ids = ['nav-search-input-m', 'nav-search-input'];
 
-    function toggleHeroClear(value) {
-      if (!heroClearBtn) return;
+    function toggleNavClear(value) {
+      if (!navClearBtn) return;
       var hasVal = Boolean(value && String(value).trim().length > 0);
-      heroClearBtn.classList.toggle('hidden', !hasVal);
-      heroClearBtn.classList.toggle('flex', hasVal);
+      navClearBtn.classList.toggle('hidden', !hasVal);
+      navClearBtn.classList.toggle('flex', hasVal);
+    }
+
+    function hideDropdown() {
+      if (dropdown) dropdown.classList.add('hidden');
+    }
+
+    function renderLiveDropdown(value) {
+      if (!dropdown || !resultsBox) return;
+      var term = String(value || '').trim().toLowerCase();
+      if (term.length < 2) {
+        hideDropdown();
+        return;
+      }
+
+      var matches = Object.keys(PRODUCTOS_STORE_MAP).map(function (k) {
+        return PRODUCTOS_STORE_MAP[k];
+      }).filter(function (p) {
+        var blob = (p.nombre + ' ' + p.slug + ' ' + (p.sku || '') + ' ' + (p.coleccion || '') + ' ' + (p.descripcion || '')).toLowerCase();
+        return blob.indexOf(term) !== -1;
+      });
+
+      if (matches.length === 0) {
+        resultsBox.innerHTML = '<div class="px-4 py-3.5 text-xs text-[#8C7A6B]">No encontramos piezas para "<strong>' + escapeHtml(value) + '</strong>".</div>';
+        dropdown.classList.remove('hidden');
+        return;
+      }
+
+      var top = matches.slice(0, 6);
+      resultsBox.innerHTML = top.map(function (p) {
+        var img = (p.imagenes && p.imagenes[0]) || '/imagenes/Artesanitas/logo_artesanitas.peru.jpg';
+        var slugAttr = escapeHtml(p.slug).replace(/'/g, "\\'");
+        return '<button type="button" data-search-slug="' + slugAttr + '" class="w-full px-3.5 py-2.5 flex items-center gap-3 hover:bg-[#F9F6F0] text-left transition-colors cursor-pointer">' +
+          '<img src="' + escapeHtml(img) + '" alt="' + escapeHtml(p.nombre) + '" class="w-10 h-10 rounded-lg object-cover border border-[#EBE5DE] shrink-0 bg-[#F9F6F0]" />' +
+          '<div class="min-w-0 flex-1">' +
+          '<span class="text-xs font-bold text-[#4A3C31] block truncate">' + escapeHtml(p.nombre) + '</span>' +
+          '<span class="text-[10px] text-[#8C7A6B] font-mono">SKU ' + escapeHtml(p.sku || '1001') + '</span>' +
+          '</div>' +
+          '<span class="text-xs font-extrabold text-[#B87352] shrink-0">S/ ' + Number(p.precio || 0).toFixed(2) + '</span>' +
+          '</button>';
+      }).join('') +
+        '<button type="button" id="nav-search-view-all" class="w-full px-4 py-2.5 bg-[#F9F6F0] hover:bg-[#EBE5DE] text-[11px] font-bold text-[#4A3C31] text-center transition-colors cursor-pointer">' +
+        'Ver ' + matches.length + ' ' + (matches.length === 1 ? 'resultado' : 'resultados') + ' en el catálogo →' +
+        '</button>';
+
+      resultsBox.querySelectorAll('[data-search-slug]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var s = btn.getAttribute('data-search-slug');
+          hideDropdown();
+          if (window.ArtesanitasQuickView && s) window.ArtesanitasQuickView.open(s);
+        });
+      });
+
+      var viewAllBtn = document.getElementById('nav-search-view-all');
+      if (viewAllBtn) {
+        viewAllBtn.addEventListener('click', function () {
+          hideDropdown();
+          goToCatalogResults();
+        });
+      }
+
+      dropdown.classList.remove('hidden');
     }
 
     function sync(value, origin) {
+      activeSearchQuery = String(value || '');
       ids.forEach(function (id) {
         var el = document.getElementById(id);
-        if (el && el !== origin) el.value = value;
+        if (el && el !== origin) el.value = activeSearchQuery;
       });
-      if (main && main !== origin) main.value = value;
-      toggleHeroClear(value);
+      toggleNavClear(activeSearchQuery);
       applyCatalogFilters();
+      if (origin && origin.id === 'nav-search-input') {
+        renderLiveDropdown(activeSearchQuery);
+      }
     }
 
     ids.forEach(function (id) {
       var input = document.getElementById(id);
       if (!input) return;
       input.addEventListener('input', function () { sync(input.value, input); });
+      input.addEventListener('focus', function () {
+        if (input.id === 'nav-search-input' && input.value.trim().length >= 2) {
+          renderLiveDropdown(input.value);
+        }
+      });
       input.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') { e.preventDefault(); sync(input.value, input); goToCatalogResults(); input.blur(); }
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          sync(input.value, input);
+          hideDropdown();
+          goToCatalogResults();
+          input.blur();
+        } else if (e.key === 'Escape') {
+          hideDropdown();
+        }
       });
     });
 
-    if (heroClearBtn) {
-      heroClearBtn.addEventListener('click', function () {
+    if (navClearBtn) {
+      navClearBtn.addEventListener('click', function () {
         sync('', null);
-        var heroInput = document.getElementById('hero-search-input');
-        if (heroInput) heroInput.focus();
+        hideDropdown();
+        var navInput = document.getElementById('nav-search-input');
+        if (navInput) navInput.focus();
       });
     }
 
     var btnMap = {
-      'hero-search-btn': 'hero-search-input',
       'nav-search-btn-m': 'nav-search-input-m',
       'nav-search-btn': 'nav-search-input'
     };
@@ -1448,6 +1535,7 @@ initSlider('slider-taza-navidad');
       b.addEventListener('click', function () {
         var src = document.getElementById(btnMap[btnId]);
         if (src) sync(src.value, src);
+        hideDropdown();
         goToCatalogResults();
       });
     });
@@ -1456,41 +1544,22 @@ initSlider('slider-taza-navidad');
       chip.addEventListener('click', function () {
         var q = chip.getAttribute('data-query') || '';
         sync(q, null);
+        hideDropdown();
         goToCatalogResults();
       });
     });
 
-    if (main) {
-      main.addEventListener('input', function () {
-        ids.forEach(function (id) { var el = document.getElementById(id); if (el) el.value = main.value; });
-        toggleHeroClear(main.value);
-      });
-    }
-    if (clearMainBtn) {
-      clearMainBtn.addEventListener('click', function () {
-        ids.forEach(function (id) { var el = document.getElementById(id); if (el) el.value = ''; });
-        toggleHeroClear('');
-      });
-    }
+    document.addEventListener('click', function (e) {
+      var wrap = document.getElementById('nav-search-wrap');
+      if (wrap && !wrap.contains(e.target)) hideDropdown();
+    });
   }
 
   window.ArtesanitasStore = {
     focusSearch: function () {
       var isMobile = window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
-      if (isMobile) {
-        var mobEl = document.getElementById('nav-search-input-m') || document.getElementById('hero-search-input') || document.getElementById('catalog-search-input');
-        if (mobEl) mobEl.focus();
-        return;
-      }
-      var sec = document.getElementById('hero-search-bar');
-      var heroEl = document.getElementById('hero-search-input') || document.getElementById('catalog-search-input');
-      if (sec) {
-        var y = sec.getBoundingClientRect().top + window.pageYOffset - 100;
-        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
-      }
-      if (heroEl) {
-        setTimeout(function () { heroEl.focus(); }, 260);
-      }
+      var el = document.getElementById(isMobile ? 'nav-search-input-m' : 'nav-search-input');
+      if (el) el.focus();
     }
   };
 
