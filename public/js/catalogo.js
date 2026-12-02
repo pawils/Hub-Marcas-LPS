@@ -271,11 +271,11 @@ initSlider('slider-taza-navidad');
     return '/imagenes/Artesanitas/logo_artesanitas.peru.jpg';
   }
 
-  function classifyCategoryBySlug(slug, nombre) {
-    var s = String(slug || '').toLowerCase() + ' ' + String(nombre || '').toLowerCase();
-    if (s.indexOf('adorno') !== -1 || s.indexOf('elefant') !== -1 || s.indexOf('jarron') !== -1 || s.indexOf('jarrón') !== -1 || s.indexOf('macet') !== -1 || s.indexOf('munequita') !== -1) return 'decoracion';
-    if (s.indexOf('tetera') !== -1 || s.indexOf('azucarera') !== -1 || s.indexOf('vasito') !== -1) return 'teteras';
-    if ((s.indexOf('plato') !== -1 || s.indexOf('platito') !== -1 || s.indexOf('caspiana') !== -1 || s.indexOf('set') !== -1) && s.indexOf('taza') !== -1 && s.indexOf('sin-plato') === -1) return 'sets';
+  function classifyCategoryBySlug(slug, nombre, descripcion) {
+    var s = (String(slug || '') + ' ' + String(nombre || '') + ' ' + String(descripcion || '')).toLowerCase();
+    if (s.indexOf('adorno') !== -1 || s.indexOf('elefant') !== -1 || s.indexOf('jarron') !== -1 || s.indexOf('jarrón') !== -1 || s.indexOf('macet') !== -1 || s.indexOf('munequita') !== -1 || s.indexOf('muñequita') !== -1 || s.indexOf('para pintar') !== -1 || s.indexOf('corazon-de-ceramica') !== -1) return 'decoracion';
+    if (s.indexOf('tetera') !== -1 || s.indexOf('azucarera') !== -1 || s.indexOf('vasito') !== -1 || s.indexOf('vaso-') !== -1 || s.indexOf('vaso ') !== -1) return 'teteras';
+    if ((s.indexOf('plato') !== -1 || s.indexOf('platito') !== -1 || s.indexOf('caspiana') !== -1 || s.indexOf('set') !== -1) && s.indexOf('taza') !== -1 && s.indexOf('sin-plato') === -1 && s.indexOf('sin plato') === -1) return 'sets';
     if (s.indexOf('plato') !== -1 && s.indexOf('taza') === -1) return 'platos';
     return 'tazas';
   }
@@ -413,7 +413,7 @@ initSlider('slider-taza-navidad');
     var modalidadStr = isRes ? 'reserva' : 'compra_directa';
     var slugJs = escapeHtml(p.slug).replace(/'/g, "\\'");
     var imgsList = (Array.isArray(p.imagenes) && p.imagenes.length > 0) ? p.imagenes : [img];
-    var cat = classifyCategoryBySlug(p.slug, nombreLimpio);
+    var cat = classifyCategoryBySlug(p.slug, nombreLimpio, p.descripcion);
 
     var prodObj = {
       slug: p.slug,
@@ -438,7 +438,7 @@ initSlider('slider-taza-navidad');
     registerProductInStore(prodObj);
 
     return '' +
-      '<div class="group flex flex-col bg-white rounded-3xl p-3.5 border border-[#EBE5DE] shadow-2xs hover:shadow-md transition-all" data-slug="' + escapeHtml(p.slug) + '" data-cat="' + cat + '" data-coleccion="' + escapeHtml((p.coleccion || '').toLowerCase()) + '" data-price="' + precioEfectivo + '" data-name="' + nombre.toLowerCase() + '" data-sku="' + escapeHtml(prodObj.sku) + '">' +
+      '<div class="group flex flex-col bg-white rounded-3xl p-3.5 border border-[#EBE5DE] shadow-2xs hover:shadow-md transition-all" data-slug="' + escapeHtml(p.slug) + '" data-cat="' + cat + '" data-coleccion="' + escapeHtml((p.coleccion || '').toLowerCase()) + '" data-price="' + precioEfectivo + '" data-name="' + nombre.toLowerCase() + '" data-sku="' + escapeHtml(prodObj.sku) + '" data-modalidad="' + modalidadStr + '" data-agotado="' + (agotado ? 'true' : 'false') + '">' +
       '<div class="relative aspect-[4/5] overflow-hidden rounded-2xl bg-[#F9F6F0] cursor-pointer" onclick="window.ArtesanitasQuickView && window.ArtesanitasQuickView.open(\'' + slugJs + '\')">' +
       '<img src="' + escapeHtml(img) + '" alt="' + nombre + '" loading="lazy" onerror="this.onerror=null; this.src=\'/imagenes/Artesanitas/logo_artesanitas.peru.jpg\';" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />' +
       '</div>' +
@@ -498,7 +498,7 @@ initSlider('slider-taza-navidad');
       precio_regular: Number(data.precio_regular || data.precio || existing.precio || 59.90),
       reserva: Number(data.reserva || existing.reserva || 59.90),
       modalidad: data.modalidad || existing.modalidad || (esProductoReserva(data.slug) ? 'reserva' : 'compra_directa'),
-      categoria: data.categoria || existing.categoria || classifyCategoryBySlug(data.slug, cleanNom),
+      categoria: data.categoria || existing.categoria || classifyCategoryBySlug(data.slug, cleanNom, data.descripcion),
       stock_actual: data.stock_actual !== undefined ? Number(data.stock_actual) : (existing.stock_actual !== undefined ? existing.stock_actual : 5),
       vender_sin_stock: data.vender_sin_stock !== undefined ? Boolean(data.vender_sin_stock) : Boolean(existing.vender_sin_stock),
       fecha_entrega_estimada: data.fecha_entrega_estimada !== undefined ? data.fecha_entrega_estimada : (existing.fecha_entrega_estimada || null),
@@ -931,7 +931,7 @@ initSlider('slider-taza-navidad');
 
       var descEl = card.querySelector('p');
       var descripcion = descEl ? descEl.textContent.trim().replace(/\s+/g, ' ') : '';
-      var cat = classifyCategoryBySlug(slug, nombre);
+      var cat = classifyCategoryBySlug(slug, nombre, descripcion);
 
       var prodObj = {
         slug: slug,
@@ -952,6 +952,8 @@ initSlider('slider-taza-navidad');
       card.setAttribute('data-price', String(precio));
       card.setAttribute('data-name', nombre.toLowerCase());
       card.setAttribute('data-sku', autoSku);
+      card.setAttribute('data-modalidad', isRes ? 'reserva' : 'compra_directa');
+      card.setAttribute('data-agotado', 'false');
       card.classList.add('bg-white', 'rounded-3xl', 'p-3.5', 'border', 'border-[#EBE5DE]', 'shadow-2xs', 'hover:shadow-md', 'transition-all');
 
       // 1. Limpiar por completo el contenedor de la imagen y habilitar click directo a la Ficha Quick-View
@@ -991,26 +993,220 @@ initSlider('slider-taza-navidad');
     });
   }
 
-  // ── Buscador en Vivo, Filtros por Categoría y Ordenamiento ──
+  // ── Buscador en Vivo, Categorías Ordenadas y Filtros Facetados (Estándar Adidas / Nike) ──
   var activeCategory = 'todos';
+  var activeAvailability = 'all';
+  var activePriceRange = 'all';
+  var activeTheme = 'all';
+
+  var CATEGORY_ORDER = ['tazas', 'sets', 'teteras', 'platos', 'decoracion'];
+  var CATEGORY_META = {
+    tazas: {
+      index: '01',
+      title: 'Tazas & Mugs de Autor',
+      subtitle: 'Modeladas y esmaltadas a mano para acompañar cada mañana.'
+    },
+    sets: {
+      index: '02',
+      title: 'Sets Taza + Platito',
+      subtitle: 'Juegos completos pintados a mano con platito a juego.'
+    },
+    teteras: {
+      index: '03',
+      title: 'Teteras, Azucareras & Vasos',
+      subtitle: 'Piezas centrales para servir café, té o chocolate artesanal.'
+    },
+    platos: {
+      index: '04',
+      title: 'Platos Artesanales',
+      subtitle: 'Platos decorativos y de postre en esmalte de alta temperatura.'
+    },
+    decoracion: {
+      index: '05',
+      title: 'Adornos, Jarrones & Esculturas',
+      subtitle: 'Piezas esculturales, maceteros y detalles pintables para tu hogar.'
+    }
+  };
+
+  function getCategoryRank(cat) {
+    var idx = CATEGORY_ORDER.indexOf(cat);
+    return idx === -1 ? 99 : idx;
+  }
+
+  function matchesTheme(theme, textBlob) {
+    if (theme === 'all') return true;
+    if (theme === 'rapunzel') return /rapunzel|palo-rosa|morada-full|morada-con-lineas/.test(textBlob);
+    if (theme === 'stich') return /stich|stitch|ohana/.test(textBlob);
+    if (theme === 'vangogh') return /van-gogh|van gogh|noche estrellada/.test(textBlob);
+    if (theme === 'motor') return /formula|fórmula|piston|pistón|runner/.test(textBlob);
+    if (theme === 'clasicos') {
+      return !/rapunzel|palo-rosa|morada-full|morada-con-lineas|stich|stitch|ohana|van-gogh|van gogh|noche estrellada|formula|fórmula|piston|pistón|runner|navid/.test(textBlob);
+    }
+    return true;
+  }
+
+  function matchesPriceRange(range, priceVal) {
+    if (range === 'all') return true;
+    if (range === 'under50') return priceVal < 50;
+    if (range === '50to70') return priceVal >= 50 && priceVal <= 70;
+    if (range === 'over70') return priceVal > 70;
+    return true;
+  }
+
+  function matchesAvailability(avail, modalidad, isAgotado) {
+    if (avail === 'all') return true;
+    if (avail === 'stock') return !isAgotado && modalidad === 'compra_directa';
+    if (avail === 'reserva') return !isAgotado && modalidad === 'reserva';
+    return true;
+  }
+
+  function updateCategoryCounts(cards) {
+    var counts = { todos: 0, tazas: 0, sets: 0, teteras: 0, platos: 0, decoracion: 0, navidad: 0 };
+    cards.forEach(function (card) {
+      if (card.dataset.paused === 'true') return;
+      var slug = card.getAttribute('data-slug') || '';
+      var cat = card.getAttribute('data-cat') || 'tazas';
+      var prod = PRODUCTOS_STORE_MAP[slug] || {};
+      var colProd = (prod.coleccion || card.getAttribute('data-coleccion') || '').toLowerCase();
+      counts.todos++;
+      if (counts[cat] !== undefined) counts[cat]++;
+      if (colProd.indexOf('navid') !== -1 || slug.indexOf('navid') !== -1) counts.navidad++;
+    });
+
+    Object.keys(counts).forEach(function (k) {
+      var badge = document.querySelector('[data-cat-count="' + k + '"]');
+      if (badge) badge.textContent = String(counts[k]);
+    });
+
+    var navPill = document.querySelector('#catalog-category-pills [data-cat="navidad"]');
+    if (navPill) {
+      navPill.classList.toggle('hidden', counts.navidad === 0);
+    }
+  }
+
+  function syncFacetButtonsUI() {
+    document.querySelectorAll('#catalog-category-pills .cat-filter-pill').forEach(function (btn) {
+      var isAct = (btn.getAttribute('data-cat') || 'todos') === activeCategory;
+      btn.className = isAct
+        ? 'cat-filter-pill shrink-0 bg-[#333c48] text-white text-xs font-bold px-4 py-2 rounded-full transition-all cursor-pointer inline-flex items-center gap-1.5'
+        : 'cat-filter-pill shrink-0 bg-[#F9F6F0] hover:bg-[#EBE5DE] text-[#4A3C31] border border-[#D5C9BD] text-xs font-semibold px-4 py-2 rounded-full transition-all cursor-pointer inline-flex items-center gap-1.5';
+      var countEl = btn.querySelector('[data-cat-count]');
+      if (countEl) {
+        countEl.className = isAct
+          ? 'bg-white/20 text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold'
+          : 'bg-[#EBE5DE] text-[#4A3C31] text-[10px] px-1.5 py-0.5 rounded-full font-bold';
+      }
+    });
+
+    var syncGroup = function (selector, attr, val, baseCls) {
+      document.querySelectorAll(selector).forEach(function (btn) {
+        var isAct = btn.getAttribute(attr) === val;
+        btn.className = isAct
+          ? (baseCls + ' bg-[#333c48] text-white text-xs font-bold px-3 py-1.5 rounded-full transition-colors cursor-pointer')
+          : (baseCls + ' bg-[#F9F6F0] hover:bg-[#EBE5DE] text-[#4A3C31] border border-[#D5C9BD] text-xs font-semibold px-3 py-1.5 rounded-full transition-colors cursor-pointer');
+      });
+    };
+    syncGroup('.facet-availability-btn', 'data-availability', activeAvailability, 'facet-availability-btn');
+    syncGroup('.facet-price-btn', 'data-price', activePriceRange, 'facet-price-btn');
+    syncGroup('.facet-theme-btn', 'data-theme', activeTheme, 'facet-theme-btn');
+  }
+
+  function renderActiveFilterChips(q) {
+    var chipsBox = document.getElementById('catalog-active-chips');
+    var resetBtn = document.getElementById('btn-reset-catalog-filters');
+    var badge = document.getElementById('active-filters-badge');
+
+    var chips = [];
+    if (activeCategory !== 'todos') {
+      var catNames = { tazas: 'Tazas & Mugs', sets: 'Sets Taza + Platito', teteras: 'Teteras & Vasos', platos: 'Platos Artesanales', decoracion: 'Adornos & Jarrones', navidad: 'Navidad' };
+      chips.push({ key: 'cat', label: 'Categoría: ' + (catNames[activeCategory] || activeCategory) });
+    }
+    if (activeAvailability !== 'all') {
+      chips.push({ key: 'availability', label: activeAvailability === 'stock' ? 'En Stock · Inmediato' : 'Preventa · Reserva S/ 30' });
+    }
+    if (activePriceRange !== 'all') {
+      var priceLabels = { under50: 'Hasta S/ 50', '50to70': 'S/ 50 – S/ 70', over70: 'Más de S/ 70' };
+      chips.push({ key: 'price', label: 'Precio: ' + (priceLabels[activePriceRange] || activePriceRange) });
+    }
+    if (activeTheme !== 'all') {
+      var themeLabels = { clasicos: 'Autor & Clásicos', rapunzel: 'Rapunzel', stich: 'Stitch', vangogh: 'Van Gogh', motor: 'Fórmula 1 & Cars' };
+      chips.push({ key: 'theme', label: 'Temática: ' + (themeLabels[activeTheme] || activeTheme) });
+    }
+    if (q) {
+      chips.push({ key: 'query', label: 'Búsqueda: "' + q + '"' });
+    }
+
+    var facetCount = (activeAvailability !== 'all' ? 1 : 0) + (activePriceRange !== 'all' ? 1 : 0) + (activeTheme !== 'all' ? 1 : 0);
+    if (badge) {
+      badge.textContent = String(facetCount);
+      badge.classList.toggle('hidden', facetCount === 0);
+      badge.classList.toggle('inline-flex', facetCount > 0);
+    }
+    if (resetBtn) {
+      resetBtn.classList.toggle('hidden', chips.length === 0);
+    }
+
+    if (!chipsBox) return;
+    chipsBox.innerHTML = chips.map(function (c) {
+      return '<button type="button" data-clear-chip="' + escapeHtml(c.key) + '" class="inline-flex items-center gap-1.5 bg-[#EBE5DE]/70 hover:bg-[#D5C9BD] text-[#4A3C31] text-[11px] font-bold px-2.5 py-1 rounded-full transition-colors cursor-pointer">' +
+        '<span>' + escapeHtml(c.label) + '</span>' +
+        '<span aria-hidden="true" class="text-[#8C7A6B]">×</span>' +
+        '</button>';
+    }).join('');
+
+    chipsBox.querySelectorAll('[data-clear-chip]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var key = btn.getAttribute('data-clear-chip');
+        if (key === 'cat') activeCategory = 'todos';
+        else if (key === 'availability') activeAvailability = 'all';
+        else if (key === 'price') activePriceRange = 'all';
+        else if (key === 'theme') activeTheme = 'all';
+        else if (key === 'query') {
+          ['catalog-search-input', 'hero-search-input', 'nav-search-input-m', 'nav-search-input'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) el.value = '';
+          });
+        }
+        applyCatalogFilters();
+      });
+    });
+  }
+
+  function resetAllCatalogFilters() {
+    activeCategory = 'todos';
+    activeAvailability = 'all';
+    activePriceRange = 'all';
+    activeTheme = 'all';
+    ['catalog-search-input', 'hero-search-input', 'nav-search-input-m', 'nav-search-input'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    var sortSelect = document.getElementById('catalog-sort-select');
+    if (sortSelect) sortSelect.value = 'category';
+    applyCatalogFilters();
+  }
 
   function applyCatalogFilters() {
     var searchInput = document.getElementById('catalog-search-input');
     var clearBtn = document.getElementById('catalog-search-clear');
     var sortSelect = document.getElementById('catalog-sort-select');
     var countLabel = document.getElementById('catalog-count-label');
+    var emptyState = document.getElementById('catalog-empty-state');
 
     var q = searchInput ? searchInput.value.trim().toLowerCase() : '';
     if (clearBtn) clearBtn.classList.toggle('hidden', !q);
 
-    var sortMode = sortSelect ? sortSelect.value : 'default';
-    var catalogSection = document.getElementById('catalogo');
-    if (!catalogSection) return;
+    var sortMode = sortSelect ? sortSelect.value : 'category';
+    var grid = document.getElementById('catalog-grid') || (document.getElementById('catalogo') && document.getElementById('catalogo').querySelector('.grid'));
+    if (!grid) return;
 
-    var grid = catalogSection.querySelector('.grid');
-    var cards = Array.prototype.slice.call(catalogSection.querySelectorAll('[data-slug]'));
-    var visibleCount = 0;
+    grid.querySelectorAll('.catalog-cat-header').forEach(function (h) { h.remove(); });
 
+    var cards = Array.prototype.slice.call(grid.querySelectorAll('[data-slug]'));
+    updateCategoryCounts(cards);
+    syncFacetButtonsUI();
+
+    var visibleCards = [];
     cards.forEach(function (card) {
       if (card.dataset.paused === 'true') {
         card.style.display = 'none';
@@ -1021,42 +1217,109 @@ initSlider('slider-taza-navidad');
       var colAttr = (card.getAttribute('data-coleccion') || '').toLowerCase();
       var name = card.getAttribute('data-name') || '';
       var sku = (card.getAttribute('data-sku') || '').toLowerCase();
+      var priceVal = parseFloat(card.getAttribute('data-price') || '0');
       var prod = PRODUCTOS_STORE_MAP[slug] || {};
       var desc = (prod.descripcion || '').toLowerCase();
       var colProd = (prod.coleccion || colAttr || '').toLowerCase();
+      var modalidad = prod.modalidad || card.getAttribute('data-modalidad') || 'compra_directa';
+      var isAgotado = prod.agotado !== undefined ? Boolean(prod.agotado) : (card.getAttribute('data-agotado') === 'true');
+      var textBlob = slug + ' ' + name + ' ' + colProd + ' ' + desc;
 
       var matchCat = (activeCategory === 'todos') ||
         (activeCategory === 'navidad' ? (colProd.indexOf('navid') !== -1 || slug.indexOf('navid') !== -1) : (cat === activeCategory));
       var matchQuery = !q || name.indexOf(q) !== -1 || slug.indexOf(q) !== -1 || sku.indexOf(q) !== -1 || desc.indexOf(q) !== -1 || colProd.indexOf(q) !== -1;
+      var matchAvail = matchesAvailability(activeAvailability, modalidad, isAgotado);
+      var matchPrice = matchesPriceRange(activePriceRange, priceVal);
+      var matchTheme = matchesTheme(activeTheme, textBlob);
 
-      if (matchCat && matchQuery) {
+      if (matchCat && matchQuery && matchAvail && matchPrice && matchTheme) {
         card.style.display = '';
-        visibleCount++;
+        visibleCards.push(card);
       } else {
         card.style.display = 'none';
       }
     });
 
-    if (grid && sortMode !== 'default') {
-      var sorted = cards.slice().sort(function (a, b) {
-        var pa = parseFloat(a.getAttribute('data-price') || '0');
-        var pb = parseFloat(b.getAttribute('data-price') || '0');
-        var na = a.getAttribute('data-name') || '';
-        var nb = b.getAttribute('data-name') || '';
-        if (sortMode === 'price-asc') return pa - pb;
-        if (sortMode === 'price-desc') return pb - pa;
-        if (sortMode === 'name-asc') return na.localeCompare(nb);
-        return 0;
+    var getCardAvailRank = function (c) {
+      var slug = c.getAttribute('data-slug') || '';
+      var prod = PRODUCTOS_STORE_MAP[slug] || {};
+      var isAgotado = prod.agotado !== undefined ? Boolean(prod.agotado) : (c.getAttribute('data-agotado') === 'true');
+      var mod = prod.modalidad || c.getAttribute('data-modalidad') || 'compra_directa';
+      if (isAgotado) return 2;
+      return mod === 'compra_directa' ? 0 : 1;
+    };
+
+    var sorted = cards.slice().sort(function (a, b) {
+      var pa = parseFloat(a.getAttribute('data-price') || '0');
+      var pb = parseFloat(b.getAttribute('data-price') || '0');
+      var na = a.getAttribute('data-name') || '';
+      var nb = b.getAttribute('data-name') || '';
+      var ca = getCategoryRank(a.getAttribute('data-cat') || 'tazas');
+      var cb = getCategoryRank(b.getAttribute('data-cat') || 'tazas');
+
+      if (sortMode === 'category' || sortMode === 'default') {
+        if (ca !== cb) return ca - cb;
+        var ra = getCardAvailRank(a);
+        var rb = getCardAvailRank(b);
+        if (ra !== rb) return ra - rb;
+        return na.localeCompare(nb, 'es');
+      }
+      if (sortMode === 'in-stock') {
+        var r1 = getCardAvailRank(a);
+        var r2 = getCardAvailRank(b);
+        if (r1 !== r2) return r1 - r2;
+        if (ca !== cb) return ca - cb;
+        return na.localeCompare(nb, 'es');
+      }
+      if (sortMode === 'price-asc') return pa !== pb ? (pa - pb) : na.localeCompare(nb, 'es');
+      if (sortMode === 'price-desc') return pb !== pa ? (pb - pa) : na.localeCompare(nb, 'es');
+      if (sortMode === 'name-asc') return na.localeCompare(nb, 'es');
+      return 0;
+    });
+
+    var dynAnchor = document.getElementById('productos-dinamicos');
+    sorted.forEach(function (c) {
+      grid.insertBefore(c, dynAnchor || null);
+    });
+
+    var showEditorialHeaders = (sortMode === 'category' || sortMode === 'default') &&
+      activeCategory === 'todos' && !q && activeAvailability === 'all' && activePriceRange === 'all' && activeTheme === 'all' && visibleCards.length > 0;
+
+    if (showEditorialHeaders) {
+      var catVisibleTotals = {};
+      visibleCards.forEach(function (c) {
+        var k = c.getAttribute('data-cat') || 'tazas';
+        catVisibleTotals[k] = (catVisibleTotals[k] || 0) + 1;
       });
-      var dynBox = document.getElementById('productos-dinamicos');
+      var seenCats = {};
       sorted.forEach(function (c) {
-        if (dynBox && c.parentElement === dynBox) return;
-        grid.insertBefore(c, dynBox || null);
+        if (c.style.display === 'none') return;
+        var k = c.getAttribute('data-cat') || 'tazas';
+        if (seenCats[k]) return;
+        seenCats[k] = true;
+        var meta = CATEGORY_META[k] || { index: '06', title: k, subtitle: '' };
+        var headerEl = document.createElement('div');
+        headerEl.className = 'catalog-cat-header col-span-full pt-4 pb-2 border-b border-[#D5C9BD] flex flex-wrap items-end justify-between gap-3' + (Object.keys(seenCats).length > 1 ? ' mt-4' : '');
+        headerEl.innerHTML =
+          '<div>' +
+          '<span class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#B87352] block">' + escapeHtml(meta.index) + ' · Categoría</span>' +
+          '<h3 class="font-serif text-2xl sm:text-3xl font-bold text-[#4A3C31] leading-tight">' + escapeHtml(meta.title) + '</h3>' +
+          (meta.subtitle ? '<p class="text-xs sm:text-sm text-[#8C7A6B] mt-0.5">' + escapeHtml(meta.subtitle) + '</p>' : '') +
+          '</div>' +
+          '<span class="text-xs font-bold text-[#4A3C31] bg-white border border-[#D5C9BD] px-3 py-1 rounded-full">' +
+          catVisibleTotals[k] + ' ' + (catVisibleTotals[k] === 1 ? 'pieza' : 'piezas') +
+          '</span>';
+        grid.insertBefore(headerEl, c);
       });
     }
 
+    renderActiveFilterChips(q);
+
+    if (emptyState) {
+      emptyState.classList.toggle('hidden', visibleCards.length > 0);
+    }
     if (countLabel) {
-      countLabel.textContent = 'Mostrando ' + visibleCount + ' ' + (visibleCount === 1 ? 'pieza artesanal' : 'piezas artesanales');
+      countLabel.textContent = 'Mostrando ' + visibleCards.length + ' ' + (visibleCards.length === 1 ? 'pieza artesanal' : 'piezas artesanales');
     }
   }
 
@@ -1064,7 +1327,10 @@ initSlider('slider-taza-navidad');
     var searchInput = document.getElementById('catalog-search-input');
     var clearBtn = document.getElementById('catalog-search-clear');
     var sortSelect = document.getElementById('catalog-sort-select');
-    var pills = document.querySelectorAll('.cat-filter-pill');
+    var toggleFiltersBtn = document.getElementById('btn-toggle-catalog-filters');
+    var facetsPanel = document.getElementById('catalog-facets-panel');
+    var resetBtn = document.getElementById('btn-reset-catalog-filters');
+    var emptyResetBtn = document.getElementById('btn-empty-reset-filters');
 
     if (searchInput) {
       searchInput.addEventListener('input', applyCatalogFilters);
@@ -1072,6 +1338,10 @@ initSlider('slider-taza-navidad');
     if (clearBtn && searchInput) {
       clearBtn.addEventListener('click', function () {
         searchInput.value = '';
+        ['hero-search-input', 'nav-search-input-m', 'nav-search-input'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.value = '';
+        });
         applyCatalogFilters();
         searchInput.focus();
       });
@@ -1079,16 +1349,44 @@ initSlider('slider-taza-navidad');
     if (sortSelect) {
       sortSelect.addEventListener('change', applyCatalogFilters);
     }
-    pills.forEach(function (btn) {
+    if (toggleFiltersBtn && facetsPanel) {
+      toggleFiltersBtn.addEventListener('click', function () {
+        var isHidden = facetsPanel.classList.contains('hidden');
+        facetsPanel.classList.toggle('hidden', !isHidden);
+        toggleFiltersBtn.setAttribute('aria-expanded', String(isHidden));
+        toggleFiltersBtn.classList.toggle('bg-[#333c48]', isHidden);
+        toggleFiltersBtn.classList.toggle('text-white', isHidden);
+        toggleFiltersBtn.classList.toggle('border-[#333c48]', isHidden);
+        toggleFiltersBtn.classList.toggle('bg-[#F9F6F0]', !isHidden);
+        toggleFiltersBtn.classList.toggle('text-[#4A3C31]', !isHidden);
+      });
+    }
+    document.querySelectorAll('#catalog-category-pills .cat-filter-pill').forEach(function (btn) {
       btn.addEventListener('click', function () {
         activeCategory = btn.getAttribute('data-cat') || 'todos';
-        pills.forEach(function (p) {
-          p.className = 'cat-filter-pill bg-[#F9F6F0] hover:bg-[#EBE5DE] text-[#4A3C31] border border-[#D5C9BD] text-xs font-semibold px-3.5 py-1.5 rounded-full transition-all cursor-pointer';
-        });
-        btn.className = 'cat-filter-pill bg-[#333c48] text-white text-xs font-bold px-3.5 py-1.5 rounded-full transition-all cursor-pointer';
         applyCatalogFilters();
       });
     });
+    document.querySelectorAll('.facet-availability-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activeAvailability = btn.getAttribute('data-availability') || 'all';
+        applyCatalogFilters();
+      });
+    });
+    document.querySelectorAll('.facet-price-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activePriceRange = btn.getAttribute('data-price') || 'all';
+        applyCatalogFilters();
+      });
+    });
+    document.querySelectorAll('.facet-theme-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activeTheme = btn.getAttribute('data-theme') || 'all';
+        applyCatalogFilters();
+      });
+    });
+    if (resetBtn) resetBtn.addEventListener('click', resetAllCatalogFilters);
+    if (emptyResetBtn) emptyResetBtn.addEventListener('click', resetAllCatalogFilters);
   }
 
   function goToCatalogResults() {
@@ -1203,7 +1501,7 @@ initSlider('slider-taza-navidad');
   try { applyCatalogFilters(); } catch (e5) { if (window.console) console.warn('[Catalogo] filters', e5); }
 
   function cargarProductosDinamicos() {
-    var contenedor = document.getElementById('productos-dinamicos');
+    var mainGrid = document.getElementById('catalog-grid') || (document.getElementById('catalogo') && document.getElementById('catalogo').querySelector('.grid'));
     fetch('/api/negocios/artesanitas/productos')
       .then(function (res) { return res.ok ? res.json() : { productos: [] }; })
       .then(function (data) {
@@ -1215,18 +1513,22 @@ initSlider('slider-taza-navidad');
           var permiteSinStock = p.vender_sin_stock === true;
           var isRes = permiteSinStock;
           var agotado = Number(p.stock_actual || 0) <= 0 && !permiteSinStock;
+          var cleanNombre = cleanProductTitle(p.nombre);
+          var cat = classifyCategoryBySlug(p.slug, cleanNombre, p.descripcion);
           registerProductInStore({
             slug: p.slug,
             sku: p.sku,
-            nombre: cleanProductTitle(p.nombre),
+            nombre: cleanNombre,
             precio: precioEf,
             precio_regular: Number(p.precio),
             reserva: isRes ? 30.00 : precioEf,
             modalidad: isRes ? 'reserva' : 'compra_directa',
+            categoria: cat,
             stock_actual: Number(p.stock_actual || 0),
             vender_sin_stock: permiteSinStock,
             fecha_entrega_estimada: p.fecha_entrega_estimada || null,
             agotado: agotado,
+            coleccion: p.coleccion || 'Catálogo General',
             imagenes: Array.isArray(p.imagenes) && p.imagenes.length > 0 ? p.imagenes : undefined,
             descripcion: p.descripcion,
             tamano_dimensiones: p.tamano_dimensiones,
@@ -1239,12 +1541,24 @@ initSlider('slider-taza-navidad');
               var skuBadge = staticCard.querySelector('[data-card-sku="' + p.slug + '"]');
               if (skuBadge) skuBadge.textContent = 'SKU ' + p.sku;
             }
+            staticCard.setAttribute('data-price', String(precioEf));
+            staticCard.setAttribute('data-coleccion', String(p.coleccion || '').toLowerCase());
+            staticCard.setAttribute('data-modalidad', isRes ? 'reserva' : 'compra_directa');
+            staticCard.setAttribute('data-agotado', agotado ? 'true' : 'false');
+            staticCard.setAttribute('data-cat', cat);
           } else if (p.slug.indexOf('taza-rapunzel-') !== 0 && p.slug !== 'vasito-van-gogh' && p.slug !== 'taza-stich') {
             nuevosDinamicos.push(p);
           }
         });
-        if (contenedor) {
-          contenedor.innerHTML = nuevosDinamicos.map(cardHtml).join('');
+        if (mainGrid) {
+          mainGrid.querySelectorAll('[data-dynamic="true"]').forEach(function (oldEl) { oldEl.remove(); });
+          var tmp = document.createElement('div');
+          tmp.innerHTML = nuevosDinamicos.map(cardHtml).join('');
+          while (tmp.firstElementChild) {
+            var cardNode = tmp.firstElementChild;
+            cardNode.setAttribute('data-dynamic', 'true');
+            mainGrid.appendChild(cardNode);
+          }
         }
         var navDinamicosBox = document.getElementById('coleccion-navidad-dinamicos');
         if (navDinamicosBox) {
