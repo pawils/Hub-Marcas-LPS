@@ -283,7 +283,7 @@ initSlider('slider-taza-navidad');
   // Renderiza el bloque inferior de acción estilo Saga Falabella (Botón Agregar al Carro o Stepper - 1 + en vivo)
   function renderFalabellaActionHtml(slug, isRes, agotado) {
     if (agotado) {
-      return '<button type="button" disabled class="w-full rounded-full bg-[#EBE5DE] text-[#8C7A6B] font-bold text-xs sm:text-sm py-2.5 px-4 cursor-not-allowed">Agotado</button>';
+      return '<button type="button" disabled class="w-full rounded-full bg-[#EBE5DE] text-[#8C7A6B] font-bold text-xs sm:text-sm py-2.5 px-4 cursor-not-allowed">Agotado · No disponible</button>';
     }
     var itemInCart = null;
     for (var i = 0; i < cartItems.length; i++) {
@@ -333,11 +333,13 @@ initSlider('slider-taza-navidad');
     var hasPromo = precioRegular > precioNum;
     var discountPct = hasPromo ? Math.round(((precioRegular - precioNum) / precioRegular) * 100) : 0;
 
-    var pillsHtml = isRes
-      ? '<span class="inline-block bg-[#fef3c7] text-[#92400e] text-[11px] font-bold px-2 py-0.5 rounded">Preventa · Reserva S/ 30</span>' +
-        '<span class="inline-block bg-[#e6f4ea] text-[#137333] text-[11px] font-bold px-2 py-0.5 rounded">Entrega 10 Dic</span>'
-      : '<span class="inline-block bg-[#e6f4ea] text-[#137333] text-[11px] font-bold px-2 py-0.5 rounded">Despacho inmediato</span>' +
-        '<span class="inline-block bg-[#e6f4ea] text-[#137333] text-[11px] font-bold px-2 py-0.5 rounded">Retira o Envío Shalom</span>';
+    var pillsHtml = prod.agotado
+      ? '<span class="inline-block bg-[#F1EDE7] text-[#6B5D50] text-[11px] font-bold px-2.5 py-0.5 rounded">Agotado · No disponible para pedido</span>'
+      : (isRes
+        ? '<span class="inline-block bg-[#fef3c7] text-[#92400e] text-[11px] font-bold px-2 py-0.5 rounded">Preventa · Reserva S/ 30</span>' +
+          '<span class="inline-block bg-[#e6f4ea] text-[#137333] text-[11px] font-bold px-2 py-0.5 rounded">Entrega 10 Dic</span>'
+        : '<span class="inline-block bg-[#e6f4ea] text-[#137333] text-[11px] font-bold px-2 py-0.5 rounded">Despacho inmediato</span>' +
+          '<span class="inline-block bg-[#e6f4ea] text-[#137333] text-[11px] font-bold px-2 py-0.5 rounded">Retira o Envío Shalom</span>');
 
     return '' +
       '<div class="flex flex-col flex-grow justify-between pt-3 px-1 space-y-2.5">' +
@@ -440,7 +442,8 @@ initSlider('slider-taza-navidad');
     return '' +
       '<div class="group flex flex-col bg-white rounded-3xl p-3.5 border border-[#EBE5DE] shadow-2xs hover:shadow-md transition-all" data-slug="' + escapeHtml(p.slug) + '" data-cat="' + cat + '" data-coleccion="' + escapeHtml((p.coleccion || '').toLowerCase()) + '" data-price="' + precioEfectivo + '" data-name="' + nombre.toLowerCase() + '" data-sku="' + escapeHtml(prodObj.sku) + '" data-modalidad="' + modalidadStr + '" data-agotado="' + (agotado ? 'true' : 'false') + '">' +
       '<div class="relative aspect-[4/5] overflow-hidden rounded-2xl bg-[#F9F6F0] cursor-pointer" onclick="window.ArtesanitasQuickView && window.ArtesanitasQuickView.open(\'' + slugJs + '\')">' +
-      '<img src="' + escapeHtml(img) + '" alt="' + nombre + '" loading="lazy" onerror="this.onerror=null; this.src=\'/imagenes/Artesanitas/logo_artesanitas.peru.jpg\';" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />' +
+      '<img src="' + escapeHtml(img) + '" alt="' + nombre + '" loading="lazy" onerror="this.onerror=null; this.src=\'/imagenes/Artesanitas/logo_artesanitas.peru.jpg\';" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105' + (agotado ? ' grayscale opacity-70' : '') + '" />' +
+      (agotado ? '<span class="agotado-overlay-badge absolute top-3 left-3 bg-[#2A211A]/85 text-white text-[10px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full shadow">Agotado</span>' : '') +
       '</div>' +
       buildFalabellaCardBodyHtml(prodObj) +
       '</div>';
@@ -599,34 +602,47 @@ initSlider('slider-taza-navidad');
       var btnAdd = document.getElementById('qv-btn-add-cart');
       var btnBuy = document.getElementById('qv-btn-buy-now');
 
-      btnAdd.onclick = function () {
-        for (var k = 0; k < qvCurrentQty; k++) {
-          window.ArtesanitasCart.addItem({
-            slug: prod.slug,
-            sku: prod.sku,
-            nombre: prod.nombre,
-            precio: prod.precio,
-            reserva: isRes ? 30.00 : prod.precio,
-            modalidad: prod.modalidad,
-            imagen: imgs[0]
-          }, k === 0 ? btnAdd : null);
-        }
-      };
+      if (prod.agotado) {
+        btnAdd.disabled = true;
+        btnAdd.className = 'w-full bg-[#EBE5DE] text-[#8C7A6B] font-bold py-3.5 px-4 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 cursor-not-allowed opacity-70';
+        btnAdd.onclick = null;
+        btnBuy.className = 'w-full bg-[#4A3C31] hover:bg-[#322821] text-white font-bold py-3.5 px-4 rounded-xl text-xs sm:text-sm transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer';
+        btnBuy.onclick = function () {
+          window.open(waLink(cleanProductTitle(prod.nombre) + ' (SKU ' + (prod.sku || '') + ') - Consulta de reposición'), '_blank', 'noopener,noreferrer');
+        };
+      } else {
+        btnAdd.disabled = false;
+        btnAdd.className = 'w-full bg-[#4A3C31] hover:bg-[#322821] text-white font-bold py-3.5 px-4 rounded-xl text-xs sm:text-sm transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer';
+        btnBuy.className = 'w-full bg-[#B87352] hover:bg-[#A36244] text-white font-bold py-3.5 px-4 rounded-xl text-xs sm:text-sm transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer';
+        btnAdd.onclick = function () {
+          for (var k = 0; k < qvCurrentQty; k++) {
+            window.ArtesanitasCart.addItem({
+              slug: prod.slug,
+              sku: prod.sku,
+              nombre: prod.nombre,
+              precio: prod.precio,
+              reserva: isRes ? 30.00 : prod.precio,
+              modalidad: prod.modalidad,
+              imagen: imgs[0]
+            }, k === 0 ? btnAdd : null);
+          }
+        };
 
-      btnBuy.onclick = function () {
-        for (var k = 0; k < qvCurrentQty; k++) {
-          window.ArtesanitasCart.addItem({
-            slug: prod.slug,
-            sku: prod.sku,
-            nombre: prod.nombre,
-            precio: prod.precio,
-            reserva: isRes ? 30.00 : prod.precio,
-            modalidad: prod.modalidad,
-            imagen: imgs[0]
-          });
-        }
-        window.location.href = isRes ? ('/pedido?producto=' + encodeURIComponent(prod.slug)) : '/checkout';
-      };
+        btnBuy.onclick = function () {
+          for (var k = 0; k < qvCurrentQty; k++) {
+            window.ArtesanitasCart.addItem({
+              slug: prod.slug,
+              sku: prod.sku,
+              nombre: prod.nombre,
+              precio: prod.precio,
+              reserva: isRes ? 30.00 : prod.precio,
+              modalidad: prod.modalidad,
+              imagen: imgs[0]
+            });
+          }
+          window.location.href = isRes ? ('/pedido?producto=' + encodeURIComponent(prod.slug)) : '/checkout';
+        };
+      }
 
       modal.classList.remove('hidden');
       document.body.style.overflow = 'hidden';
@@ -797,6 +813,11 @@ initSlider('slider-taza-navidad');
     },
     addItem: function (prod, _btnEl) {
       if (!prod || !prod.slug) return;
+      var storeProd = PRODUCTOS_STORE_MAP[prod.slug];
+      if (storeProd && storeProd.agotado) {
+        showShareToast('Esta pieza está agotada y no admite pedidos');
+        return;
+      }
       var esRes = prod.modalidad ? (prod.modalidad === 'reserva') : esProductoReserva(prod.slug);
       var precioNum = Number(prod.precio) || 59.90;
       var reservaNum = esRes ? Math.max(30.00, Number(prod.reserva) || 30.00) : precioNum;
@@ -1529,15 +1550,15 @@ initSlider('slider-taza-navidad');
       resultsBox.innerHTML = top.map(function (p) {
         var img = (p.imagenes && p.imagenes[0]) || '/imagenes/Artesanitas/logo_artesanitas.peru.jpg';
         var slugAttr = escapeHtml(p.slug).replace(/'/g, "\\'");
-        var badge = p.modalidad === 'reserva' ? 'Preventa' : 'En Stock';
-        var badgeCls = p.modalidad === 'reserva' ? 'text-[#B87352]' : 'text-[#008f6b]';
+        var badge = p.agotado ? 'Agotado' : (p.modalidad === 'reserva' ? 'Preventa' : 'En Stock');
+        var badgeCls = p.agotado ? 'text-[#8C7A6B]' : (p.modalidad === 'reserva' ? 'text-[#B87352]' : 'text-[#008f6b]');
         return '<button type="button" data-search-slug="' + slugAttr + '" class="w-full px-3.5 py-2.5 flex items-center gap-3 hover:bg-[#F9F6F0] text-left transition-colors cursor-pointer">' +
-          '<img src="' + escapeHtml(img) + '" alt="' + escapeHtml(p.nombre) + '" class="w-11 h-11 rounded-lg object-cover border border-[#EBE5DE] shrink-0 bg-[#F9F6F0]" />' +
+          '<img src="' + escapeHtml(img) + '" alt="' + escapeHtml(p.nombre) + '" class="w-11 h-11 rounded-lg object-cover border border-[#EBE5DE] shrink-0 bg-[#F9F6F0]' + (p.agotado ? ' grayscale opacity-60' : '') + '" />' +
           '<div class="min-w-0 flex-1">' +
-          '<span class="text-xs font-bold text-[#4A3C31] block truncate">' + escapeHtml(p.nombre) + '</span>' +
+          '<span class="text-xs font-bold ' + (p.agotado ? 'text-[#8C7A6B]' : 'text-[#4A3C31]') + ' block truncate">' + escapeHtml(p.nombre) + '</span>' +
           '<span class="text-[10px] text-[#8C7A6B] font-mono">SKU ' + escapeHtml(p.sku || '1001') + ' · <strong class="' + badgeCls + '">' + badge + '</strong></span>' +
           '</div>' +
-          '<span class="text-xs font-extrabold text-[#B87352] shrink-0">S/ ' + Number(p.precio || 0).toFixed(2) + '</span>' +
+          '<span class="text-xs font-extrabold ' + (p.agotado ? 'text-[#8C7A6B] line-through' : 'text-[#B87352]') + ' shrink-0">S/ ' + Number(p.precio || 0).toFixed(2) + '</span>' +
           '</button>';
       }).join('') +
         '<button type="button" id="nav-search-view-all" class="w-full px-4 py-2.5 bg-[#F9F6F0] hover:bg-[#EBE5DE] text-[11px] font-bold text-[#4A3C31] text-center transition-colors cursor-pointer">' +
@@ -1779,6 +1800,20 @@ initSlider('slider-taza-navidad');
             staticCard.setAttribute('data-modalidad', isRes ? 'reserva' : 'compra_directa');
             staticCard.setAttribute('data-agotado', agotado ? 'true' : 'false');
             staticCard.setAttribute('data-cat', cat);
+            var staticImg = staticCard.querySelector('img');
+            if (staticImg) {
+              staticImg.classList.toggle('grayscale', agotado);
+              staticImg.classList.toggle('opacity-70', agotado);
+            }
+            var oldBadge = staticCard.querySelector('.agotado-overlay-badge');
+            if (agotado && !oldBadge && staticImg && staticImg.parentElement) {
+              var ov = document.createElement('span');
+              ov.className = 'agotado-overlay-badge absolute top-3 left-3 bg-[#2A211A]/85 text-white text-[10px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full shadow';
+              ov.textContent = 'Agotado';
+              staticImg.parentElement.appendChild(ov);
+            } else if (!agotado && oldBadge) {
+              oldBadge.remove();
+            }
           } else if (p.slug !== 'vasito-van-gogh' && p.slug !== 'taza-stich') {
             nuevosDinamicos.push(p);
           }

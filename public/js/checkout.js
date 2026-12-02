@@ -97,12 +97,25 @@
       envEl.textContent = esProvincia ? 'S/ 10.00 (Agencia Shalom)' : 'Gratis (Retiro en Taller)';
       envEl.className = esProvincia ? 'font-bold text-[#B87352]' : 'font-bold text-[#137333]';
     }
+    var hasAgotado = cartItems.some(function (i) {
+      var c = CATALOGO_BASE[i.slug];
+      return Boolean(c && c.agotado);
+    });
+    var submitBtnEl = document.getElementById('chk-submit-btn');
+    if (submitBtnEl) {
+      submitBtnEl.disabled = totalQty <= 0 || hasAgotado;
+      submitBtnEl.classList.toggle('opacity-50', totalQty <= 0 || hasAgotado);
+      submitBtnEl.classList.toggle('cursor-not-allowed', totalQty <= 0 || hasAgotado);
+    }
+
     if (totEl) totEl.textContent = 'S/ ' + totalPagar.toFixed(2);
     if (qrMontoEl) qrMontoEl.textContent = 'S/ ' + totalPagar.toFixed(2);
     if (mpMontoEl) mpMontoEl.textContent = 'S/ ' + totalPagar.toFixed(2);
     if (submitTxt) {
       if (totalQty <= 0) {
         submitTxt.textContent = 'Agrega una pieza al carro para continuar';
+      } else if (hasAgotado) {
+        submitTxt.textContent = 'Elimina las piezas sin stock para pagar';
       } else if (getMetodoPago() === 'mercadopago') {
         submitTxt.textContent = 'Pagar S/ ' + totalPagar.toFixed(2) + ' con Mercado Pago';
       } else {
@@ -340,6 +353,7 @@
       quickSelect.innerHTML = '<option value="">— Selecciona una pieza para agregar al carro —</option>';
       Object.keys(CATALOGO_BASE).forEach(function (slug) {
         var p = CATALOGO_BASE[slug];
+        if (p.agotado) return;
         var opt = document.createElement('option');
         opt.value = p.slug;
         opt.textContent = p.nombre + ' — S/ ' + Number(p.precio).toFixed(2) + (p.sku ? ' (SKU ' + p.sku + ')' : '');
@@ -362,17 +376,17 @@
             nombre: p.nombre,
             precio: pr,
             stock_actual: Number(p.stock_actual || 0),
-            agotado: Number(p.stock_actual || 0) <= 0 && p.politica_sin_stock === 'agotado',
+            agotado: Number(p.stock_actual || 0) <= 0 && p.vender_sin_stock !== true,
             imagen: (Array.isArray(p.imagenes) && p.imagenes[0]) || (CATALOGO_BASE[p.slug] && CATALOGO_BASE[p.slug].imagen) || '/imagenes/Artesanitas/logo_artesanitas.peru.jpg'
           };
         });
         populateQuickAdd();
         renderCheckoutCart();
 
-        // Si viene ?producto=slug en la URL y aún no está en el carro, agregarlo
+        // Si viene ?producto=slug en la URL y aún no está en el carro, agregarlo solo si tiene stock
         var params = new URLSearchParams(window.location.search);
         var prodParam = params.get('producto');
-        if (prodParam && CATALOGO_BASE[prodParam]) {
+        if (prodParam && CATALOGO_BASE[prodParam] && !CATALOGO_BASE[prodParam].agotado) {
           var exists = cartItems.some(function (i) { return i.slug === prodParam; });
           if (!exists) {
             addOrIncrementProduct(CATALOGO_BASE[prodParam], 1);
@@ -597,6 +611,13 @@
 
         if (cartItems.length === 0) {
           return showError('Tu carro de compras está vacío. Agrega al menos una pieza para continuar.');
+        }
+        var haySinStock = cartItems.some(function (i) {
+          var c = CATALOGO_BASE[i.slug];
+          return Boolean(c && c.agotado);
+        });
+        if (haySinStock) {
+          return showError('Tienes piezas sin stock en tu carro. Elimínalas para continuar con tu compra.');
         }
 
         var nombre = (document.getElementById('chk-nombre')?.value || '').trim();
