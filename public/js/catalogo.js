@@ -1530,14 +1530,19 @@ initSlider('slider-taza-navidad');
         return;
       }
 
+      var seenSlugs = {};
       var matches = Object.keys(PRODUCTOS_STORE_MAP).map(function (k) {
         return PRODUCTOS_STORE_MAP[k];
       }).filter(function (p) {
+        var canonical = STATIC_SLUG_ALIAS[p.slug] || p.slug;
+        if (seenSlugs[canonical]) return false;
         var colLower = String(p.coleccion || '').toLowerCase();
         var catMatch = scopeVal === 'todos' || (scopeVal === 'navidad' ? (colLower.indexOf('navid') !== -1 || p.slug.indexOf('navid') !== -1) : p.categoria === scopeVal);
         if (!catMatch) return false;
         var blob = (p.nombre + ' ' + p.slug + ' ' + (p.sku || '') + ' ' + colLower + ' ' + (p.descripcion || '')).toLowerCase();
-        return blob.indexOf(term) !== -1;
+        if (blob.indexOf(term) === -1) return false;
+        seenSlugs[canonical] = true;
+        return true;
       });
 
       if (matches.length === 0) {
@@ -1693,6 +1698,7 @@ initSlider('slider-taza-navidad');
   try { applyCatalogFilters(); } catch (e5) { if (window.console) console.warn('[Catalogo] filters', e5); }
 
   var STATIC_SLUG_ALIAS = {
+    'taza-piston-cup': 'taza-copa-piston',
     'taza-rapunzel-palo-rosa-sin-plato': 'palo-rosa-full',
     'taza-rapunzel-morada-sin-plato': 'morada-full',
     'taza-rapunzel-morada-lineas': 'morada-con-lineas',

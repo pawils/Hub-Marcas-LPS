@@ -187,6 +187,20 @@ async function syncCatalogoBaseAInventario(negocioId, negocioSlug) {
         [negocioId]
     ).catch(() => {});
 
+    // Desactivar filas duplicadas heredadas cuando ya existe su par canónico activo
+    await pool.query(
+        `UPDATE negocio_productos dup
+         SET activo = FALSE
+         WHERE dup.negocio_id = $1
+           AND dup.activo = TRUE
+           AND (
+             (dup.slug = 'taza-piston-cup' AND EXISTS (SELECT 1 FROM negocio_productos c WHERE c.negocio_id = $1 AND c.slug = 'taza-copa-piston' AND c.activo = TRUE))
+             OR (dup.slug = 'taza-rapunzel-palo-rosa-plato' AND EXISTS (SELECT 1 FROM negocio_productos c WHERE c.negocio_id = $1 AND c.slug = 'taza-rapunzel-palo-rosa' AND c.activo = TRUE))
+             OR (dup.slug = 'taza-rapunzel-morada-plato' AND EXISTS (SELECT 1 FROM negocio_productos c WHERE c.negocio_id = $1 AND c.slug = 'taza-rapunzel-moradito' AND c.activo = TRUE))
+           )`,
+        [negocioId]
+    ).catch(() => {});
+
     const { rows: existingRows } = await pool.query(
         `SELECT slug FROM negocio_productos WHERE negocio_id = $1`,
         [negocioId]
