@@ -563,7 +563,7 @@ initSlider('slider-taza-navidad');
         stockBadge.textContent = prod.stock_actual > 0
           ? ('En Stock (' + prod.stock_actual + ' disp.) · Despacho Inmediato')
           : (fechaEstFmt ? ('A pedido · Entrega: ' + fechaEstFmt) : 'Disponible para Despacho Inmediato');
-        payHint.textContent = 'Pago 100% Online · Descarga Automática de Stock';
+        payHint.textContent = 'Pago 100% Online · Compra Segura';
         btnAddTxt.textContent = 'Agregar al Carro';
         btnBuyTxt.textContent = 'Ir a Pagar (S/ ' + Number(prod.precio).toFixed(2) + ')';
       }

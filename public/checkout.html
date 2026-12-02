@@ -110,7 +110,7 @@
           </div>
           <p class="text-[11px] text-[#8C7A6B] flex items-center gap-1.5 pt-1">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="w-3.5 h-3.5 text-[#137333] shrink-0"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>Descarga automática de inventario y comprobante PDF al instante.</span>
+            <span>Confirmación inmediata y comprobante PDF al instante.</span>
           </p>
         </div>
       </section>
@@ -207,7 +207,7 @@
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 text-[#008f6b]"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
                   Yape / Plin (QR)
                 </span>
-                <span class="text-[11px] text-[#137333] font-bold block mt-0.5">Sin comisiones · Visión IA</span>
+                <span class="text-[11px] text-[#4A3C31] font-bold block mt-0.5">Sin comisiones · Validación inteligente</span>
                 <span class="text-[11px] text-[#8C7A6B]">Escanea el QR y adjunta tu captura.</span>
               </div>
             </label>
@@ -259,7 +259,7 @@
                 <label for="chk-comprobante" class="flex flex-col items-center justify-center p-3.5 border-2 border-dashed border-[#B87352] rounded-2xl bg-white hover:bg-[#FAF4EE] cursor-pointer transition-colors text-center">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-6 h-6 text-[#B87352] mb-1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                   <span id="chk-file-label" class="text-xs font-bold text-[#4A3C31]">Subir captura de Yape / Plin</span>
-                  <span class="text-[10px] text-[#8C7A6B]">Verificación instantánea por Visión IA</span>
+                  <span class="text-[10px] text-[#8C7A6B]">Se validará con sistema inteligente</span>
                   <input type="file" id="chk-comprobante" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" class="hidden">
                 </label>
               </div>
@@ -276,7 +276,7 @@
               <span id="chk-mp-monto" class="font-extrabold text-base text-[#0073a8]">S/ 0.00</span>
             </div>
             <p class="text-[#4A3C31] leading-relaxed">
-              Al confirmar, te redirigiremos a la pasarela encriptada de <strong>Mercado Pago Perú</strong> para pagar con tarjeta de crédito, débito o saldo. Apenas se apruebe el pago, tu stock se descargará automáticamente y recibirás tu código de orden y comprobante PDF.
+              Al confirmar, te redirigiremos a la pasarela encriptada de <strong>Mercado Pago Perú</strong> para pagar con tarjeta de crédito, débito o saldo. Apenas se apruebe el pago, tu pedido quedará confirmado automáticamente y recibirás tu código de orden y comprobante PDF.
             </p>
           </div>
 
@@ -297,9 +297,9 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="w-8 h-8"><polyline points="20 6 9 17 4 12"/></svg>
       </div>
       <div class="space-y-1.5">
-        <span id="chk-success-badge" class="bg-[#e6f4ea] text-[#137333] text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">Compra Confirmada · Stock Descargado</span>
+        <span id="chk-success-badge" class="bg-[#F4EDE4] text-[#4A3C31] border border-[#D5C9BD] text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">Compra Confirmada</span>
         <h2 class="font-serif text-2xl sm:text-3xl font-bold text-[#333c48]">¡Gracias por tu compra!</h2>
-        <p id="chk-success-msg" class="text-xs sm:text-sm text-[#8C7A6B]">Tu pedido ha sido procesado y las unidades fueron descontadas de nuestro almacén.</p>
+        <p id="chk-success-msg" class="text-xs sm:text-sm text-[#8C7A6B]">Tu pedido ha sido procesado y tus piezas han quedado reservadas para su despacho.</p>
       </div>
 
       <div class="bg-[#F9F6F0] border border-[#D5C9BD] rounded-2xl p-4 space-y-1">
@@ -327,7 +327,7 @@
   </main>
 
   <script src="/js/lps-modal.js?v=20261126_s1"></script>
-  <script src="/js/checkout.js?v=20261202_s1"></script>
+  <script src="/js/checkout.js?v=20261202_s2"></script>
 </body>
 
 </html>

@@ -330,7 +330,7 @@
     win.document.write('</div>');
     win.document.write('<table><thead><tr><th>Producto / SKU</th><th style="text-align:center;">Cant.</th><th style="text-align:right;">P. Unit</th><th style="text-align:right;">Subtotal</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>');
     win.document.write('<div style="margin-top:18px;border-top:2px solid #EBE5DE;padding-top:14px;display:flex;justify-content:space-between;align-items:flex-start;">');
-    win.document.write('<div style="font-size:11px;color:#137333;background:#e6f4ea;padding:10px 14px;border-radius:12px;max-width:310px;"><strong>✓ Inventario Descargado Automáticamente:</strong><br>Las unidades de esta orden fueron descontadas en tiempo real del Kardex de Almacén.</div>');
+    win.document.write('<div style="font-size:11px;color:#4A3C31;background:#F9F6F0;border:1px solid #D5C9BD;padding:10px 14px;border-radius:12px;max-width:310px;"><strong>✓ Pedido Confirmado:</strong><br>Tus piezas han quedado reservadas y listas para preparación y despacho.</div>');
     win.document.write('<div style="text-align:right;font-size:13px;min-width:210px;">');
     win.document.write('<div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span>Subtotal:</span><strong>S/ ' + subtotal.toFixed(2) + '</strong></div>');
     win.document.write('<div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span>Envío:</span><strong>S/ ' + envio.toFixed(2) + '</strong></div>');
@@ -705,7 +705,7 @@
 
         var origHtml = submitBtn.innerHTML;
         submitBtn.disabled = true;
-        submitBtn.innerHTML = '<span>Procesando compra y descargando stock...</span>';
+        submitBtn.innerHTML = '<span>Procesando tu compra...</span>';
 
         try {
           var res = await fetch('/api/negocios/' + NEGOCIO + '/pedidos', {

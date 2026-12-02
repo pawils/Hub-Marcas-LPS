@@ -1133,7 +1133,7 @@
     win.document.write('</div>');
     win.document.write('<table><thead><tr><th>Descripción de Pieza / SKU</th><th style="text-align:center;">Cant.</th><th style="text-align:right;">P. Unit</th><th style="text-align:right;">Subtotal</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>');
     win.document.write('<div style="margin-top:20px;border-top:2px solid #EBE5DE;padding-top:16px;display:flex;justify-content:space-between;align-items:flex-start;">');
-    win.document.write('<div style="font-size:11px;color:#007A78;background:#007A7812;padding:10px 14px;border-radius:12px;max-width:320px;"><strong>✓ Descarga de Inventario Automática:</strong><br>Las unidades de tu pedido han sido descontadas y asignadas automáticamente en nuestro almacén con el código <strong>' + escapeHtml(pedido.codigo_pedido) + '</strong>.</div>');
+    win.document.write('<div style="font-size:11px;color:#4A3C31;background:#F9F6F0;border:1px solid #D5C9BD;padding:10px 14px;border-radius:12px;max-width:320px;"><strong>✓ Pedido Confirmado:</strong><br>Tus piezas han quedado reservadas y registradas bajo el código <strong>' + escapeHtml(pedido.codigo_pedido) + '</strong>.</div>');
     win.document.write('<div style="text-align:right;font-size:13px;min-width:220px;">');
     win.document.write('<div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="color:#8C7A6B;">Valor de las piezas:</span><strong>S/ ' + subtotal.toFixed(2) + '</strong></div>');
     if (envio > 0) {
