@@ -949,8 +949,8 @@
   </section>
 
   <!-- Catálogo de Productos -->
-  <section id="catalogo" class="py-14 md:py-20 px-6">
-    <div class="max-w-7xl mx-auto">
+  <section id="catalogo" class="py-12 md:py-16 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-[1600px] mx-auto">
       <div class="mb-6">
         <div class="space-y-2 max-w-2xl">
           <span class="inline-flex items-center gap-1.5 bg-[#B87352]/12 text-[#B87352] text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
@@ -961,30 +961,11 @@
         </div>
       </div>
 
-      <!-- Arquitectura 2 Columnas estilo Amazon / Falabella (Sidebar Izquierdo + Resultados Derecha) -->
-      <style>
-        .art-sidebar-scroll {
-          scrollbar-width: thin;
-          scrollbar-color: #D5C9BD transparent;
-        }
-        .art-sidebar-scroll::-webkit-scrollbar {
-          width: 5px;
-        }
-        .art-sidebar-scroll::-webkit-scrollbar-track {
-          background: transparent;
-        }
-        .art-sidebar-scroll::-webkit-scrollbar-thumb {
-          background-color: #D5C9BD;
-          border-radius: 9999px;
-        }
-        .art-sidebar-scroll::-webkit-scrollbar-thumb:hover {
-          background-color: #B87352;
-        }
-      </style>
-      <div class="flex flex-col lg:flex-row gap-7 items-start">
-        <!-- Columna Izquierda: Sidebar de Filtros Plegables (Scroll independiente) -->
+      <!-- Arquitectura 2 Columnas Full-Width estilo Amazon (Sidebar plano sin scroll interno + Grilla amplia 4-5 columnas) -->
+      <div class="flex flex-col lg:flex-row gap-6 lg:gap-7 items-start">
+        <!-- Columna Izquierda: Sidebar plano estilo Amazon (fluye con la página, sin contenedor de scroll que trabe el mouse) -->
         <aside id="catalog-sidebar" aria-label="Filtros del catálogo"
-          class="hidden lg:block w-full lg:w-64 xl:w-[270px] shrink-0 lg:sticky lg:top-[128px] max-h-[75vh] lg:max-h-[calc(100vh-144px)] overflow-y-auto overscroll-contain art-sidebar-scroll bg-white rounded-2xl border border-[#EBE5DE] p-5 shadow-2xs space-y-5">
+          class="hidden lg:block w-full lg:w-56 xl:w-60 shrink-0 bg-white lg:bg-transparent rounded-2xl lg:rounded-none border border-[#EBE5DE] lg:border-0 lg:border-r lg:border-[#E5DDD3] p-5 lg:p-0 lg:pr-5 shadow-2xs lg:shadow-none space-y-4">
           <div class="flex items-center justify-between pb-3 border-b border-[#F1EDE7]">
             <h3 class="text-sm font-bold text-[#4A3C31] uppercase tracking-wider">Filtros</h3>
             <div class="flex items-center gap-2">
@@ -1123,9 +1104,9 @@
           </div>
         </aside>
 
-        <!-- Columna Derecha: Barra de Resultados + Ordenar + Grilla de Productos -->
+        <!-- Columna Derecha: Barra de Resultados + Ordenar + Grilla de Productos Amplia -->
         <div class="flex-1 min-w-0 w-full">
-          <div id="catalog-toolbar" class="bg-white rounded-2xl border border-[#EBE5DE] px-4 sm:px-5 py-3.5 mb-6 shadow-2xs">
+          <div id="catalog-toolbar" class="bg-white/85 rounded-xl border border-[#E5DDD3] px-4 py-2.5 mb-5 shadow-2xs">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-3">
                 <button type="button" id="btn-toggle-mobile-filters"
@@ -1154,7 +1135,7 @@
             </div>
           </div>
 
-          <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-7 gap-y-10">
+          <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-x-5 gap-y-8">
         <!-- Producto 1 -->
         <div class="group flex flex-col space-y-5" data-slug="taza-corazon-y-plato">
           <div class="relative aspect-[4/5] overflow-hidden rounded-2xl bg-[#EBE5DE]">
