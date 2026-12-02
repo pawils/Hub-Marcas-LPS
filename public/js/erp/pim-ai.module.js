@@ -37,10 +37,12 @@
     if (activeVal && !lista.some(function (c) { return c.toLowerCase() === activeVal.toLowerCase(); })) {
       lista.push(activeVal);
     }
+    var activePillCls = 'bg-[#333c48] text-white border-[#333c48]';
+    var idlePillCls = 'bg-white text-[#4A3C31] border-[#D5C9BD] hover:border-[#B87352]';
     box.innerHTML = lista.map(function (c) {
       var isAct = c.toLowerCase() === activeVal.toLowerCase();
-      return '<button type="button" data-ficha-col="' + escapeHtml(c) + '" class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ' +
-        (isAct ? 'bg-[#333c48] text-white border-[#333c48]' : 'bg-white text-[#4A3C31] border-[#D5C9BD] hover:border-[#B87352]') + '">' +
+      var stateCls = isAct ? activePillCls : idlePillCls;
+      return '<button type="button" data-ficha-col="' + escapeHtml(c) + '" class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ' + stateCls + '">' +
         (isAct ? '✓ ' : '') + escapeHtml(c) + '</button>';
     }).join('');
     box.querySelectorAll('[data-ficha-col]').forEach(function (btn) {
