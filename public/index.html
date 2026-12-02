@@ -3365,23 +3365,55 @@
         </div>
       </div>
 
-      <!-- Barra inferior -->
-      <div
-        class="pt-8 border-t border-[#D5C9BD] flex flex-col md:flex-row justify-between items-center gap-8 md:gap-10">
-        <div class="text-xs text-[#8C7A6B] text-center md:text-left">
-          <a href="https://artesanitas.lospilares.pe/registros"
-            class="block mb-2 font-medium text-[#4A3C31] hover:text-[#B87352] hover:underline transition-colors">Ingresar</a>
+      <!-- Barra inferior: Cierre de Artesanitas -->
+      <div class="pt-8 border-t border-[#D5C9BD] flex flex-col sm:flex-row justify-between items-center gap-4">
+        <div class="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 text-xs text-[#8C7A6B] text-center sm:text-left">
+          <span class="font-serif font-bold text-sm text-[#4A3C31]">Artesanitas Perú</span>
+          <span class="hidden sm:inline text-[#D5C9BD]" aria-hidden="true">·</span>
           <span>© 2026 Artesanitas Perú. Realizamos tacitas con propósito.</span>
         </div>
 
+        <div class="flex items-center gap-2.5">
+          <a href="/seguimiento"
+            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#D5C9BD] bg-white/70 hover:bg-white text-xs font-medium text-[#6B5D50] hover:text-[#4A3C31] transition-colors">
+            Rastrear Pedido
+          </a>
+          <a href="https://artesanitas.lospilares.pe/registros"
+            class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-[#D5C9BD] bg-[#EBE5DE]/80 hover:bg-[#4A3C31] text-xs font-semibold text-[#4A3C31] hover:text-white hover:border-[#4A3C31] transition-all duration-200">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            <span>Ingresar</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Banda dedicada de créditos tecnológicos (lospilares.pe) para captación de clientes web -->
+      <div class="mt-8">
         <a href="https://lospilares.pe/contacto" target="_blank" rel="noreferrer"
-          class="group flex flex-col md:flex-row items-center gap-3 md:gap-5 bg-[#EBE5DE] hover:bg-[#D5C9BD] py-4 px-6 rounded-2xl transition-all duration-300 hover:shadow-md hover:-translate-y-0.5">
-          <span class="text-sm text-[#6B5D50] text-center md:text-left">
-            Diseñado y desarrollado por
-            <span class="font-semibold text-[#4A3C31] group-hover:text-[#B87352] transition-colors">lospilares.pe</span>
+          class="group flex flex-col md:flex-row items-center justify-between gap-5 bg-[#2A211A] hover:bg-[#231B15] text-[#F9F6F0] p-5 sm:px-7 sm:py-5 rounded-2xl border border-[#3E3228] shadow-md hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300">
+          <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+            <div class="bg-[#F9F6F0] px-3.5 py-2 rounded-xl shadow-2xs shrink-0">
+              <img src="/imagenes/logos/lps_logo_cropped.png" alt="Logo Los Pilares" class="h-7 w-auto object-contain" />
+            </div>
+            <div class="space-y-0.5">
+              <span class="block text-[10px] font-bold uppercase tracking-[0.18em] text-[#F2B899]">
+                Desarrollo Web &amp; E-Commerce a Medida
+              </span>
+              <p class="text-sm font-medium text-[#F9F6F0]">
+                Diseñado y desarrollado por <strong class="font-bold text-white">lospilares.pe</strong>
+                <span class="hidden sm:inline text-[#D5C9BD]"> · ¿Quieres una tienda online así para tu marca?</span>
+              </p>
+            </div>
+          </div>
+
+          <span class="shrink-0 inline-flex items-center gap-2 bg-[#B87352] group-hover:bg-[#C98361] text-white text-xs font-bold px-5 py-2.5 rounded-full shadow-sm transition-colors">
+            <span>Cotizar mi proyecto web</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform">
+              <path d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
           </span>
-          <div class="hidden md:block w-px h-6 bg-[#C4B8AB]"></div>
-          <img src="/imagenes/logos/lps_logo_cropped.png" alt="Logo Los Pilares" class="h-8 w-auto object-contain" />
         </a>
       </div>
     </div>
