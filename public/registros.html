@@ -585,18 +585,23 @@
           </div>
         </div>
 
-        <div class="overflow-x-auto">
-          <table class="artesanitas-table w-full text-sm">
-            <thead>
-              <tr class="border-b border-[#EBE5DE] bg-[#F9F6F0]/40 text-left text-[#8C7A6B] text-[11px] uppercase tracking-wider">
-                <th class="px-4 py-3 font-bold">Orden &amp; Cliente</th>
-                <th class="px-3 py-3 font-bold">Contacto &amp; CX</th>
-                <th class="px-3 py-3 font-bold">Logística &amp; Destino</th>
-                <th class="px-3 py-3 font-bold">Ítems &amp; Entrega</th>
-                <th class="px-3 py-3 font-bold">Finanzas &amp; Auditoría IA</th>
-                <th class="px-3 py-3 font-bold">Etapa &amp; Orden de Trabajo (OT)</th>
-                <th class="px-3 py-3 font-bold text-center">Pendiente</th>
-                <th class="px-3 py-3 font-bold text-center">Despachado</th>
+        <!-- Barra de scroll horizontal superior sincronizada (solo visible si la tabla excede el ancho) -->
+        <div id="pedidos-top-scroll" class="hidden overflow-x-auto border-b border-[#EBE5DE] bg-[#FAF7F2]">
+          <div id="pedidos-top-scroll-inner" class="h-3"></div>
+        </div>
+
+        <div id="pedidos-table-scroll" class="overflow-auto max-h-[70vh]">
+          <table id="pedidos-table" class="artesanitas-table w-full text-sm border-collapse">
+            <thead class="sticky top-0 z-20 bg-[#FAF7F2] shadow-2xs">
+              <tr class="border-b border-[#EBE5DE] text-left text-[#8C7A6B] text-[11px] uppercase tracking-wider">
+                <th class="px-3 py-3 font-bold lg:sticky lg:left-0 lg:z-30 bg-[#FAF7F2] lg:shadow-[4px_0_8px_-4px_rgba(74,60,49,0.08)]">Orden &amp; Cliente</th>
+                <th class="px-2.5 py-3 font-bold">Contacto &amp; CX</th>
+                <th class="px-2.5 py-3 font-bold">Logística &amp; Destino</th>
+                <th class="px-2.5 py-3 font-bold">Ítems &amp; Entrega</th>
+                <th class="px-2.5 py-3 font-bold">Finanzas &amp; Auditoría IA</th>
+                <th class="px-2.5 py-3 font-bold">Etapa &amp; Orden de Trabajo (OT)</th>
+                <th class="px-2.5 py-3 font-bold text-center">Pendiente</th>
+                <th class="px-2.5 py-3 font-bold text-center">Despachado</th>
                 <th class="px-3 py-3 font-bold text-right">Acciones</th>
               </tr>
             </thead>
@@ -1930,7 +1935,7 @@
   <script src="/js/erp/fin-bi.module.js?v=20261126_s1"></script>
   <script src="/js/erp/wms-scanner.module.js?v=20261126_s1"></script>
   <script src="/js/erp/pim-ai.module.js?v=20261202_s1"></script>
-  <script src="/js/registros.js?v=20261203_s2"></script>
+  <script src="/js/registros.js?v=20261203_s3"></script>
 </body>
 
 </html>

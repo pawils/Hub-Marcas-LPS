@@ -1327,8 +1327,8 @@
       const waTrackingUrl = `https://wa.me/51${cleanPhone}?text=${encodeURIComponent(`Hola ${p.nombre}! Te escribimos de Artesanitas Perú. El estado de tu pedido (${codOrden}) es: ${ESTADO_PEDIDO_LABELS[p.estado_pedido] || p.estado_pedido}${p.ciudad_destino ? ' con destino a ' + p.ciudad_destino : ''}${p.fecha_entrega ? ' (Entrega estimada: ' + String(p.fecha_entrega).slice(0, 10) + ')' : ''}${p.guia_envio ? '. Tu guía ' + (p.empresa_envio || 'Shalom') + ' es: ' + p.guia_envio : ''}. Puedes rastrearlo en vivo aquí: ${window.location.origin}/seguimiento?codigo=${p.codigo_pedido || ''}`)}`;
 
       return `
-        <tr class="border-b border-[#F1EDE7] last:border-0 hover:bg-[#F9F6F0]/50 transition-colors">
-          <td data-label="Orden & Cliente" class="px-4 py-3.5 align-top">
+        <tr class="group border-b border-[#F1EDE7] last:border-0 hover:bg-[#F9F6F0]/50 transition-colors">
+          <td data-label="Orden & Cliente" class="px-3 py-3 align-top lg:sticky lg:left-0 lg:z-10 bg-white group-hover:bg-[#F9F6F0] lg:shadow-[4px_0_8px_-4px_rgba(74,60,49,0.08)] min-w-[165px] max-w-[195px]">
             <div class="flex items-center gap-1.5 mb-1 whitespace-nowrap">
               <span class="inline-flex items-center bg-[#4A3C31] text-[#F9F6F0] font-mono font-bold text-[10px] px-2 py-0.5 rounded-md tracking-wide">
                 ${escapeHtml(codOrden)}
@@ -1338,7 +1338,7 @@
             <div class="font-bold text-[#4A3C31] text-xs sm:text-sm leading-snug">${escapeHtml(p.nombre)}</div>
             <div class="text-[11px] text-[#8C7A6B] font-mono whitespace-nowrap mt-0.5">DNI: ${escapeHtml(p.dni)}</div>
           </td>
-          <td data-label="Contacto & CX" class="px-3 py-3.5 align-top whitespace-nowrap">
+          <td data-label="Contacto & CX" class="px-2.5 py-3 align-top whitespace-nowrap">
             <div class="flex flex-col items-start gap-1.5">
               <a href="https://wa.me/51${cleanPhone}" target="_blank" rel="noreferrer"
                 class="inline-flex items-center gap-1.5 text-xs font-bold text-[#008f6b] hover:bg-[#00D09C]/20 bg-[#00D09C]/10 border border-[#008f6b]/20 px-2.5 py-1 rounded-lg transition-colors whitespace-nowrap"
@@ -1354,7 +1354,7 @@
               </a>
             </div>
           </td>
-          <td data-label="Logística & Destino" class="px-3 py-3.5 text-xs align-top max-w-[235px]">
+          <td data-label="Logística & Destino" class="px-2.5 py-3 text-xs align-top max-w-[180px]">
             <div class="space-y-1">
               ${esLocal ? `
                 <span class="inline-flex items-center gap-1 bg-[#00D09C]/10 text-[#008f6b] border border-[#008f6b]/20 text-[10px] font-bold px-2 py-0.5 rounded-md whitespace-nowrap">
@@ -1373,7 +1373,7 @@
               ${p.guia_envio ? `<span class="inline-flex items-center gap-1 text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-[#742284]/10 text-[#742284]">Guía: ${escapeHtml(p.guia_envio)}</span>` : ''}
             </div>
           </td>
-          <td data-label="Ítems & Entrega" class="px-3 py-3.5 text-xs align-top min-w-[210px]">
+          <td data-label="Ítems & Entrega" class="px-2.5 py-3 text-xs align-top min-w-[175px] max-w-[230px]">
             ${p.items && Array.isArray(p.items) && p.items.length > 0 ? `
               <div class="space-y-1.5">
                 ${p.items.map(it => `
@@ -1832,6 +1832,41 @@
         });
       });
     });
+
+    syncPedidosTopScrollbar();
+  }
+
+  function syncPedidosTopScrollbar() {
+    var topScroll = document.getElementById('pedidos-top-scroll');
+    var topInner = document.getElementById('pedidos-top-scroll-inner');
+    var bodyScroll = document.getElementById('pedidos-table-scroll');
+    var tableEl = document.getElementById('pedidos-table');
+    if (!topScroll || !topInner || !bodyScroll || !tableEl) return;
+
+    var needsScroll = tableEl.scrollWidth > bodyScroll.clientWidth + 4;
+    topScroll.classList.toggle('hidden', !needsScroll);
+    if (needsScroll) {
+      topInner.style.width = tableEl.scrollWidth + 'px';
+      topScroll.scrollLeft = bodyScroll.scrollLeft;
+    }
+
+    if (!topScroll.dataset.boundSync) {
+      topScroll.dataset.boundSync = '1';
+      var syncing = false;
+      topScroll.addEventListener('scroll', function () {
+        if (syncing) return;
+        syncing = true;
+        bodyScroll.scrollLeft = topScroll.scrollLeft;
+        syncing = false;
+      });
+      bodyScroll.addEventListener('scroll', function () {
+        if (syncing) return;
+        syncing = true;
+        topScroll.scrollLeft = bodyScroll.scrollLeft;
+        syncing = false;
+      });
+      window.addEventListener('resize', syncPedidosTopScrollbar);
+    }
   }
 
   let visorVoucherBlobUrl = null;
