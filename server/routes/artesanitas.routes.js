@@ -102,7 +102,8 @@ async function buscarProductoPorSlug(slug) {
     try {
         const { rows } = await pool.query(
             `SELECT p.slug, p.nombre, p.precio, p.precio_oferta, p.etiqueta_promo, p.sku, p.ean,
-                    p.stock_actual, p.politica_sin_stock, p.linea, p.sublinea, p.coleccion,
+                    p.stock_actual, p.politica_sin_stock, p.vender_sin_stock, p.fecha_entrega_estimada,
+                    p.linea, p.sublinea, p.coleccion,
                     p.tamano_dimensiones, p.color, p.caracteristicas, p.descripcion, p.imagenes
              FROM negocio_productos p
              JOIN negocios n ON n.id = p.negocio_id
@@ -116,6 +117,7 @@ async function buscarProductoPorSlug(slug) {
             const imgs = (Array.isArray(p.imagenes) && p.imagenes.length > 0)
                 ? p.imagenes
                 : ((fallbackStatic && fallbackStatic.imagenes) || ['/imagenes/Artesanitas/logo_artesanitas.peru.jpg']);
+            const permiteSinStock = p.vender_sin_stock === true || p.politica_sin_stock === 'preventa';
             return {
                 slug: p.slug,
                 nombre: p.nombre,
@@ -126,7 +128,9 @@ async function buscarProductoPorSlug(slug) {
                 sku: p.sku || '1001',
                 ean: p.ean || '',
                 stock_actual: Number(p.stock_actual || 0),
-                politica_sin_stock: p.politica_sin_stock || 'compra_directa',
+                vender_sin_stock: permiteSinStock,
+                fecha_entrega_estimada: p.fecha_entrega_estimada || null,
+                politica_sin_stock: permiteSinStock ? 'preventa' : (p.politica_sin_stock || 'compra_directa'),
                 coleccion: p.coleccion || 'Catálogo Artesanitas',
                 detalles: [
                     p.tamano_dimensiones ? `Medidas / Capacidad: ${p.tamano_dimensiones}` : null,
@@ -161,14 +165,20 @@ router.get('/producto/:slug', async (req, res) => {
             return renderProductoFallbackPage(res, req.params.slug, 404);
         }
 
-        const esReserva = esProductoReserva(producto.slug, producto.politica_sin_stock, producto.coleccion);
+        const permiteSinStock = producto.vender_sin_stock === true || producto.politica_sin_stock === 'preventa';
+        const esReserva = producto.vender_sin_stock !== undefined
+            ? permiteSinStock
+            : esProductoReserva(producto.slug, producto.politica_sin_stock, producto.coleccion);
         const baseUrl = `${req.protocol}://${req.get('host')}`;
         const pageUrl = `${baseUrl}/producto/${producto.slug}`;
         const mainImage = (Array.isArray(producto.imagenes) && producto.imagenes[0]) || '/imagenes/Artesanitas/logo_artesanitas.peru.jpg';
         const imageUrl = mainImage.startsWith('http') ? mainImage : `${baseUrl}${mainImage}`;
         const precioTexto = `S/ ${Number(producto.precio).toFixed(2)}`;
         const title = `${producto.nombre} - Artesanitas Perú`;
-        const agotado = producto.stock_actual !== undefined && Number(producto.stock_actual) <= 0 && producto.politica_sin_stock === 'agotado';
+        const agotado = producto.stock_actual !== undefined && Number(producto.stock_actual) <= 0 && !esReserva;
+        const fechaEstFmt = producto.fecha_entrega_estimada
+            ? new Date(String(producto.fecha_entrega_estimada).slice(0, 10) + 'T12:00:00').toLocaleDateString('es-PE', { day: 'numeric', month: 'short', year: 'numeric' })
+            : '';
 
         const galeria = (producto.imagenes && producto.imagenes.length ? producto.imagenes : [mainImage])
             .map((src, i) => `
@@ -233,13 +243,16 @@ router.get('/producto/:slug', async (req, res) => {
 
     <div class="relative aspect-[4/5] rounded-3xl overflow-hidden bg-[#EBE5DE] shadow-sm">
       ${galeria}
-      <div class="absolute top-3 left-3 flex flex-col gap-1.5">
-        ${producto.etiqueta_promo ? `<span class="bg-[#008f6b] text-white text-[10px] font-bold uppercase px-2.5 py-1 rounded-full shadow">${escapeHtml(producto.etiqueta_promo)}</span>` : ''}
-        ${producto.stock_actual > 0
-            ? `<span class="bg-white/90 text-[#008f6b] text-[10px] font-bold px-2.5 py-1 rounded-full shadow">En Stock (${producto.stock_actual} disponibles)</span>`
-            : (agotado
-                ? `<span class="bg-red-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-full shadow">Agotado</span>`
-                : (esReserva ? `<span class="bg-white/90 text-[#4A3C31] text-[10px] font-semibold px-2.5 py-1 rounded-full shadow">A pedido · Preventa S/ 30</span>` : `<span class="bg-white/90 text-[#007A78] text-[10px] font-bold px-2.5 py-1 rounded-full shadow">Compra Directa · Envío Inmediato</span>`))}
+      <div class="absolute top-3 left-3 flex flex-col gap-1.5 items-start">
+        ${producto.etiqueta_promo ? `<span class="bg-[#B87352] text-white text-[10px] font-bold uppercase px-2.5 py-1 rounded-full shadow">${escapeHtml(producto.etiqueta_promo)}</span>` : ''}
+        ${agotado
+            ? `<span class="bg-[#4A3C31]/95 text-[#F9F6F0] text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full shadow">Agotado · No disponible</span>`
+            : (esReserva
+                ? `<span class="bg-[#B87352] text-white text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full shadow">${producto.stock_actual <= 0 ? 'Disponible a Pedido' : 'Colección en Preventa'}</span>` +
+                  (fechaEstFmt ? `<span class="bg-white/95 text-[#4A3C31] text-[10px] font-bold px-2.5 py-1 rounded-full shadow">Entrega estimada: ${escapeHtml(fechaEstFmt)}</span>` : '')
+                : (producto.stock_actual > 0
+                    ? `<span class="bg-white/95 text-[#4A3C31] text-[10px] font-bold px-2.5 py-1 rounded-full shadow">En Stock (${producto.stock_actual} disponibles)</span>`
+                    : `<span class="bg-white/95 text-[#4A3C31] text-[10px] font-bold px-2.5 py-1 rounded-full shadow">Compra Directa · Envío Inmediato</span>`))}
       </div>
     </div>
     ${dots}
@@ -250,9 +263,11 @@ router.get('/producto/:slug', async (req, res) => {
       <div class="flex flex-wrap items-baseline gap-2">
         <p class="text-2xl font-bold text-[#B87352]">${precioTexto}</p>
         ${producto.has_promo ? `<span class="text-sm line-through text-[#8C7A6B]">S/ ${Number(producto.precio_regular).toFixed(2)}</span>` : ''}
-        ${esReserva
-            ? `<span class="text-xs font-semibold text-[#007A78] bg-[#007A78]/10 px-2.5 py-0.5 rounded-full">Reserva con S/ 30.00</span>`
-            : `<span class="text-xs font-semibold text-[#007A78] bg-[#007A78]/10 px-2.5 py-0.5 rounded-full">Compra Directa 100% Online</span>`}
+        ${agotado
+            ? `<span class="text-xs font-semibold text-[#6B5D50] bg-[#EBE5DE] px-2.5 py-0.5 rounded-full">Agotado temporalmente</span>`
+            : (esReserva
+                ? `<span class="text-xs font-semibold text-[#8F4E30] bg-[#B87352]/15 px-2.5 py-0.5 rounded-full">${fechaEstFmt ? `Reserva hoy con S/ 30 · Entrega ${escapeHtml(fechaEstFmt)}` : 'Reserva hoy con S/ 30.00'}</span>`
+                : `<span class="text-xs font-semibold text-[#4A3C31] bg-[#F4EDE4] px-2.5 py-0.5 rounded-full">Pago 100% Online · Compra Segura</span>`)}
       </div>
       <p class="text-[#8C7A6B] text-sm leading-relaxed whitespace-pre-line">${escapeHtml(producto.descripcion)}</p>
       ${Array.isArray(producto.detalles) && producto.detalles.length
@@ -305,7 +320,7 @@ router.get('/producto/:slug', async (req, res) => {
                 sku: prod.sku || '1001',
                 nombre: prod.nombre,
                 precio: prod.precio,
-                reserva: esRes ? 20 : prod.precio,
+                reserva: esRes ? 30.00 : prod.precio,
                 modalidad: esRes ? 'reserva' : 'compra_directa',
                 cantidad: 1,
                 imagen: prod.imagen
