@@ -1563,46 +1563,76 @@
               </div>
             </div>
           </td>
-          <td data-label="Despacho & Acciones" class="px-4 py-3.5 text-right align-top whitespace-nowrap">
-            <div class="flex flex-col items-end gap-1.5">
+          <td data-label="Pendiente" class="px-3 py-3.5 text-center align-top whitespace-nowrap">
+            ${(() => {
+              const totalPiezas = (p.items && Array.isArray(p.items) && p.items.length > 0)
+                ? p.items.reduce((acc, it) => acc + Math.max(1, Number(it.cantidad || 1)), 0)
+                : Math.max(1, Number(p.cantidad || 1));
+              if (!esPedidoArchivado(p)) {
+                return `
+                  <span class="inline-flex items-center gap-1 bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold px-2.5 py-1 rounded-lg">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>
+                    <span>Pendiente (${totalPiezas})</span>
+                  </span>
+                  <span class="block text-[10px] text-[#8C7A6B] mt-1">Por despachar</span>
+                `;
+              }
+              return `<span class="inline-block text-[11px] font-semibold text-[#8C7A6B] bg-[#F1EDE7]/70 px-2 py-0.5 rounded-md">0 pend.</span>`;
+            })()}
+          </td>
+          <td data-label="Despachado" class="px-3 py-3.5 text-center align-top whitespace-nowrap">
+            <div class="flex flex-col items-center gap-1.5">
               ${!esPedidoArchivado(p) ? `
-                <button type="button" data-despachar-id="${p.id}"
+                <button type="button" data-despachar-id="${p.id}" data-despachar-cod="${escapeHtml(codOrden)}" data-despachar-cli="${escapeHtml(p.nombre || 'Cliente')}"
                   class="btn-despachar-pedido group bg-white hover:bg-[#4A3C31] text-[#4A3C31] hover:text-white border border-[#4A3C31] text-[11px] font-bold px-3 py-1.5 rounded-xl inline-flex items-center gap-1.5 cursor-pointer transition-all shadow-2xs whitespace-nowrap"
-                  title="Confirmar entrega o despacho al cliente y archivar orden">
+                  title="Confirmar entrega o despacho al cliente (pedirá confirmación)">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5 text-[#B87352] group-hover:text-white transition-colors shrink-0"><path d="m7.5 4.27 9 5.15M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
-                  <span>Marcar Despacho →</span>
+                  <span>Despachar ✓</span>
                 </button>
               ` : `
                 <div class="inline-flex items-center gap-1 ${String(p.estado_pedido || '').toLowerCase() === 'cancelado' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-emerald-50 text-emerald-800 border-emerald-200'} border text-[10px] font-bold px-2.5 py-1 rounded-lg whitespace-nowrap">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="w-3 h-3 shrink-0"><polyline points="20 6 9 17 4 12"/></svg>
-                  <span>${String(p.estado_pedido || '').toLowerCase() === 'cancelado' ? 'Descartado / Archivado' : 'Entregado / Archivado'}</span>
+                  <span>${String(p.estado_pedido || '').toLowerCase() === 'cancelado' ? 'Descartado' : 'Despachado'}</span>
                 </div>
-                <button type="button" data-reactivar-id="${p.id}"
+                <button type="button" data-reactivar-id="${p.id}" data-reactivar-cod="${escapeHtml(codOrden)}" data-reactivar-cli="${escapeHtml(p.nombre || 'Cliente')}"
                   class="btn-reactivar-pedido text-[10px] font-bold text-[#8C7A6B] hover:text-[#4A3C31] hover:underline inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
                   title="Devolver esta orden a la bandeja Por Entregar">
-                  <span>↺ Reactivar a Por Entregar</span>
+                  <span>↺ Reactivar</span>
                 </button>
               `}
-              <div class="flex items-center justify-end gap-2.5 pt-0.5">
-                <button type="button" data-imprimir-guia="${p.id}" class="btn-imprimir-guia-despacho text-[11px] font-bold text-[#007A78] hover:underline inline-flex items-center gap-1 cursor-pointer whitespace-nowrap" title="Imprimir guía de empaque (Packing Slip)">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3 h-3 shrink-0"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
-                  <span>Packing Slip</span>
-                </button>
-                <span class="text-[#D5C9BD]">·</span>
-                <button data-id="${p.id}" data-nombre="${escapeHtml(p.nombre)}" class="btn-eliminar-pedido text-[11px] font-medium text-[#8C7A6B] hover:text-red-600 hover:underline cursor-pointer whitespace-nowrap" title="Eliminar registro">
-                  Eliminar
-                </button>
-              </div>
+            </div>
+          </td>
+          <td data-label="Acciones" class="px-3 py-3.5 text-right align-top whitespace-nowrap">
+            <div class="flex flex-col items-end gap-1.5">
+              <button type="button" data-imprimir-guia="${p.id}" class="btn-imprimir-guia-despacho text-[11px] font-bold text-[#007A78] hover:underline inline-flex items-center gap-1 cursor-pointer whitespace-nowrap" title="Imprimir guía de empaque (Packing Slip)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3 h-3 shrink-0"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                <span>Packing Slip</span>
+              </button>
+              <button data-id="${p.id}" data-nombre="${escapeHtml(p.nombre)}" class="btn-eliminar-pedido text-[11px] font-medium text-[#8C7A6B] hover:text-red-600 hover:underline cursor-pointer whitespace-nowrap" title="Eliminar registro">
+                Eliminar
+              </button>
             </div>
           </td>
         </tr>
       `;
     }).join('');
 
-    // Eventos 1-clic Despachado (archivar) y Reactivar
+    // Eventos Despachar (con confirmación obligatoria) y Reactivar
     tbody.querySelectorAll('.btn-despachar-pedido').forEach(btn => {
       btn.addEventListener('click', async () => {
         const id = btn.dataset.despacharId;
+        const cod = btn.dataset.despacharCod || ('#' + id);
+        const cli = btn.dataset.despacharCli || 'Cliente';
+        const ok = await window.LpsModal.confirm(
+          '¿Confirmas que la orden ' + cod + ' de "' + cli + '" ya fue entregada o despachada al cliente?\n\nPasará a "Despachados / Archivados".',
+          {
+            title: 'Confirmar Despacho',
+            confirmText: 'Sí, marcar como Despachado',
+            cancelText: 'Cancelar'
+          }
+        );
+        if (!ok) return;
+
         btn.disabled = true;
         btn.textContent = '...';
         const res = await apiFetch(`/pedidos/${id}`, {
@@ -1611,7 +1641,7 @@
           body: JSON.stringify({ estado_pedido: 'entregado' })
         });
         if (res.ok) {
-          window.LpsModal.toast('Pedido marcado como Despachado y movido a Archivados.', 'success');
+          window.LpsModal.toast('Orden ' + cod + ' marcada como Despachada.', 'success');
           loadPedidos();
         } else {
           btn.disabled = false;
@@ -1622,6 +1652,18 @@
     tbody.querySelectorAll('.btn-reactivar-pedido').forEach(btn => {
       btn.addEventListener('click', async () => {
         const id = btn.dataset.reactivarId;
+        const cod = btn.dataset.reactivarCod || ('#' + id);
+        const cli = btn.dataset.reactivarCli || 'Cliente';
+        const ok = await window.LpsModal.confirm(
+          '¿Devolver la orden ' + cod + ' de "' + cli + '" a la bandeja "Por Entregar"?',
+          {
+            title: 'Reactivar Orden',
+            confirmText: 'Sí, devolver a Por Entregar',
+            cancelText: 'Cancelar'
+          }
+        );
+        if (!ok) return;
+
         btn.disabled = true;
         const res = await apiFetch(`/pedidos/${id}`, {
           method: 'PATCH',
@@ -1629,7 +1671,7 @@
           body: JSON.stringify({ estado_pedido: 'reservado' })
         });
         if (res.ok) {
-          window.LpsModal.toast('Pedido reactivado en Por Entregar.', 'success');
+          window.LpsModal.toast('Orden ' + cod + ' reactivada en Por Entregar.', 'success');
           loadPedidos();
         } else {
           btn.disabled = false;

@@ -436,6 +436,30 @@ async function runMigrations() {
          WHERE negocio_id = $1 AND politica_sin_stock = 'preventa' AND vender_sin_stock = FALSE`,
         [artId]
       ).catch(() => {});
+
+      // Migración única idempotente: restaurar DAP-1226-0107 y DAP-1226-0108 marcados por error como despachados
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS negocio_migraciones_aplicadas (
+          clave VARCHAR(120) PRIMARY KEY,
+          applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+      `);
+      const { rows: migRows } = await pool.query(
+        `INSERT INTO negocio_migraciones_aplicadas (clave)
+         VALUES ('restore_dap_1226_0107_0108_v1')
+         ON CONFLICT (clave) DO NOTHING
+         RETURNING clave`
+      );
+      if (migRows.length > 0) {
+        await pool.query(
+          `UPDATE negocio_pedidos
+           SET estado_pedido = 'reservado', updated_at = NOW()
+           WHERE negocio_id = $1
+             AND codigo_pedido IN ('DAP-1226-0107', 'DAP-1226-0108')
+             AND LOWER(COALESCE(estado_pedido, '')) = 'entregado'`,
+          [artId]
+        );
+      }
     }
 
     await syncFromOldDatabase();
