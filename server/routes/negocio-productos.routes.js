@@ -666,14 +666,55 @@ router.post('/:negocioSlug/productos/ia-descripcion', requireNegocioAuth, upload
 router.delete('/:negocioSlug/productos/:id', requireNegocioAuth, async (req, res) => {
     const { id } = req.params;
     try {
-        const { rows } = await pool.query(
-            `DELETE FROM negocio_productos WHERE id = $1 AND negocio_id = $2 RETURNING id, nombre`,
+        const { rows: prodRows } = await pool.query(
+            `SELECT id, slug, sku, nombre FROM negocio_productos WHERE id = $1 AND negocio_id = $2`,
             [id, req.negocio.id]
         );
-        if (rows.length === 0) {
+        if (prodRows.length === 0) {
             return res.status(404).json({ success: false, message: 'Producto no encontrado.' });
         }
-        res.json({ success: true });
+        const prod = prodRows[0];
+
+        const { rows: orderCheck } = await pool.query(
+            `SELECT COUNT(*)::int AS total
+             FROM negocio_pedidos p
+             WHERE p.negocio_id = $1
+               AND COALESCE(p.descartado, FALSE) = FALSE
+               AND (
+                 LOWER(p.producto_slug) = LOWER($2)
+                 OR EXISTS (
+                   SELECT 1 FROM jsonb_array_elements(
+                     CASE WHEN jsonb_typeof(p.items) = 'array' THEN p.items ELSE '[]'::jsonb END
+                   ) AS elem
+                   WHERE LOWER(COALESCE(elem->>'slug', '')) = LOWER($2)
+                      OR ($3 <> '' AND COALESCE(elem->>'sku', '') = $3)
+                 )
+               )`,
+            [req.negocio.id, prod.slug, String(prod.sku || '').trim()]
+        );
+        const pedidosCount = Number(orderCheck[0]?.total || 0);
+        if (pedidosCount > 0) {
+            return res.status(409).json({
+                success: false,
+                hasOrders: true,
+                pedidos_count: pedidosCount,
+                message: `No se puede eliminar "${prod.nombre}" porque está vinculado a ${pedidosCount} ${pedidosCount === 1 ? 'pedido registrado' : 'pedidos registrados'}. Cámbialo a "Oculto (Pausado)" en su Ficha 360° para preservar el historial.`
+            });
+        }
+
+        await pool.query(
+            `DELETE FROM negocio_productos WHERE id = $1 AND negocio_id = $2`,
+            [id, req.negocio.id]
+        );
+
+        await pool.query(
+            `INSERT INTO negocio_productos_estaticos (negocio_id, slug, nombre, activo)
+             VALUES ($1, $2, $3, FALSE)
+             ON CONFLICT (negocio_id, slug) DO UPDATE SET activo = FALSE, updated_at = NOW()`,
+            [req.negocio.id, prod.slug, String(prod.nombre || '').slice(0, 150)]
+        ).catch(() => {});
+
+        res.json({ success: true, nombre: prod.nombre });
     } catch (error) {
         logger.error('Negocios: error eliminando producto', { error: error.message });
         res.status(500).json({ success: false, message: 'Error interno.' });

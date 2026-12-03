@@ -205,7 +205,14 @@ async function syncCatalogoBaseAInventario(negocioId, negocioSlug) {
         `SELECT slug FROM negocio_productos WHERE negocio_id = $1`,
         [negocioId]
     );
-    const existingSlugs = new Set(existingRows.map(r => r.slug));
+    const { rows: disabledRows } = await pool.query(
+        `SELECT slug FROM negocio_productos_estaticos WHERE negocio_id = $1 AND activo = FALSE`,
+        [negocioId]
+    ).catch(() => ({ rows: [] }));
+    const existingSlugs = new Set([
+        ...existingRows.map(r => r.slug),
+        ...disabledRows.map(r => r.slug)
+    ]);
 
     const ALIAS_SLUGS_TO_SKIP = new Set([
         'taza-copa-piston',

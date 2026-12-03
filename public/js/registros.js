@@ -2383,6 +2383,8 @@
     });
   }
 
+  let lastUpdatedInvProdId = null;
+
   function renderInventarioTable() {
     const tbody = document.getElementById('inventario-tbody');
     const empty = document.getElementById('inventario-empty');
@@ -2413,8 +2415,10 @@
         .replace(/\s+/g, ' ')
         .trim();
 
+      const isRecentlyUpdated = lastUpdatedInvProdId !== null && String(p.id) === String(lastUpdatedInvProdId);
+
       return `
-        <tr class="hover:bg-[#F9F6F0]/60 transition-colors">
+        <tr data-inv-row-id="${p.id}" class="transition-colors ${isRecentlyUpdated ? 'bg-emerald-50/90 ring-1 ring-inset ring-[#007A78]/35' : 'hover:bg-[#F9F6F0]/60'}">
           <td data-label="Producto" class="px-4 py-3">
             <div class="flex items-center gap-3">
               <img src="${escapeHtml(foto)}" alt="${escapeHtml(cleanNombre)}" onerror="this.onerror=null;this.src='/imagenes/Artesanitas/logo_artesanitas.peru.jpg';"
@@ -2433,9 +2437,10 @@
             </div>
           </td>
           <td data-label="Stock" class="px-3 py-3 text-center">
-            <span class="inline-flex items-center justify-center min-w-[42px] px-2.5 py-1 rounded-xl text-sm font-extrabold ${stockNum > stockMin ? 'bg-green-100 text-green-800 border border-green-200' : (stockNum > 0 ? 'bg-amber-100 text-amber-900 border border-amber-200' : 'bg-[#F1EDE7] text-[#8C7A6B]')}">
+            <button type="button" data-open-conteo="${p.id}" title="Abrir ajuste de conteo físico"
+              class="btn-inv-open-conteo inline-flex items-center justify-center min-w-[42px] px-2.5 py-1 rounded-xl text-sm font-extrabold cursor-pointer transition-transform hover:scale-105 ${stockNum > stockMin ? 'bg-green-100 text-green-800 border border-green-200' : (stockNum > 0 ? 'bg-amber-100 text-amber-900 border border-amber-200' : 'bg-[#F1EDE7] text-[#8C7A6B]')}">
               ${stockNum}
-            </span>
+            </button>
             <span class="block text-[10px] text-[#8C7A6B] mt-1 whitespace-nowrap">${ultConteo}</span>
           </td>
           <td data-label="Costo" class="px-3 py-3 text-right text-xs font-bold text-[#742284] whitespace-nowrap">
@@ -2477,12 +2482,19 @@
               </div>
             </div>
           </td>
-          <td data-label="Ficha 360°" class="px-4 py-3 text-right whitespace-nowrap">
-            <button type="button" data-ficha-id="${p.id}"
-              class="btn-inv-ver-ficha bg-[#4A3C31] hover:bg-[#B87352] text-white text-[11px] font-bold px-3 py-1.5 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3 h-3"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
-              Ficha 360°
-            </button>
+          <td data-label="Acciones" class="px-4 py-3 text-right whitespace-nowrap">
+            <div class="inline-flex items-center justify-end gap-1.5">
+              <button type="button" data-ficha-id="${p.id}"
+                class="btn-inv-ver-ficha bg-[#4A3C31] hover:bg-[#B87352] text-white text-[11px] font-bold px-3 py-1.5 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3 h-3"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+                Ficha 360°
+              </button>
+              <button type="button" data-del-prod-id="${p.id}" title="Eliminar producto del catálogo"
+                class="btn-inv-eliminar-prod bg-white hover:bg-red-50 text-red-700 border border-[#D5C9BD] hover:border-red-300 text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3 h-3"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                Eliminar
+              </button>
+            </div>
           </td>
         </tr>
       `;
@@ -2534,67 +2546,52 @@
     });
 
     tbody.querySelectorAll('.btn-inv-apply-conteo').forEach(btn => {
-      btn.addEventListener('click', async () => {
+      btn.addEventListener('click', () => {
         const prodId = btn.dataset.applyConteo;
         const input = tbody.querySelector(`.input-inv-conteo-fisico[data-conteo-prod-id="${prodId}"]`);
         const cant = input ? parseInt(input.value, 10) : 0;
-        btn.textContent = '...';
-        await apiFetch('/inventario/movimiento', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            producto_id: prodId,
-            tipo_movimiento: 'conteo_fisico',
-            cantidad: cant,
-            motivo_referencia: 'Conteo físico directo en panel'
-          })
-        });
-        loadInventario();
-        loadProductos();
+        abrirModalConteoFisico(prodId, Number.isNaN(cant) ? 0 : Math.max(0, cant));
+      });
+    });
+
+    tbody.querySelectorAll('.btn-inv-open-conteo').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const prodId = btn.dataset.openConteo;
+        const input = tbody.querySelector(`.input-inv-conteo-fisico[data-conteo-prod-id="${prodId}"]`);
+        const cant = input ? parseInt(input.value, 10) : 0;
+        abrirModalConteoFisico(prodId, Number.isNaN(cant) ? 0 : Math.max(0, cant));
       });
     });
 
     tbody.querySelectorAll('.btn-inv-quick-out').forEach(btn => {
-      btn.addEventListener('click', async () => {
+      btn.addEventListener('click', () => {
         const prodId = btn.dataset.quickOut;
-        btn.textContent = '...';
-        await apiFetch('/inventario/movimiento', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            producto_id: prodId,
-            tipo_movimiento: 'ajuste_merma',
-            cantidad: 1,
-            motivo_referencia: 'Ajuste rápido / merma (-1)'
-          })
-        });
-        loadInventario();
-        loadProductos();
+        const input = tbody.querySelector(`.input-inv-conteo-fisico[data-conteo-prod-id="${prodId}"]`);
+        if (!input) return;
+        const cur = parseInt(input.value || '0', 10);
+        input.value = String(Math.max(0, (Number.isNaN(cur) ? 0 : cur) - 1));
       });
     });
 
     tbody.querySelectorAll('.btn-inv-quick-in').forEach(btn => {
-      btn.addEventListener('click', async () => {
+      btn.addEventListener('click', () => {
         const prodId = btn.dataset.quickIn;
-        btn.textContent = '...';
-        await apiFetch('/inventario/movimiento', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            producto_id: prodId,
-            tipo_movimiento: 'entrada_mercaderia',
-            cantidad: 1,
-            motivo_referencia: 'Ingreso rápido de mercadería (+1)'
-          })
-        });
-        loadInventario();
-        loadProductos();
+        const input = tbody.querySelector(`.input-inv-conteo-fisico[data-conteo-prod-id="${prodId}"]`);
+        if (!input) return;
+        const cur = parseInt(input.value || '0', 10);
+        input.value = String(Math.max(0, (Number.isNaN(cur) ? 0 : cur) + 1));
       });
     });
 
     tbody.querySelectorAll('.btn-inv-ver-ficha').forEach(btn => {
       btn.addEventListener('click', () => {
         abrirModalFichaProducto360(btn.dataset.fichaId);
+      });
+    });
+
+    tbody.querySelectorAll('.btn-inv-eliminar-prod').forEach(btn => {
+      btn.addEventListener('click', () => {
+        eliminarProductoDefinitivo(btn.dataset.delProdId);
       });
     });
 
@@ -3436,7 +3433,220 @@
     modal.classList.remove('hidden');
   }
 
+  function actualizarDiferenciaConteoModal() {
+    var sisEl = document.getElementById('cf-stock-sistema');
+    var fisEl = document.getElementById('cf-stock-fisico');
+    var diffEl = document.getElementById('cf-diferencia-badge');
+    var lblBtn = document.getElementById('cf-confirmar-label');
+    if (!sisEl || !fisEl) return;
+
+    var sistema = parseInt(sisEl.textContent || '0', 10) || 0;
+    var fisicaRaw = parseInt(fisEl.value || '0', 10);
+    var fisica = Number.isNaN(fisicaRaw) ? 0 : Math.max(0, fisicaRaw);
+    var delta = fisica - sistema;
+
+    if (diffEl) {
+      if (delta > 0) {
+        diffEl.className = 'font-extrabold px-3 py-1 rounded-full bg-green-100 text-green-800 border border-green-200';
+        diffEl.textContent = '+' + delta + ' und. (Sobrante / Ingreso)';
+      } else if (delta < 0) {
+        diffEl.className = 'font-extrabold px-3 py-1 rounded-full bg-red-100 text-red-700 border border-red-200';
+        diffEl.textContent = delta + ' und. (Faltante / Merma)';
+      } else {
+        diffEl.className = 'font-extrabold px-3 py-1 rounded-full bg-[#F1EDE7] text-[#4A3C31]';
+        diffEl.textContent = '0 und. (Sin diferencia)';
+      }
+    }
+    if (lblBtn) {
+      lblBtn.textContent = 'Confirmar Conteo (Establecer en ' + fisica + ' und.)';
+    }
+  }
+
+  function abrirModalConteoFisico(prodId, cantidadPropuesta) {
+    var prod = (inventarioCache || []).find(function (x) { return String(x.id) === String(prodId); });
+    var modal = document.getElementById('modal-conteo-fisico');
+    if (!prod || !modal) return;
+
+    var stockSis = Math.max(0, Number(prod.stock_actual || 0));
+    var stockFis = (cantidadPropuesta !== undefined && !Number.isNaN(Number(cantidadPropuesta)))
+      ? Math.max(0, Number(cantidadPropuesta))
+      : stockSis;
+    var foto = (Array.isArray(prod.imagenes) && prod.imagenes[0]) || '/imagenes/Artesanitas/logo_artesanitas.peru.jpg';
+
+    document.getElementById('cf-prod-id').value = String(prod.id);
+    document.getElementById('cf-img').src = foto;
+    document.getElementById('cf-nombre').textContent = String(prod.nombre || 'Producto');
+    document.getElementById('cf-sku').textContent = 'SKU: ' + (prod.sku || '----');
+    document.getElementById('cf-ubicacion').textContent = prod.ubicacion_almacen || 'Almacén Principal Trujillo';
+    document.getElementById('cf-stock-sistema').textContent = String(stockSis);
+
+    var fisEl = document.getElementById('cf-stock-fisico');
+    if (fisEl) fisEl.value = String(stockFis);
+    var motEl = document.getElementById('cf-motivo');
+    if (motEl) motEl.value = '';
+
+    actualizarDiferenciaConteoModal();
+    modal.classList.remove('hidden');
+    if (fisEl) {
+      fisEl.focus();
+      fisEl.select();
+    }
+  }
+
+  function initModalConteoFisico() {
+    var modal = document.getElementById('modal-conteo-fisico');
+    var form = document.getElementById('form-conteo-fisico');
+    var btnCerrar = document.getElementById('btn-cf-cerrar');
+    var btnCancelar = document.getElementById('btn-cf-cancelar');
+    var fisEl = document.getElementById('cf-stock-fisico');
+    var btnMenos = document.getElementById('cf-btn-menos');
+    var btnMas = document.getElementById('cf-btn-mas');
+    var motEl = document.getElementById('cf-motivo');
+
+    function cerrar() {
+      if (modal) modal.classList.add('hidden');
+    }
+
+    if (btnCerrar) btnCerrar.addEventListener('click', cerrar);
+    if (btnCancelar) btnCancelar.addEventListener('click', cerrar);
+    if (modal) {
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal || e.target === modal.firstElementChild) cerrar();
+      });
+    }
+    if (fisEl) fisEl.addEventListener('input', actualizarDiferenciaConteoModal);
+    if (btnMenos && fisEl) {
+      btnMenos.addEventListener('click', function () {
+        var cur = parseInt(fisEl.value || '0', 10) || 0;
+        fisEl.value = String(Math.max(0, cur - 1));
+        actualizarDiferenciaConteoModal();
+      });
+    }
+    if (btnMas && fisEl) {
+      btnMas.addEventListener('click', function () {
+        var cur = parseInt(fisEl.value || '0', 10) || 0;
+        fisEl.value = String(Math.max(0, cur + 1));
+        actualizarDiferenciaConteoModal();
+      });
+    }
+    document.querySelectorAll('.cf-motivo-chip').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        if (motEl) motEl.value = chip.getAttribute('data-cf-motivo') || '';
+      });
+    });
+
+    if (form) {
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var prodId = document.getElementById('cf-prod-id')?.value;
+        var sistema = parseInt(document.getElementById('cf-stock-sistema')?.textContent || '0', 10) || 0;
+        var fisicaRaw = parseInt(fisEl?.value || '0', 10);
+        if (!prodId || Number.isNaN(fisicaRaw) || fisicaRaw < 0) {
+          await window.LpsModal.alert('Ingresa una cantidad física válida (0 o mayor).', 'warning');
+          return;
+        }
+        var fisica = Math.max(0, fisicaRaw);
+        var prodNom = document.getElementById('cf-nombre')?.textContent || 'Producto';
+        var motivo = (motEl?.value || '').trim() || ('Conteo físico en panel (' + sistema + ' → ' + fisica + ')');
+        var btnConfirm = document.getElementById('btn-cf-confirmar');
+        if (btnConfirm) btnConfirm.disabled = true;
+
+        try {
+          var res = await apiFetch('/inventario/movimiento', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              producto_id: prodId,
+              tipo_movimiento: 'conteo_fisico',
+              cantidad: fisica,
+              motivo_referencia: motivo
+            })
+          });
+          var data = await res.json().catch(function () { return {}; });
+          if (!res.ok || !data.success) {
+            await window.LpsModal.alert(data.message || 'No se pudo actualizar el conteo físico.', 'error');
+            return;
+          }
+          lastUpdatedInvProdId = prodId;
+          cerrar();
+          await loadInventario();
+          await loadProductos();
+          window.LpsModal.toast('Stock de "' + prodNom + '" actualizado: ' + sistema + ' → ' + fisica + ' und.', 'success');
+          var rowEl = document.querySelector('#inventario-tbody tr[data-inv-row-id="' + prodId + '"]');
+          if (rowEl && typeof rowEl.scrollIntoView === 'function') {
+            rowEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          }
+          setTimeout(function () {
+            if (String(lastUpdatedInvProdId) === String(prodId)) {
+              lastUpdatedInvProdId = null;
+              var curRow = document.querySelector('#inventario-tbody tr[data-inv-row-id="' + prodId + '"]');
+              if (curRow) curRow.classList.remove('bg-emerald-50/90', 'ring-1', 'ring-inset', 'ring-[#007A78]/35');
+            }
+          }, 2800);
+        } catch {
+          await window.LpsModal.alert('Error de conexión al guardar el conteo físico.', 'error');
+        } finally {
+          if (btnConfirm) btnConfirm.disabled = false;
+        }
+      });
+    }
+  }
+
+  async function eliminarProductoDefinitivo(prodId) {
+    var prod = (inventarioCache || []).find(function (x) { return String(x.id) === String(prodId); });
+    if (!prod) return;
+
+    var nom = String(prod.nombre || 'Producto');
+    var sku = String(prod.sku || '----');
+    var stock = Number(prod.stock_actual || 0);
+
+    var paso1 = await window.LpsModal.confirm(
+      '¿Seguro que deseas eliminar "' + nom + '" (SKU ' + sku + ', Stock actual: ' + stock + ' und.)?\n\n' +
+      'El sistema verificará primero si tiene pedidos registrados. Si tiene pedidos, no se eliminará y deberás ocultarlo en Ficha 360°.',
+      {
+        title: 'Aviso 1/2 · Eliminar producto',
+        confirmText: 'Continuar',
+        cancelText: 'Cancelar',
+        danger: true
+      }
+    );
+    if (!paso1) return;
+
+    var confirmWord = await window.LpsModal.prompt({
+      title: 'Aviso 2/2 · Confirmación definitiva',
+      message: 'Esta acción eliminará "' + nom + '" de forma permanente del catálogo, fotos y Kardex.\n\nEscribe ELIMINAR para confirmar:',
+      placeholder: 'Escribe ELIMINAR',
+      confirmText: 'Eliminar Definitivamente',
+      cancelText: 'Cancelar',
+      maxLength: 20
+    });
+    if (String(confirmWord || '').trim().toUpperCase() !== 'ELIMINAR') {
+      if (confirmWord !== null) {
+        window.LpsModal.toast('Eliminación cancelada: debes escribir ELIMINAR exactamente.', 'warning');
+      }
+      return;
+    }
+
+    try {
+      var res = await apiFetch('/productos/' + encodeURIComponent(prodId), { method: 'DELETE' });
+      var data = await res.json().catch(function () { return {}; });
+      if (!res.ok || !data.success) {
+        await window.LpsModal.alert(
+          data.message || 'No se pudo eliminar el producto.',
+          res.status === 409 ? 'warning' : 'error'
+        );
+        return;
+      }
+      window.LpsModal.toast('Producto "' + nom + '" eliminado definitivamente.', 'success');
+      await loadInventario();
+      await loadProductos();
+    } catch {
+      await window.LpsModal.alert('Error de conexión al intentar eliminar el producto.', 'error');
+    }
+  }
+
   initFichaProducto360();
+  initModalConteoFisico();
   initCamaraScannerWMS();
   initGuiaDespachoLogic();
 

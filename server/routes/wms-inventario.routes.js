@@ -73,11 +73,15 @@ router.post('/:negocioSlug/inventario/matricular-masivo', requireNegocioAuth, as
 });
 
 // 3. GET /api/negocios/:negocioSlug/inventario/resumen — Resumen WMS + Lista de Stock + Kardex reciente
+let _wmsCatalogSynced = false;
 router.get('/:negocioSlug/inventario/resumen', requireNegocioAuth, async (req, res) => {
     try {
         await ensureProductColumns();
-        if (req.negocio.slug === 'artesanitas') {
-            await syncCatalogoBaseAInventario(req.negocio.id, req.negocio.slug);
+        if (req.negocio.slug === 'artesanitas' && !_wmsCatalogSynced) {
+            _wmsCatalogSynced = true;
+            await syncCatalogoBaseAInventario(req.negocio.id, req.negocio.slug).catch(() => {
+                _wmsCatalogSynced = false;
+            });
         }
 
         const { rows: faltantes } = await pool.query(
@@ -99,7 +103,7 @@ router.get('/:negocioSlug/inventario/resumen', requireNegocioAuth, async (req, r
             `SELECT ${PRODUCT_COLUMNS}
              FROM negocio_productos
              WHERE negocio_id = $1
-             ORDER BY stock_actual DESC, nombre ASC`,
+             ORDER BY LOWER(nombre) ASC, id ASC`,
             [req.negocio.id]
         );
 
