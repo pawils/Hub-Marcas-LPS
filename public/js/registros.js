@@ -3911,6 +3911,8 @@
     if (fileLbl) fileLbl.textContent = 'Adjuntar captura de comprobante (2° o 3° pago)';
     var sumarChk = document.getElementById('an-sumar-total');
     if (sumarChk) sumarChk.checked = true;
+    var btnSal = document.getElementById('btn-an-llenar-saldo');
+    if (btnSal) btnSal.classList.toggle('hidden', saldo <= 0.01);
 
     actualizarPreviewAbonoNotas();
     modal.classList.remove('hidden');
@@ -3950,13 +3952,39 @@
       });
     }
     if (btnLlenarSaldo) {
-      btnLlenarSaldo.addEventListener('click', function () {
+      btnLlenarSaldo.addEventListener('click', async function () {
         var saldoVal = parseFloat(document.getElementById('an-saldo')?.dataset.val || '0') || 0;
+        if (saldoVal <= 0.01) return;
+
+        var c1 = await window.LpsModal.confirm(
+          '¿Deseas preparar el 3° Pago Final para completar el saldo pendiente de S/ ' + saldoVal.toFixed(2) + '?',
+          {
+            title: 'Aviso 1/2 · Completar saldo pendiente',
+            confirmText: 'Continuar',
+            cancelText: 'Cancelar'
+          }
+        );
+        if (!c1) return;
+
+        var c2 = await window.LpsModal.confirm(
+          'Confirmación final: se cargará S/ ' + saldoVal.toFixed(2) + ' como 3° Pago Final (marcado para sumar al total).\n\nLuego adjunta la captura (si aplica) y presiona "Guardar Pago / Notas".',
+          {
+            title: 'Aviso 2/2 · Confirmar 3° Pago Final',
+            confirmText: 'Sí, preparar 3° Pago Final',
+            cancelText: 'Cancelar',
+            danger: true
+          }
+        );
+        if (!c2) return;
+
         var numSel = document.getElementById('an-numero-pago');
         if (numSel) numSel.value = '3';
         if (extraEl) extraEl.value = saldoVal.toFixed(2);
         if (sumarChk) sumarChk.checked = true;
         actualizarPreviewAbonoNotas();
+        if (window.LpsModal && window.LpsModal.toast) {
+          window.LpsModal.toast('Monto de 3° Pago Final preparado. Revisa y presiona Guardar.', 'info');
+        }
       });
     }
 
