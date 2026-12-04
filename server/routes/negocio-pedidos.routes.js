@@ -1612,6 +1612,7 @@ router.get('/:negocioSlug/pedidos', requireNegocioAuth, async (req, res) => {
             conditions.push(`(LOWER(nombre) LIKE $${idx} OR LOWER(dni) LIKE $${idx} OR LOWER(whatsapp) LIKE $${idx} OR LOWER(sede_shalom) LIKE $${idx} OR LOWER(COALESCE(codigo_pedido, '')) LIKE $${idx} OR LOWER(COALESCE(guia_envio, '')) LIKE $${idx})`);
         }
 
+        await ensurePedidoPagosTable();
         const query = `
             SELECT id, codigo_pedido, producto_slug, producto_nombre, COALESCE(cantidad, 1) AS cantidad, COALESCE(items, '[]'::jsonb) AS items, producto_precio, monto_reserva, costo_envio, tipo_entrega, fecha_entrega,
                    nombre, dni, whatsapp, sede_shalom, ciudad_destino, direccion_adicional,
@@ -1621,6 +1622,7 @@ router.get('/:negocioSlug/pedidos', requireNegocioAuth, async (req, res) => {
                    COALESCE(qa_estado, 'pendiente') AS qa_estado, COALESCE(qa_checklist, '{"onzas":false,"logos":false,"colores":false,"acabados":false}'::jsonb) AS qa_checklist, qa_observaciones,
                    voucher_nro_operacion, voucher_monto_detectado, voucher_entidad_detectada, COALESCE(voucher_verificacion_ia, 'pendiente') AS voucher_verificacion_ia,
                    (comprobante_data IS NOT NULL) AS tiene_comprobante,
+                   (SELECT COUNT(*)::int FROM negocio_pedido_pagos pg WHERE pg.pedido_id = negocio_pedidos.id) AS pagos_adicionales_count,
                    origen, notas, created_at, updated_at,
                    (producto_precio - monto_pagado) AS saldo_pendiente
             FROM negocio_pedidos
@@ -1635,6 +1637,32 @@ router.get('/:negocioSlug/pedidos', requireNegocioAuth, async (req, res) => {
         res.status(500).json({ success: false, message: 'Error interno.' });
     }
 });
+
+let _pedidoPagosEnsured = null;
+function ensurePedidoPagosTable() {
+    if (!_pedidoPagosEnsured) {
+        _pedidoPagosEnsured = pool.query(`
+            CREATE TABLE IF NOT EXISTS negocio_pedido_pagos (
+                id SERIAL PRIMARY KEY,
+                negocio_id INTEGER NOT NULL REFERENCES negocios(id) ON DELETE CASCADE,
+                pedido_id INTEGER NOT NULL REFERENCES negocio_pedidos(id) ON DELETE CASCADE,
+                numero_pago INTEGER NOT NULL DEFAULT 2,
+                etiqueta VARCHAR(60) NOT NULL DEFAULT '2° Pago (Abono)',
+                monto NUMERIC(10, 2) NOT NULL DEFAULT 0.00,
+                metodo_pago VARCHAR(50) NOT NULL DEFAULT 'Yape / Plin',
+                nota TEXT,
+                comprobante_mime VARCHAR(50),
+                comprobante_data BYTEA,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            );
+            CREATE INDEX IF NOT EXISTS idx_negocio_pedido_pagos_pedido ON negocio_pedido_pagos (pedido_id, numero_pago);
+        `).catch((err) => {
+            _pedidoPagosEnsured = null;
+            throw err;
+        });
+    }
+    return _pedidoPagosEnsured;
+}
 
 // ── 2C. GET /api/negocios/:negocioSlug/pedidos/:id/comprobante — Admin: Ver imagen del comprobante Plin/Yape ──
 router.get('/:negocioSlug/pedidos/:id/comprobante', requireNegocioAuth, async (req, res) => {
@@ -1651,6 +1679,145 @@ router.get('/:negocioSlug/pedidos/:id/comprobante', requireNegocioAuth, async (r
         res.send(rows[0].comprobante_data);
     } catch (error) {
         res.status(500).send('Error al cargar comprobante.');
+    }
+});
+
+// ── 2C-bis. Pagos adicionales (2° pago y 3° pago final) con comprobante y notas ──
+router.get('/:negocioSlug/pedidos/:id/pagos', requireNegocioAuth, async (req, res) => {
+    try {
+        await ensurePedidoPagosTable();
+        const { rows } = await pool.query(
+            `SELECT id, numero_pago, etiqueta, monto, metodo_pago, nota,
+                    (comprobante_data IS NOT NULL) AS tiene_comprobante, created_at
+             FROM negocio_pedido_pagos
+             WHERE pedido_id = $1 AND negocio_id = $2
+             ORDER BY numero_pago ASC, created_at ASC`,
+            [req.params.id, req.negocio.id]
+        );
+        res.json({ success: true, pagos: rows });
+    } catch (error) {
+        logger.error('Pedidos: error listando pagos adicionales', { error: error.message });
+        res.status(500).json({ success: false, message: 'No se pudo cargar el historial de pagos.' });
+    }
+});
+
+router.post('/:negocioSlug/pedidos/:id/pagos', requireNegocioAuth, uploadComprobante, async (req, res) => {
+    try {
+        await ensurePedidoPagosTable();
+        const pedId = parseInt(req.params.id, 10);
+        const b = req.body || {};
+        const numeroPago = Math.min(10, Math.max(1, parseInt(b.numero_pago || '2', 10) || 2));
+        const etiquetaDefault = numeroPago === 3 ? '3° Pago Final' : (numeroPago === 2 ? '2° Pago (Abono)' : `Pago #${numeroPago}`);
+        const etiqueta = String(b.etiqueta || etiquetaDefault).trim().slice(0, 60) || etiquetaDefault;
+        const montoNum = Math.max(0, Number.isFinite(parseFloat(b.monto)) ? parseFloat(b.monto) : 0);
+        const metodo = String(b.metodo_pago || 'Yape / Plin').trim().slice(0, 50) || 'Yape / Plin';
+        const notaPago = sanitizeText(b.nota || '') || null;
+        const notasPedidoInp = b.notas_pedido !== undefined ? sanitizeText(b.notas_pedido) : undefined;
+        const sumarAlTotal = b.sumar_al_total !== 'false' && b.sumar_al_total !== false;
+        const file = req.file || null;
+
+        if (montoNum <= 0 && !file) {
+            return res.status(400).json({ success: false, message: 'Ingresa un monto válido o adjunta la captura del comprobante.' });
+        }
+
+        const { rows: pedRows } = await pool.query(
+            `SELECT id, codigo_pedido, producto_precio, monto_pagado, estado_pago, notas
+             FROM negocio_pedidos WHERE id = $1 AND negocio_id = $2`,
+            [pedId, req.negocio.id]
+        );
+        if (pedRows.length === 0) {
+            return res.status(404).json({ success: false, message: 'Pedido no encontrado.' });
+        }
+        const ped = pedRows[0];
+
+        const { rows: pagoIns } = await pool.query(
+            `INSERT INTO negocio_pedido_pagos (
+                negocio_id, pedido_id, numero_pago, etiqueta, monto, metodo_pago, nota, comprobante_mime, comprobante_data
+             ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+             RETURNING id, numero_pago, etiqueta, monto, metodo_pago, nota, (comprobante_data IS NOT NULL) AS tiene_comprobante, created_at`,
+            [
+                req.negocio.id,
+                pedId,
+                numeroPago,
+                etiqueta,
+                montoNum,
+                metodo,
+                notaPago,
+                file ? file.mimetype : null,
+                file ? file.buffer : null
+            ]
+        );
+
+        let nuevoPagado = Number(ped.monto_pagado || 0);
+        if (sumarAlTotal && montoNum > 0) {
+            nuevoPagado = Number((nuevoPagado + montoNum).toFixed(2));
+        }
+        const totalOrden = Number(ped.producto_precio || 0);
+        const nuevoSaldo = Math.max(0, totalOrden - nuevoPagado);
+        const nuevoEstadoPago = (nuevoSaldo <= 0.01 && totalOrden > 0)
+            ? 'completo'
+            : (nuevoPagado > 0 ? 'parcial' : (ped.estado_pago || 'pendiente'));
+
+        let notasFinal = notasPedidoInp !== undefined ? (notasPedidoInp || '') : String(ped.notas || '');
+        if (sumarAlTotal && montoNum > 0) {
+            const hoyStr = new Date().toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            const linea = `[${hoyStr}] ${etiqueta}: +S/ ${montoNum.toFixed(2)} (${metodo}).`;
+            notasFinal = notasFinal ? `${notasFinal}\n${linea}` : linea;
+        }
+
+        const { rows: pedUpd } = await pool.query(
+            `UPDATE negocio_pedidos
+             SET monto_pagado = $1,
+                 estado_pago = $2,
+                 notas = $3,
+                 updated_at = NOW()
+             WHERE id = $4 AND negocio_id = $5
+             RETURNING id, codigo_pedido, monto_pagado, estado_pago, notas, (producto_precio - monto_pagado) AS saldo_pendiente`,
+            [nuevoPagado, nuevoEstadoPago, notasFinal || null, pedId, req.negocio.id]
+        );
+
+        res.json({ success: true, pago: pagoIns[0], pedido: pedUpd[0] });
+    } catch (error) {
+        logger.error('Pedidos: error registrando pago adicional', { error: error.message });
+        res.status(500).json({ success: false, message: 'No se pudo registrar el pago adicional.' });
+    }
+});
+
+router.get('/:negocioSlug/pedidos/:id/pagos/:pagoId/comprobante', requireNegocioAuth, async (req, res) => {
+    try {
+        await ensurePedidoPagosTable();
+        const { rows } = await pool.query(
+            `SELECT comprobante_mime, comprobante_data
+             FROM negocio_pedido_pagos
+             WHERE id = $1 AND pedido_id = $2 AND negocio_id = $3`,
+            [req.params.pagoId, req.params.id, req.negocio.id]
+        );
+        if (rows.length === 0 || !rows[0].comprobante_data) {
+            return res.status(404).send('Comprobante no disponible.');
+        }
+        setSafeBinaryHeaders(res, rows[0].comprobante_mime || 'image/jpeg');
+        res.setHeader('Cache-Control', 'private, no-store');
+        res.send(rows[0].comprobante_data);
+    } catch {
+        res.status(500).send('Error al cargar comprobante.');
+    }
+});
+
+router.delete('/:negocioSlug/pedidos/:id/pagos/:pagoId', requireNegocioAuth, async (req, res) => {
+    try {
+        await ensurePedidoPagosTable();
+        const { rowCount } = await pool.query(
+            `DELETE FROM negocio_pedido_pagos
+             WHERE id = $1 AND pedido_id = $2 AND negocio_id = $3`,
+            [req.params.pagoId, req.params.id, req.negocio.id]
+        );
+        if (!rowCount) {
+            return res.status(404).json({ success: false, message: 'Pago no encontrado.' });
+        }
+        res.json({ success: true });
+    } catch (error) {
+        logger.error('Pedidos: error eliminando pago adicional', { error: error.message });
+        res.status(500).json({ success: false, message: 'Error al eliminar pago.' });
     }
 });
 

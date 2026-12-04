@@ -261,6 +261,24 @@ async function runMigrations() {
       CREATE INDEX IF NOT EXISTS idx_negocio_artesanos_token ON negocio_artesanos (access_token);
     `);
 
+    // Historial y Comprobantes de 2° Pago y 3° Pago Final por Pedido
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS negocio_pedido_pagos (
+        id SERIAL PRIMARY KEY,
+        negocio_id INTEGER NOT NULL REFERENCES negocios(id) ON DELETE CASCADE,
+        pedido_id INTEGER NOT NULL REFERENCES negocio_pedidos(id) ON DELETE CASCADE,
+        numero_pago INTEGER NOT NULL DEFAULT 2,
+        etiqueta VARCHAR(60) NOT NULL DEFAULT '2° Pago (Abono)',
+        monto NUMERIC(10, 2) NOT NULL DEFAULT 0.00,
+        metodo_pago VARCHAR(50) NOT NULL DEFAULT 'Yape / Plin',
+        nota TEXT,
+        comprobante_mime VARCHAR(50),
+        comprobante_data BYTEA,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_negocio_pedido_pagos_pedido ON negocio_pedido_pagos (pedido_id, numero_pago);
+    `);
+
     // Sprint 6: Tabla de Suscripciones Web Push (Admin & Comprador por codigo_pedido)
     await pool.query(`
       CREATE TABLE IF NOT EXISTS negocio_push_subscriptions (

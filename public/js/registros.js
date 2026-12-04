@@ -1419,8 +1419,8 @@
                   : `<span class="inline-block text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">Pagado 100%</span>`}
                 <button type="button" data-an-id="${p.id}"
                   class="btn-abono-notas-pedido inline-flex items-center gap-1 text-[10px] font-bold text-[#4A3C31] bg-[#F9F6F0] hover:bg-[#4A3C31] hover:text-white border border-[#D5C9BD] px-2 py-0.5 rounded-md transition-colors cursor-pointer"
-                  title="Registrar abono adicional o agregar notas al pedido">
-                  <span>+ Abono / Notas</span>
+                  title="Cargar 2° pago, 3° pago final, comprobantes o notas">
+                  <span>+ Pagos / Notas${Number(p.pagos_adicionales_count || 0) > 0 ? ` (${Number(p.pagos_adicionales_count) + 1})` : ''}</span>
                 </button>
               </div>
               ${p.notas ? `
@@ -1927,6 +1927,40 @@
 
     try {
       const res = await apiFetch(`/pedidos/${ped.id}/comprobante`);
+      if (!res.ok) throw new Error('Error');
+      const blob = await res.blob();
+      if (visorVoucherBlobUrl) URL.revokeObjectURL(visorVoucherBlobUrl);
+      visorVoucherBlobUrl = URL.createObjectURL(blob);
+      if (imgEl) {
+        imgEl.src = visorVoucherBlobUrl;
+        imgEl.classList.remove('hidden');
+      }
+    } catch {
+      if (iaEl) iaEl.textContent = 'No se pudo cargar la imagen del comprobante.';
+    } finally {
+      if (loadingEl) loadingEl.classList.add('hidden');
+    }
+  }
+
+  async function abrirModalVisorVoucherUrl(urlRelativa, tituloTexto, infoTexto) {
+    const modal = document.getElementById('modal-visor-voucher');
+    if (!modal) return;
+    visorVoucherPedidoId = null;
+    const titEl = document.getElementById('visor-voucher-titulo');
+    const infoEl = document.getElementById('visor-voucher-info');
+    const iaEl = document.getElementById('visor-voucher-ia-estado');
+    const imgEl = document.getElementById('visor-voucher-img');
+    const loadingEl = document.getElementById('visor-voucher-loading');
+
+    if (titEl) titEl.textContent = tituloTexto || 'Comprobante de Pago';
+    if (infoEl) infoEl.textContent = infoTexto || '';
+    if (iaEl) iaEl.textContent = 'Comprobante adjunto registrado en historial de pagos.';
+    if (loadingEl) loadingEl.classList.remove('hidden');
+    if (imgEl) imgEl.classList.add('hidden');
+    modal.classList.remove('hidden');
+
+    try {
+      const res = await apiFetch(urlRelativa);
       if (!res.ok) throw new Error('Error');
       const blob = await res.blob();
       if (visorVoucherBlobUrl) URL.revokeObjectURL(visorVoucherBlobUrl);
@@ -3744,18 +3778,104 @@
     var totalEl = document.getElementById('an-total');
     var abonadoEl = document.getElementById('an-abonado');
     var extraEl = document.getElementById('an-monto-extra');
+    var sumarChk = document.getElementById('an-sumar-total');
     var prevEl = document.getElementById('an-preview-calculo');
     if (!totalEl || !abonadoEl || !prevEl) return;
 
     var totalNum = parseFloat(String(totalEl.dataset.val || '0')) || 0;
     var abonadoNum = parseFloat(String(abonadoEl.dataset.val || '0')) || 0;
     var extraNum = Math.max(0, parseFloat(extraEl?.value || '0') || 0);
-    var nuevoAbonado = abonadoNum + extraNum;
+    var sumar = !sumarChk || sumarChk.checked;
+    var nuevoAbonado = sumar ? (abonadoNum + extraNum) : abonadoNum;
     var nuevoSaldo = Math.max(0, totalNum - nuevoAbonado);
 
     prevEl.innerHTML = 'Nuevo total abonado: <strong class="text-[#008f6b]">S/ ' + nuevoAbonado.toFixed(2) +
       '</strong> · Nuevo saldo: <strong class="' + (nuevoSaldo <= 0.01 ? 'text-[#008f6b]' : 'text-[#B87352]') + '">S/ ' + nuevoSaldo.toFixed(2) + '</strong>' +
       (nuevoSaldo <= 0.01 && totalNum > 0 ? ' <span class="ml-1 font-bold text-emerald-800">(Pagado 100%)</span>' : '');
+  }
+
+  async function cargarHistorialPagosModal(p) {
+    var box = document.getElementById('an-pagos-historial');
+    if (!box || !p) return;
+
+    var pago1Monto = Number(p.monto_reserva || (Number(p.monto_pagado || 0) > 0 ? p.monto_pagado : 0));
+    var htmlPago1 = '<div class="flex items-center justify-between gap-2 bg-[#F9F6F0] px-3 py-2 rounded-xl border border-[#EBE5DE]">' +
+      '<div class="min-w-0">' +
+      '<span class="font-bold text-[#4A3C31] block">1° Pago · Reserva Inicial</span>' +
+      '<span class="text-[11px] text-[#8C7A6B]">S/ ' + pago1Monto.toFixed(2) + ' · ' + escapeHtml(p.metodo_pago || 'Plin / Yape') +
+      (p.voucher_nro_operacion ? ' · Op #' + escapeHtml(p.voucher_nro_operacion) : '') + '</span>' +
+      '</div>' +
+      (p.tiene_comprobante
+        ? '<button type="button" data-ver-pago1="' + p.id + '" class="btn-an-ver-pago1 shrink-0 text-[11px] font-bold text-[#007A78] bg-[#007A78]/10 hover:bg-[#007A78]/20 px-2.5 py-1 rounded-lg cursor-pointer">Ver Voucher</button>'
+        : '<span class="text-[10px] text-[#8C7A6B] shrink-0">Sin captura</span>') +
+      '</div>';
+
+    box.innerHTML = htmlPago1 + '<div class="text-[11px] text-[#8C7A6B] px-1">Cargando pagos adicionales...</div>';
+
+    try {
+      var res = await apiFetch('/pedidos/' + encodeURIComponent(p.id) + '/pagos');
+      var data = await res.json().catch(function () { return {}; });
+      var extras = (res.ok && data.success && Array.isArray(data.pagos)) ? data.pagos : [];
+
+      var extrasHtml = extras.map(function (pg) {
+        var fechaStr = pg.created_at ? new Date(pg.created_at).toLocaleDateString('es-PE', { day: '2-digit', month: 'short' }) : '';
+        return '<div class="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-[#EBE5DE]">' +
+          '<div class="min-w-0">' +
+          '<span class="font-bold text-[#4A3C31] block">' + escapeHtml(pg.etiqueta || ('Pago #' + pg.numero_pago)) +
+          (fechaStr ? ' <span class="text-[10px] font-normal text-[#8C7A6B]">(' + escapeHtml(fechaStr) + ')</span>' : '') + '</span>' +
+          '<span class="text-[11px] text-[#008f6b] font-semibold">S/ ' + Number(pg.monto || 0).toFixed(2) +
+          ' <span class="text-[#8C7A6B] font-normal">· ' + escapeHtml(pg.metodo_pago || 'Yape / Plin') + '</span></span>' +
+          '</div>' +
+          '<div class="flex items-center gap-1.5 shrink-0">' +
+          (pg.tiene_comprobante
+            ? '<button type="button" data-ver-pago-extra="' + pg.id + '" data-pago-label="' + escapeHtml(pg.etiqueta || 'Comprobante') + '" class="btn-an-ver-pago-extra text-[11px] font-bold text-[#007A78] bg-[#007A78]/10 hover:bg-[#007A78]/20 px-2.5 py-1 rounded-lg cursor-pointer">Ver Voucher</button>'
+            : '<span class="text-[10px] text-[#8C7A6B]">Sin captura</span>') +
+          '<button type="button" data-del-pago-extra="' + pg.id + '" class="btn-an-del-pago-extra text-[10px] font-bold text-[#8C7A6B] hover:text-red-600 px-1.5 py-1 cursor-pointer" title="Eliminar registro">×</button>' +
+          '</div>' +
+          '</div>';
+      }).join('');
+
+      box.innerHTML = htmlPago1 + (extrasHtml || '<div class="text-[11px] text-[#8C7A6B] px-1">Aún no se han cargado comprobantes de 2° o 3° pago.</div>');
+
+      var btnP1 = box.querySelector('.btn-an-ver-pago1');
+      if (btnP1) {
+        btnP1.addEventListener('click', function () {
+          abrirModalVisorVoucher(p.id);
+        });
+      }
+      box.querySelectorAll('.btn-an-ver-pago-extra').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var pgId = btn.getAttribute('data-ver-pago-extra');
+          var lbl = btn.getAttribute('data-pago-label') || 'Comprobante';
+          abrirModalVisorVoucherUrl(
+            '/pedidos/' + encodeURIComponent(p.id) + '/pagos/' + encodeURIComponent(pgId) + '/comprobante',
+            lbl + ' · ' + (p.codigo_pedido || ('DAP-' + p.id)),
+            p.nombre || 'Cliente'
+          );
+        });
+      });
+      box.querySelectorAll('.btn-an-del-pago-extra').forEach(function (btn) {
+        btn.addEventListener('click', async function () {
+          var pgId = btn.getAttribute('data-del-pago-extra');
+          var ok = await window.LpsModal.confirm('¿Quitar este registro del historial de pagos? (El total abonado se ajusta manualmente si es necesario).', { title: 'Quitar registro', confirmText: 'Quitar', danger: true });
+          if (!ok) return;
+          var delRes = await apiFetch('/pedidos/' + encodeURIComponent(p.id) + '/pagos/' + encodeURIComponent(pgId), { method: 'DELETE' });
+          if (delRes.ok) {
+            cargarHistorialPagosModal(p);
+            loadPedidos();
+          }
+        });
+      });
+
+      var numSel = document.getElementById('an-numero-pago');
+      if (numSel) {
+        var tienePago2 = extras.some(function (pg) { return Number(pg.numero_pago) === 2; }) ||
+          Number(p.monto_pagado || 0) > (Number(p.monto_reserva || 30) + 1);
+        numSel.value = tienePago2 ? '3' : '2';
+      }
+    } catch {
+      box.innerHTML = htmlPago1;
+    }
   }
 
   function abrirModalAbonoNotas(pedidoId) {
@@ -3778,15 +3898,23 @@
     totalEl.textContent = 'S/ ' + total.toFixed(2);
     abonadoEl.dataset.val = String(abonado);
     abonadoEl.textContent = 'S/ ' + abonado.toFixed(2);
+    saldoEl.dataset.val = String(saldo);
     saldoEl.textContent = 'S/ ' + saldo.toFixed(2);
 
     var extraEl = document.getElementById('an-monto-extra');
     if (extraEl) extraEl.value = '';
     var notasEl = document.getElementById('an-notas');
     if (notasEl) notasEl.value = p.notas || '';
+    var fileEl = document.getElementById('an-comprobante');
+    if (fileEl) fileEl.value = '';
+    var fileLbl = document.getElementById('an-file-label');
+    if (fileLbl) fileLbl.textContent = 'Adjuntar captura de comprobante (2° o 3° pago)';
+    var sumarChk = document.getElementById('an-sumar-total');
+    if (sumarChk) sumarChk.checked = true;
 
     actualizarPreviewAbonoNotas();
     modal.classList.remove('hidden');
+    cargarHistorialPagosModal(p);
   }
 
   function initModalAbonoNotas() {
@@ -3795,6 +3923,10 @@
     var btnCerrar = document.getElementById('btn-an-cerrar');
     var btnCancelar = document.getElementById('btn-an-cancelar');
     var extraEl = document.getElementById('an-monto-extra');
+    var sumarChk = document.getElementById('an-sumar-total');
+    var fileEl = document.getElementById('an-comprobante');
+    var fileLbl = document.getElementById('an-file-label');
+    var btnLlenarSaldo = document.getElementById('btn-an-llenar-saldo');
 
     function cerrar() {
       if (modal) modal.classList.add('hidden');
@@ -3808,6 +3940,25 @@
       });
     }
     if (extraEl) extraEl.addEventListener('input', actualizarPreviewAbonoNotas);
+    if (sumarChk) sumarChk.addEventListener('change', actualizarPreviewAbonoNotas);
+    if (fileEl) {
+      fileEl.addEventListener('change', function () {
+        var f = fileEl.files && fileEl.files[0];
+        if (fileLbl) {
+          fileLbl.textContent = f ? ('✓ ' + f.name) : 'Adjuntar captura de comprobante (2° o 3° pago)';
+        }
+      });
+    }
+    if (btnLlenarSaldo) {
+      btnLlenarSaldo.addEventListener('click', function () {
+        var saldoVal = parseFloat(document.getElementById('an-saldo')?.dataset.val || '0') || 0;
+        var numSel = document.getElementById('an-numero-pago');
+        if (numSel) numSel.value = '3';
+        if (extraEl) extraEl.value = saldoVal.toFixed(2);
+        if (sumarChk) sumarChk.checked = true;
+        actualizarPreviewAbonoNotas();
+      });
+    }
 
     if (form) {
       form.addEventListener('submit', async function (e) {
@@ -3815,51 +3966,61 @@
         var pedId = document.getElementById('an-prod-id')?.value;
         if (!pedId) return;
 
-        var totalNum = parseFloat(document.getElementById('an-total')?.dataset.val || '0') || 0;
-        var abonadoNum = parseFloat(document.getElementById('an-abonado')?.dataset.val || '0') || 0;
+        var numeroPago = document.getElementById('an-numero-pago')?.value || '2';
+        var etiqueta = numeroPago === '3' ? '3° Pago Final' : '2° Pago (Abono)';
         var extraNum = Math.max(0, parseFloat(extraEl?.value || '0') || 0);
         var metodo = document.getElementById('an-metodo')?.value || 'Yape / Plin';
         var notasText = (document.getElementById('an-notas')?.value || '').trim();
-
-        var nuevoAbonado = Number((abonadoNum + extraNum).toFixed(2));
-        var nuevoSaldo = Math.max(0, totalNum - nuevoAbonado);
-        var nuevoEstadoPago = (nuevoSaldo <= 0.01 && totalNum > 0) ? 'completo' : (nuevoAbonado > 0 ? 'parcial' : 'pendiente');
-
-        if (extraNum > 0) {
-          var hoy = new Date().toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
-          var lineaAbono = '[' + hoy + '] Abono adicional: +S/ ' + extraNum.toFixed(2) + ' (' + metodo + ').';
-          notasText = notasText ? (notasText + '\n' + lineaAbono) : lineaAbono;
-        }
+        var sumar = !sumarChk || sumarChk.checked;
+        var archivo = fileEl && fileEl.files ? fileEl.files[0] : null;
 
         var btnSave = document.getElementById('btn-an-guardar');
         if (btnSave) btnSave.disabled = true;
 
         try {
-          var res = await apiFetch('/pedidos/' + encodeURIComponent(pedId), {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              monto_pagado: nuevoAbonado,
-              estado_pago: nuevoEstadoPago,
-              notas: notasText
-            })
-          });
-          var data = await res.json().catch(function () { return {}; });
+          var res;
+          var data;
+          if (extraNum > 0 || archivo) {
+            var fd = new FormData();
+            fd.append('numero_pago', numeroPago);
+            fd.append('etiqueta', etiqueta);
+            fd.append('monto', String(extraNum));
+            fd.append('metodo_pago', metodo);
+            fd.append('sumar_al_total', sumar ? 'true' : 'false');
+            fd.append('notas_pedido', notasText);
+            if (archivo) {
+              var optImg = typeof comprimirImagenWeb === 'function' ? await comprimirImagenWeb(archivo) : archivo;
+              fd.append('comprobante', optImg);
+            }
+            res = await apiFetch('/pedidos/' + encodeURIComponent(pedId) + '/pagos', {
+              method: 'POST',
+              body: fd
+            });
+            data = await res.json().catch(function () { return {}; });
+          } else {
+            res = await apiFetch('/pedidos/' + encodeURIComponent(pedId), {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ notas: notasText })
+            });
+            data = await res.json().catch(function () { return {}; });
+          }
+
           if (!res.ok || !data.success) {
-            await window.LpsModal.alert(data.message || 'No se pudo guardar el abono/notas.', 'error');
+            await window.LpsModal.alert(data.message || 'No se pudo guardar el pago o las notas.', 'error');
             return;
           }
           cerrar();
           window.LpsModal.toast(
-            extraNum > 0
-              ? ('Abono +S/ ' + extraNum.toFixed(2) + ' y notas guardados.')
+            (extraNum > 0 || archivo)
+              ? (etiqueta + ' registrado correctamente.')
               : 'Notas del pedido actualizadas.',
             'success'
           );
           await loadPedidos();
           loadBiResumen();
         } catch {
-          await window.LpsModal.alert('Error de conexión al guardar abono/notas.', 'error');
+          await window.LpsModal.alert('Error de conexión al guardar pago/notas.', 'error');
         } finally {
           if (btnSave) btnSave.disabled = false;
         }

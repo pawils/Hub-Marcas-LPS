@@ -1929,10 +1929,10 @@
     </div>
   </div>
 
-  <!-- Modal de Registro de Abono Parcial y Notas del Pedido -->
+  <!-- Modal de Registro de Abonos (2° y 3° Pago Final), Comprobantes y Notas del Pedido -->
   <div id="modal-abono-notas" class="hidden fixed inset-0 z-50 bg-[#2A211A]/60 backdrop-blur-xs overflow-y-auto p-4 sm:p-6">
     <div class="min-h-full flex items-center justify-center">
-      <div class="bg-[#F9F6F0] w-full max-w-lg rounded-3xl shadow-2xl border border-[#EBE5DE] overflow-hidden">
+      <div class="bg-[#F9F6F0] w-full max-w-xl rounded-3xl shadow-2xl border border-[#EBE5DE] overflow-hidden">
         <div class="bg-white px-6 py-4 border-b border-[#EBE5DE] flex items-center justify-between gap-3">
           <div class="min-w-0">
             <span id="an-codigo" class="inline-flex items-center bg-[#4A3C31] text-[#F9F6F0] font-mono font-bold text-[10px] px-2 py-0.5 rounded-md tracking-wide">DAP-1226-0000</span>
@@ -1944,7 +1944,7 @@
           </button>
         </div>
 
-        <form id="form-abono-notas" class="p-6 space-y-5">
+        <form id="form-abono-notas" class="p-6 space-y-4">
           <input type="hidden" id="an-prod-id" value="">
 
           <!-- Resumen Financiero actual -->
@@ -1963,22 +1963,67 @@
             </div>
           </div>
 
-          <!-- Agregar nuevo pago / abono adicional -->
+          <!-- Historial de Pagos (1° Reserva, 2° Abono, 3° Pago Final) -->
+          <div class="bg-white rounded-2xl border border-[#EBE5DE] p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-[#4A3C31] uppercase tracking-wider">Historial de Pagos &amp; Comprobantes</span>
+              <span class="text-[10px] text-[#8C7A6B]">Haz clic en Voucher para auditar</span>
+            </div>
+            <div id="an-pagos-historial" class="space-y-1.5 text-xs"></div>
+          </div>
+
+          <!-- Registrar 2° Pago o 3° Pago Final + Subir Comprobante -->
           <div class="bg-white rounded-2xl border border-[#EBE5DE] p-4 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <label for="an-monto-extra" class="text-xs font-bold text-[#4A3C31]">Registrar Abono Adicional (S/)</label>
-              <span class="text-[10px] text-[#8C7A6B]">Déjalo en 0 si solo editas notas</span>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label for="an-numero-pago" class="text-xs font-bold text-[#4A3C31]">Cargar 2° Pago o 3° Pago Final</label>
+              <button type="button" id="btn-an-llenar-saldo"
+                class="text-[11px] font-bold text-[#B87352] bg-[#B87352]/10 hover:bg-[#B87352] hover:text-white px-2.5 py-1 rounded-lg transition-colors cursor-pointer">
+                Completar saldo pendiente (3° Pago Final)
+              </button>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <input type="number" id="an-monto-extra" min="0" step="0.10" placeholder="Ej: 70.00"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] text-sm font-extrabold text-[#008f6b] focus:bg-white focus:outline-none focus:border-[#007A78]">
-              <select id="an-metodo" class="w-full px-3 py-2.5 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] text-xs font-bold text-[#4A3C31] focus:bg-white focus:outline-none focus:border-[#B87352]">
-                <option value="Yape / Plin">Yape / Plin</option>
-                <option value="Transferencia Bancaria">Transferencia Bancaria</option>
-                <option value="Efectivo">Efectivo</option>
-                <option value="Mercado Pago">Mercado Pago</option>
-              </select>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label for="an-numero-pago" class="block text-[10px] font-semibold text-[#8C7A6B] mb-1">N° de Pago</label>
+                <select id="an-numero-pago" class="w-full px-3 py-2 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] text-xs font-bold text-[#4A3C31] focus:bg-white focus:outline-none focus:border-[#B87352]">
+                  <option value="2">2° Pago (Abono parcial)</option>
+                  <option value="3">3° Pago Final (Saldo)</option>
+                </select>
+              </div>
+              <div>
+                <label for="an-monto-extra" class="block text-[10px] font-semibold text-[#8C7A6B] mb-1">Monto (S/)</label>
+                <input type="number" id="an-monto-extra" min="0" step="0.10" placeholder="Ej: 70.00"
+                  class="w-full px-3 py-2 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] text-xs font-extrabold text-[#008f6b] focus:bg-white focus:outline-none focus:border-[#007A78]">
+              </div>
+              <div>
+                <label for="an-metodo" class="block text-[10px] font-semibold text-[#8C7A6B] mb-1">Método</label>
+                <select id="an-metodo" class="w-full px-3 py-2 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] text-xs font-bold text-[#4A3C31] focus:bg-white focus:outline-none focus:border-[#B87352]">
+                  <option value="Yape / Plin">Yape / Plin</option>
+                  <option value="Transferencia Bancaria">Transferencia Bancaria</option>
+                  <option value="Efectivo">Efectivo</option>
+                  <option value="Mercado Pago">Mercado Pago</option>
+                </select>
+              </div>
             </div>
+
+            <!-- Subida de comprobante del 2° / 3° pago -->
+            <div>
+              <label for="an-comprobante"
+                class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border-2 border-dashed border-[#B87352]/60 bg-[#FAF4EE]/60 hover:bg-[#FAF4EE] cursor-pointer transition-colors">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 text-[#B87352] shrink-0"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <span id="an-file-label" class="text-xs font-bold text-[#4A3C31] truncate">Adjuntar captura de comprobante (2° o 3° pago)</span>
+                </div>
+                <span class="text-[10px] font-semibold text-[#8C7A6B] shrink-0">JPG / PNG</span>
+                <input type="file" id="an-comprobante" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" class="hidden">
+              </label>
+            </div>
+
+            <label class="inline-flex items-center gap-2 text-[11px] font-semibold text-[#4A3C31] cursor-pointer select-none">
+              <input type="checkbox" id="an-sumar-total" checked class="w-4 h-4 accent-[#007A78] rounded cursor-pointer">
+              <span>Sumar este monto al total abonado del pedido (desmarca si solo adjuntas la foto de un abono ya sumado)</span>
+            </label>
+
             <div id="an-preview-calculo" class="text-xs bg-[#F9F6F0] rounded-xl px-3 py-2 border border-[#EBE5DE] text-[#4A3C31]">
               Nuevo total abonado: <strong>S/ 0.00</strong> · Nuevo saldo: <strong>S/ 0.00</strong>
             </div>
@@ -1987,7 +2032,7 @@
           <!-- Notas del Pedido -->
           <div class="space-y-1.5">
             <label for="an-notas" class="block text-xs font-bold text-[#4A3C31]">Notas Internas del Pedido</label>
-            <textarea id="an-notas" rows="4" maxlength="1000" placeholder="Registra abonos, acuerdos con el cliente, cambios de agencia Shalom o detalles especiales..."
+            <textarea id="an-notas" rows="3" maxlength="1000" placeholder="Registra abonos, acuerdos con el cliente, cambios de agencia Shalom o detalles especiales..."
               class="w-full px-3.5 py-2.5 rounded-xl border border-[#D5C9BD] bg-white text-xs text-[#4A3C31] leading-relaxed focus:outline-none focus:border-[#B87352]"></textarea>
           </div>
 
@@ -1998,7 +2043,7 @@
             </button>
             <button type="submit" id="btn-an-guardar"
               class="px-5 py-2.5 rounded-xl bg-[#4A3C31] hover:bg-[#B87352] text-white text-xs font-bold transition-colors shadow-sm cursor-pointer">
-              Guardar Abono / Notas
+              Guardar Pago / Notas
             </button>
           </div>
         </form>
@@ -2012,7 +2057,7 @@
   <script src="/js/erp/fin-bi.module.js?v=20261126_s1"></script>
   <script src="/js/erp/wms-scanner.module.js?v=20261126_s1"></script>
   <script src="/js/erp/pim-ai.module.js?v=20261202_s1"></script>
-  <script src="/js/registros.js?v=20261204_s1"></script>
+  <script src="/js/registros.js?v=20261204_s2"></script>
 </body>
 
 </html>
