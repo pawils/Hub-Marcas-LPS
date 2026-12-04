@@ -515,6 +515,32 @@ async function runMigrations() {
           [artId]
         );
       }
+
+      // Migración única idempotente: registrar 2° pago de S/ 70.00 para DAP-1226-0108
+      const { rows: migPago0108 } = await pool.query(
+        `INSERT INTO negocio_migraciones_aplicadas (clave)
+         VALUES ('add_second_payment_dap_1226_0108_v1')
+         ON CONFLICT (clave) DO NOTHING
+         RETURNING clave`
+      );
+      if (migPago0108.length > 0) {
+        await pool.query(
+          `UPDATE negocio_pedidos
+           SET monto_pagado = COALESCE(monto_pagado, 0) + 70.00,
+               estado_pago = CASE
+                 WHEN (COALESCE(monto_pagado, 0) + 70.00) >= COALESCE(producto_precio, 0) THEN 'completo'
+                 ELSE 'parcial'
+               END,
+               notas = CASE
+                 WHEN COALESCE(TRIM(notas), '') = '' THEN '[04/12/2026] 2° abono registrado: +S/ 70.00.'
+                 ELSE notas || E'\n' || '[04/12/2026] 2° abono registrado: +S/ 70.00.'
+               END,
+               updated_at = NOW()
+           WHERE negocio_id = $1
+             AND codigo_pedido = 'DAP-1226-0108'`,
+          [artId]
+        );
+      }
     }
 
     await syncFromOldDatabase();

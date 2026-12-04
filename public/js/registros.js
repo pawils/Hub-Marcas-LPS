@@ -1413,11 +1413,23 @@
               <div class="text-[11px] text-[#4A3C31] font-medium">
                 Abonado: <strong class="text-[#008f6b]">S/ ${Number(p.monto_pagado).toFixed(2)}</strong> <span class="text-[#8C7A6B]">de S/ ${Number(p.producto_precio).toFixed(2)}</span>
               </div>
-              <div>
+              <div class="flex flex-wrap items-center gap-1.5">
                 ${Number(p.saldo_pendiente) > 0
                   ? `<span class="inline-block text-[10px] font-bold text-[#B87352] bg-[#B87352]/10 border border-[#B87352]/25 px-2 py-0.5 rounded-md">Por cobrar: S/ ${Number(p.saldo_pendiente).toFixed(2)}</span>`
                   : `<span class="inline-block text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">Pagado 100%</span>`}
+                <button type="button" data-an-id="${p.id}"
+                  class="btn-abono-notas-pedido inline-flex items-center gap-1 text-[10px] font-bold text-[#4A3C31] bg-[#F9F6F0] hover:bg-[#4A3C31] hover:text-white border border-[#D5C9BD] px-2 py-0.5 rounded-md transition-colors cursor-pointer"
+                  title="Registrar abono adicional o agregar notas al pedido">
+                  <span>+ Abono / Notas</span>
+                </button>
               </div>
+              ${p.notas ? `
+                <button type="button" data-an-id="${p.id}"
+                  class="btn-abono-notas-pedido block w-full max-w-[220px] text-left text-[10px] text-[#6B5D50] bg-[#F9F6F0] hover:bg-[#EBE5DE]/70 border border-[#EBE5DE] px-2 py-1 rounded-lg whitespace-normal line-clamp-2 cursor-pointer transition-colors"
+                  title="${escapeHtml(p.notas)}">
+                  <strong class="text-[#4A3C31]">Nota:</strong> ${escapeHtml(p.notas)}
+                </button>
+              ` : ''}
               <div>
                 ${(() => {
                   const verif = p.voucher_verificacion_ia || 'pendiente';
@@ -1830,6 +1842,12 @@
             loadPedidos();
           }
         });
+      });
+    });
+
+    tbody.querySelectorAll('.btn-abono-notas-pedido').forEach(btn => {
+      btn.addEventListener('click', () => {
+        abrirModalAbonoNotas(btn.dataset.anId);
       });
     });
 
@@ -3722,8 +3740,136 @@
     }
   }
 
+  function actualizarPreviewAbonoNotas() {
+    var totalEl = document.getElementById('an-total');
+    var abonadoEl = document.getElementById('an-abonado');
+    var extraEl = document.getElementById('an-monto-extra');
+    var prevEl = document.getElementById('an-preview-calculo');
+    if (!totalEl || !abonadoEl || !prevEl) return;
+
+    var totalNum = parseFloat(String(totalEl.dataset.val || '0')) || 0;
+    var abonadoNum = parseFloat(String(abonadoEl.dataset.val || '0')) || 0;
+    var extraNum = Math.max(0, parseFloat(extraEl?.value || '0') || 0);
+    var nuevoAbonado = abonadoNum + extraNum;
+    var nuevoSaldo = Math.max(0, totalNum - nuevoAbonado);
+
+    prevEl.innerHTML = 'Nuevo total abonado: <strong class="text-[#008f6b]">S/ ' + nuevoAbonado.toFixed(2) +
+      '</strong> · Nuevo saldo: <strong class="' + (nuevoSaldo <= 0.01 ? 'text-[#008f6b]' : 'text-[#B87352]') + '">S/ ' + nuevoSaldo.toFixed(2) + '</strong>' +
+      (nuevoSaldo <= 0.01 && totalNum > 0 ? ' <span class="ml-1 font-bold text-emerald-800">(Pagado 100%)</span>' : '');
+  }
+
+  function abrirModalAbonoNotas(pedidoId) {
+    var p = (pedidosCache || []).find(function (item) { return String(item.id) === String(pedidoId); });
+    var modal = document.getElementById('modal-abono-notas');
+    if (!p || !modal) return;
+
+    var total = Number(p.producto_precio || 0);
+    var abonado = Number(p.monto_pagado || 0);
+    var saldo = Math.max(0, total - abonado);
+
+    document.getElementById('an-prod-id').value = String(p.id);
+    document.getElementById('an-codigo').textContent = p.codigo_pedido || ('DAP-' + p.id);
+    document.getElementById('an-cliente').textContent = p.nombre || 'Cliente';
+
+    var totalEl = document.getElementById('an-total');
+    var abonadoEl = document.getElementById('an-abonado');
+    var saldoEl = document.getElementById('an-saldo');
+    totalEl.dataset.val = String(total);
+    totalEl.textContent = 'S/ ' + total.toFixed(2);
+    abonadoEl.dataset.val = String(abonado);
+    abonadoEl.textContent = 'S/ ' + abonado.toFixed(2);
+    saldoEl.textContent = 'S/ ' + saldo.toFixed(2);
+
+    var extraEl = document.getElementById('an-monto-extra');
+    if (extraEl) extraEl.value = '';
+    var notasEl = document.getElementById('an-notas');
+    if (notasEl) notasEl.value = p.notas || '';
+
+    actualizarPreviewAbonoNotas();
+    modal.classList.remove('hidden');
+  }
+
+  function initModalAbonoNotas() {
+    var modal = document.getElementById('modal-abono-notas');
+    var form = document.getElementById('form-abono-notas');
+    var btnCerrar = document.getElementById('btn-an-cerrar');
+    var btnCancelar = document.getElementById('btn-an-cancelar');
+    var extraEl = document.getElementById('an-monto-extra');
+
+    function cerrar() {
+      if (modal) modal.classList.add('hidden');
+    }
+
+    if (btnCerrar) btnCerrar.addEventListener('click', cerrar);
+    if (btnCancelar) btnCancelar.addEventListener('click', cerrar);
+    if (modal) {
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal || e.target === modal.firstElementChild) cerrar();
+      });
+    }
+    if (extraEl) extraEl.addEventListener('input', actualizarPreviewAbonoNotas);
+
+    if (form) {
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var pedId = document.getElementById('an-prod-id')?.value;
+        if (!pedId) return;
+
+        var totalNum = parseFloat(document.getElementById('an-total')?.dataset.val || '0') || 0;
+        var abonadoNum = parseFloat(document.getElementById('an-abonado')?.dataset.val || '0') || 0;
+        var extraNum = Math.max(0, parseFloat(extraEl?.value || '0') || 0);
+        var metodo = document.getElementById('an-metodo')?.value || 'Yape / Plin';
+        var notasText = (document.getElementById('an-notas')?.value || '').trim();
+
+        var nuevoAbonado = Number((abonadoNum + extraNum).toFixed(2));
+        var nuevoSaldo = Math.max(0, totalNum - nuevoAbonado);
+        var nuevoEstadoPago = (nuevoSaldo <= 0.01 && totalNum > 0) ? 'completo' : (nuevoAbonado > 0 ? 'parcial' : 'pendiente');
+
+        if (extraNum > 0) {
+          var hoy = new Date().toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+          var lineaAbono = '[' + hoy + '] Abono adicional: +S/ ' + extraNum.toFixed(2) + ' (' + metodo + ').';
+          notasText = notasText ? (notasText + '\n' + lineaAbono) : lineaAbono;
+        }
+
+        var btnSave = document.getElementById('btn-an-guardar');
+        if (btnSave) btnSave.disabled = true;
+
+        try {
+          var res = await apiFetch('/pedidos/' + encodeURIComponent(pedId), {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              monto_pagado: nuevoAbonado,
+              estado_pago: nuevoEstadoPago,
+              notas: notasText
+            })
+          });
+          var data = await res.json().catch(function () { return {}; });
+          if (!res.ok || !data.success) {
+            await window.LpsModal.alert(data.message || 'No se pudo guardar el abono/notas.', 'error');
+            return;
+          }
+          cerrar();
+          window.LpsModal.toast(
+            extraNum > 0
+              ? ('Abono +S/ ' + extraNum.toFixed(2) + ' y notas guardados.')
+              : 'Notas del pedido actualizadas.',
+            'success'
+          );
+          await loadPedidos();
+          loadBiResumen();
+        } catch {
+          await window.LpsModal.alert('Error de conexión al guardar abono/notas.', 'error');
+        } finally {
+          if (btnSave) btnSave.disabled = false;
+        }
+      });
+    }
+  }
+
   initFichaProducto360();
   initModalConteoFisico();
+  initModalAbonoNotas();
   initCamaraScannerWMS();
   initGuiaDespachoLogic();
 
