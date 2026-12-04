@@ -333,11 +333,14 @@ initSlider('slider-taza-navidad');
     var hasPromo = precioRegular > precioNum;
     var discountPct = hasPromo ? Math.round(((precioRegular - precioNum) / precioRegular) * 100) : 0;
 
+    var fechaPillTxt = prod.fecha_entrega_estimada
+      ? ('Entrega ' + escapeHtml(formatFechaEntregaCorta(prod.fecha_entrega_estimada)))
+      : 'Desde 12 Dic';
     var pillsHtml = prod.agotado
       ? '<span class="inline-block bg-[#EBE5DE] text-[#4A3C31] border border-[#C7B9AA] text-[11px] font-bold px-2.5 py-0.5 rounded">Agotado · No disponible para pedido</span>'
       : (isRes
         ? '<span class="inline-block bg-[#B87352]/15 text-[#8F4E30] text-[11px] font-bold px-2 py-0.5 rounded">Preventa · Reserva S/ 30</span>' +
-          '<span class="inline-block bg-[#F4EDE4] text-[#4A3C31] border border-[#D5C9BD] text-[11px] font-bold px-2 py-0.5 rounded">Entrega 10 Dic</span>'
+          '<span class="inline-block bg-[#F4EDE4] text-[#4A3C31] border border-[#D5C9BD] text-[11px] font-bold px-2 py-0.5 rounded">' + fechaPillTxt + '</span>'
         : '<span class="inline-block bg-[#4A3C31] text-[#F9F6F0] text-[11px] font-bold px-2 py-0.5 rounded">Despacho inmediato</span>' +
           '<span class="inline-block bg-[#F4EDE4] text-[#4A3C31] border border-[#D5C9BD] text-[11px] font-bold px-2 py-0.5 rounded">Retira o Envío Shalom</span>');
 

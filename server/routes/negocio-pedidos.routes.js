@@ -101,7 +101,7 @@ async function generarCodigoPedidoUnico(_negocioSlug) {
     return `DAP-${periodo}-${String(Date.now()).slice(-6)}`;
 }
 
-const FECHA_ENTREGA_OFICIAL = '2026-12-10';
+const FECHA_ENTREGA_OFICIAL = '2026-12-12';
 
 const PRODUCTOS_PREVENTA = {
     // ── Colección Navidad 2026 (S/ 59.90) ──

@@ -98,7 +98,7 @@ async function syncFromOldDatabase() {
             Number(p.monto_reserva || 20),
             Number(p.costo_envio || 0),
             p.tipo_entrega || 'provincia',
-            p.fecha_entrega || '2026-12-10',
+            p.fecha_entrega || '2026-12-12',
             p.nombre || 'Cliente Artesanitas',
             p.dni || '00000000',
             p.whatsapp || '000000000',

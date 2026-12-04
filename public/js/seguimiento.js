@@ -68,7 +68,7 @@
   }
 
   function fmtFecha(dStr) {
-    if (!dStr) return '10 de Diciembre 2026';
+    if (!dStr) return '12 de Diciembre 2026';
     const clean = String(dStr).split('T')[0];
     const parts = clean.split('-');
     if (parts.length !== 3) return dStr;

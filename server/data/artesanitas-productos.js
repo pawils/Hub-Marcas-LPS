@@ -33,7 +33,7 @@ const productos = [
             '🎄 Colección Navidad 2026',
             '✨ Cerámica artesanal modelada y pintada a mano',
             '☕ Apta para bebidas calientes',
-            '📅 Preventa con entrega estimada: 10 de Diciembre'
+            '📅 Preventa con entrega estimada: a partir del 12 de Diciembre'
         ],
         imagenes: [
             '/imagenes/Artesanitas/reservas_navidad_2026/Taza_navidad_papa_noel_1.jpeg'
@@ -48,7 +48,7 @@ const productos = [
             '⛄ Colección Navidad 2026',
             '✨ Detalles artesanales modelados a mano',
             '☕ Ideal para chocolate navideño',
-            '📅 Preventa con entrega estimada: 10 de Diciembre'
+            '📅 Preventa con entrega estimada: a partir del 12 de Diciembre'
         ],
         imagenes: [
             '/imagenes/Artesanitas/reservas_navidad_2026/Taza_muneco_de_nieve_1.jpeg',
@@ -64,7 +64,7 @@ const productos = [
             '🍫 Colección Navidad 2026',
             '✨ Cerámica artesanal esmaltada a mano',
             '☕ Para tus bebidas favoritas de temporada',
-            '📅 Preventa con entrega estimada: 10 de Diciembre'
+            '📅 Preventa con entrega estimada: a partir del 12 de Diciembre'
         ],
         imagenes: [
             '/imagenes/Artesanitas/reservas_navidad_2026/Taza_arbolito_Chocolatosa.jpeg'
@@ -79,7 +79,7 @@ const productos = [
             '🌸 Colección Navidad 2026',
             '✨ Cerámica artesanal esmaltada a mano',
             '☕ Para tus bebidas favoritas de temporada',
-            '📅 Preventa con entrega estimada: 10 de Diciembre'
+            '📅 Preventa con entrega estimada: a partir del 12 de Diciembre'
         ],
         imagenes: [
             '/imagenes/Artesanitas/reservas_navidad_2026/Taza_arbolito_Rosa.jpeg'

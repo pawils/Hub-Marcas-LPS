@@ -24,7 +24,7 @@ async function ensureProductColumns() {
             UPDATE negocio_productos
             SET vender_sin_stock = TRUE,
                 politica_sin_stock = 'preventa',
-                fecha_entrega_estimada = COALESCE(fecha_entrega_estimada, '2026-12-10')
+                fecha_entrega_estimada = COALESCE(fecha_entrega_estimada, '2026-12-12')
             WHERE ultimo_conteo_at IS NULL
               AND vender_sin_stock = FALSE
               AND (
