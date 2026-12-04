@@ -460,6 +460,33 @@ async function runMigrations() {
           [artId]
         );
       }
+
+      // Migración única idempotente: cambio de sede Shalom y destinatario para Giuliana Sofia Flores Palomino
+      const { rows: migShalomGiuliana } = await pool.query(
+        `INSERT INTO negocio_migraciones_aplicadas (clave)
+         VALUES ('update_shalom_giuliana_flores_arequipa_v1')
+         ON CONFLICT (clave) DO NOTHING
+         RETURNING clave`
+      );
+      if (migShalomGiuliana.length > 0) {
+        await pool.query(
+          `UPDATE negocio_pedidos
+           SET ciudad_destino = 'Arequipa',
+               sede_shalom = 'Shalom Pumacahua - Av. Pumacahua 500, Cerro Colorado, Arequipa',
+               direccion_adicional = 'Destinatario Shalom: Hernán Cordova Carreño · DNI: 23879431',
+               notas = CASE
+                 WHEN COALESCE(TRIM(notas), '') = '' THEN 'Cambio de destino/destinatario Shalom: Hernán Cordova Carreño (DNI 23879431) - Shalom Pumacahua, Av. Pumacahua 500, Cerro Colorado, Arequipa.'
+                 ELSE notas || E'\n' || 'Cambio de destino/destinatario Shalom: Hernán Cordova Carreño (DNI 23879431) - Shalom Pumacahua, Av. Pumacahua 500, Cerro Colorado, Arequipa.'
+               END,
+               updated_at = NOW()
+           WHERE negocio_id = $1
+             AND (
+               codigo_pedido = 'DAP-1226-0107'
+               OR (dni = '75774377' AND whatsapp LIKE '%921963516%')
+             )`,
+          [artId]
+        );
+      }
     }
 
     await syncFromOldDatabase();
