@@ -14,6 +14,7 @@ const negocioTalleresRoutes = require('./routes/negocio-talleres.routes');
 const negocioProductosRoutes = require('./routes/negocio-productos.routes');
 const wmsInventarioRoutes = require('./routes/wms-inventario.routes');
 const negocioPedidosRoutes = require('./routes/negocio-pedidos.routes');
+const negocioReclamacionesRoutes = require('./routes/negocio-reclamaciones.routes');
 const artesanitasRoutes = require('./routes/artesanitas.routes');
 
 const app = express();
@@ -62,6 +63,7 @@ app.use('/api/negocios', negocioTalleresRoutes);
 app.use('/api/negocios', negocioProductosRoutes);
 app.use('/api/negocios', wmsInventarioRoutes);
 app.use('/api/negocios', negocioPedidosRoutes);
+app.use('/api/negocios', negocioReclamacionesRoutes);
 
 // Redirecciones 301 de URLs históricas hacia rutas limpias en la raíz
 app.get(['/artesanitas-registros', '/artesanitas-registros.html', '/artesanitas/registros'], (req, res) => {
@@ -83,6 +85,10 @@ app.get(['/artesanitas-seguimiento', '/artesanitas-seguimiento.html', '/artesani
 app.get(['/artesanitas-inscripcion', '/artesanitas-inscripcion.html', '/artesanitas/inscripcion'], (req, res) => {
   const q = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
   res.redirect(301, '/inscripcion' + q);
+});
+app.get(['/reclamaciones', '/libro-reclamaciones', '/artesanitas-reclamaciones', '/artesanitas/libro-de-reclamaciones'], (req, res) => {
+  const q = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+  res.redirect(301, '/libro-de-reclamaciones' + q);
 });
 app.get(['/artesanitas-peru', '/artesanitas-peru.html', '/artesanitas'], (req, res) => {
   const q = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';

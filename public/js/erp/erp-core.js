@@ -118,7 +118,8 @@
           pedidos: 'filtro-pedido-search',
           inventario: 'filtro-inv-search',
           catalogo: 'filtro-producto-search',
-          registros: 'filtro-search'
+          registros: 'filtro-search',
+          reclamaciones: 'filtro-reclamacion-search'
         };
         var searchId = searchMap[cur];
         var searchEl = searchId ? document.getElementById(searchId) : null;

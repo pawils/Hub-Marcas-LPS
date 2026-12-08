@@ -95,6 +95,7 @@
     loadBiResumen();
     loadInventario();
     loadProductos();
+    loadReclamacionesAdmin();
   }
 
   async function login(username, password) {
@@ -148,12 +149,21 @@
   const tabBtnBi = document.getElementById('tab-btn-bi');
   const tabBtnInventario = document.getElementById('tab-btn-inventario');
   const tabBtnProductos = document.getElementById('tab-btn-productos');
+  const tabBtnReclamaciones = document.getElementById('tab-btn-reclamaciones');
   const tabTalleres = document.getElementById('tab-talleres');
   const tabRegistros = document.getElementById('tab-registros');
   const tabPedidos = document.getElementById('tab-pedidos');
   const tabBi = document.getElementById('tab-bi');
   const tabInventario = document.getElementById('tab-inventario');
   const tabProductos = document.getElementById('tab-productos');
+  const tabReclamaciones = document.getElementById('tab-reclamaciones');
+
+  function loadReclamacionesAdmin() {
+    var mod = window.LpsErp && window.LpsErp.getModule ? window.LpsErp.getModule('reclamaciones') : null;
+    if (mod && typeof mod.load === 'function') {
+      mod.load(apiFetch);
+    }
+  }
 
   function activeTabClass(btn, active) {
     if (!btn) return;
@@ -163,10 +173,10 @@
   }
 
   function mostrarTab(tab, btn) {
-    [tabTalleres, tabRegistros, tabPedidos, tabBi, tabInventario, tabProductos].forEach(t => {
+    [tabTalleres, tabRegistros, tabPedidos, tabBi, tabInventario, tabProductos, tabReclamaciones].forEach(t => {
       if (t) t.classList.toggle('hidden', t !== tab);
     });
-    [tabBtnTalleres, tabBtnRegistros, tabBtnPedidos, tabBtnBi, tabBtnInventario, tabBtnProductos].forEach(b => {
+    [tabBtnTalleres, tabBtnRegistros, tabBtnPedidos, tabBtnBi, tabBtnInventario, tabBtnProductos, tabBtnReclamaciones].forEach(b => {
       if (b) activeTabClass(b, b === btn);
     });
     const modBadge = document.getElementById('erp-active-module-badge');
@@ -177,7 +187,8 @@
         [tabProductos, 'PIM · CATÁLOGO COMERCIAL'],
         [tabBi, 'FIN · BI & RENTABILIDAD'],
         [tabTalleres, 'EXP · TALLERES PRESENCIALES'],
-        [tabRegistros, 'CRM · INSCRIPCIONES']
+        [tabRegistros, 'CRM · INSCRIPCIONES'],
+        [tabReclamaciones, 'LEGAL · LIBRO DE RECLAMACIONES']
       ]);
       modBadge.textContent = mapLabel.get(tab) || 'ERP SUITE';
     }
@@ -188,6 +199,9 @@
       if (tab === tabInventario) {
         loadInventario();
       }
+      if (tab === tabReclamaciones) {
+        loadReclamacionesAdmin();
+      }
     }
   }
 
@@ -197,6 +211,7 @@
   if (tabBtnBi) tabBtnBi.addEventListener('click', () => mostrarTab(tabBi, tabBtnBi));
   if (tabBtnInventario) tabBtnInventario.addEventListener('click', () => mostrarTab(tabInventario, tabBtnInventario));
   if (tabBtnProductos) tabBtnProductos.addEventListener('click', () => mostrarTab(tabProductos, tabBtnProductos));
+  if (tabBtnReclamaciones) tabBtnReclamaciones.addEventListener('click', () => mostrarTab(tabReclamaciones, tabBtnReclamaciones));
 
   if (window.LpsErp && typeof window.LpsErp.initErpRouter === 'function') {
     window.LpsErp.initErpRouter({
@@ -205,7 +220,8 @@
       catalogo: { btn: tabBtnProductos, tab: tabProductos },
       bi: { btn: tabBtnBi, tab: tabBi },
       talleres: { btn: tabBtnTalleres, tab: tabTalleres },
-      registros: { btn: tabBtnRegistros, tab: tabRegistros }
+      registros: { btn: tabBtnRegistros, tab: tabRegistros },
+      reclamaciones: { btn: tabBtnReclamaciones, tab: tabReclamaciones }
     });
   }
 
@@ -4061,6 +4077,12 @@
   initModalAbonoNotas();
   initCamaraScannerWMS();
   initGuiaDespachoLogic();
+  if (window.LpsErp && window.LpsErp.getModule) {
+    const recMod = window.LpsErp.getModule('reclamaciones');
+    if (recMod && typeof recMod.init === 'function') {
+      recMod.init({ apiFetch: apiFetch, storageKey: STORAGE_KEY });
+    }
+  }
 
   // Auto-entrada si ya hay una sesión guardada
   if (localStorage.getItem(STORAGE_KEY)) {

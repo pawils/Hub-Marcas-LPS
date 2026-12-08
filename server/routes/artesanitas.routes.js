@@ -87,9 +87,12 @@ function renderProductoFallbackPage(res, slugRequested = '', statusCode = 404) {
         </a>
       </div>
 
-      <div class="pt-4 border-t border-[#EBE5DE] flex items-center justify-center gap-2 text-[11px] text-[#8C7A6B]">
-        <span>Respaldado por</span>
-        <strong class="text-[#4A3C31] font-semibold">Los Pilares · Hub de Marcas Aliadas</strong>
+      <div class="pt-4 border-t border-[#EBE5DE] flex flex-col items-center justify-center gap-2 text-[11px] text-[#8C7A6B]">
+        <div><span>Respaldado por</span> <strong class="text-[#4A3C31] font-semibold">Los Pilares · Hub de Marcas Aliadas</strong></div>
+        <a href="/libro-de-reclamaciones" class="inline-flex items-center gap-1.5 font-semibold text-[#4A3C31] hover:text-[#B87352]">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5 text-[#B87352]"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <span>Libro de Reclamaciones Virtual</span>
+        </a>
       </div>
     </div>
   </main>
@@ -296,6 +299,12 @@ router.get('/producto/:slug', async (req, res) => {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 text-[#B87352]"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
         Consultar duda por WhatsApp
       </a>
+      <div class="pt-4 border-t border-[#EBE5DE] text-center">
+        <a href="/libro-de-reclamaciones" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4A3C31] hover:text-[#B87352] transition-colors">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5 text-[#B87352]"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <span>Libro de Reclamaciones Virtual</span>
+        </a>
+      </div>
     </div>
   </div>
 

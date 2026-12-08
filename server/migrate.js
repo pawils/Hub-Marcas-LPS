@@ -296,6 +296,58 @@ async function runMigrations() {
       CREATE INDEX IF NOT EXISTS idx_negocio_push_codigo ON negocio_push_subscriptions (negocio_id, codigo_pedido);
     `);
 
+    // Libro de Reclamaciones Virtual (Indecopi · Ley N° 29571, D.S. N° 011-2011-PCM, Ley N° 31435 y D.S. N° 101-2022-PCM)
+    await pool.query(`
+      ALTER TABLE negocios ADD COLUMN IF NOT EXISTS razon_social VARCHAR(180);
+      ALTER TABLE negocios ADD COLUMN IF NOT EXISTS ruc VARCHAR(20);
+      ALTER TABLE negocios ADD COLUMN IF NOT EXISTS direccion_fiscal VARCHAR(240);
+      ALTER TABLE negocios ADD COLUMN IF NOT EXISTS codigo_establecimiento VARCHAR(40) DEFAULT '0001-VIRTUAL';
+
+      CREATE TABLE IF NOT EXISTS negocio_reclamaciones (
+        id SERIAL PRIMARY KEY,
+        negocio_id INTEGER NOT NULL REFERENCES negocios(id) ON DELETE CASCADE,
+        numero_hoja VARCHAR(24) NOT NULL,
+        anio INTEGER NOT NULL,
+        correlativo INTEGER NOT NULL,
+        proveedor_razon_social VARCHAR(180) NOT NULL,
+        proveedor_ruc VARCHAR(20),
+        proveedor_direccion VARCHAR(240) NOT NULL,
+        proveedor_codigo_est VARCHAR(40) DEFAULT '0001-VIRTUAL',
+        consumidor_nombre VARCHAR(160) NOT NULL,
+        consumidor_domicilio VARCHAR(240) NOT NULL,
+        consumidor_tipo_doc VARCHAR(20) NOT NULL DEFAULT 'DNI',
+        consumidor_num_doc VARCHAR(25) NOT NULL,
+        consumidor_telefono VARCHAR(30) NOT NULL,
+        consumidor_email VARCHAR(160) NOT NULL,
+        es_menor_edad BOOLEAN NOT NULL DEFAULT FALSE,
+        apoderado_nombre VARCHAR(160),
+        apoderado_documento VARCHAR(40),
+        codigo_pedido_ref VARCHAR(40),
+        tipo_bien VARCHAR(20) NOT NULL CHECK (tipo_bien IN ('producto', 'servicio')),
+        monto_reclamado NUMERIC(10, 2) DEFAULT 0.00,
+        descripcion_bien TEXT NOT NULL,
+        tipo_reclamacion VARCHAR(20) NOT NULL CHECK (tipo_reclamacion IN ('reclamo', 'queja')),
+        detalle_reclamacion TEXT NOT NULL,
+        pedido_consumidor TEXT NOT NULL,
+        acepta_declaracion BOOLEAN NOT NULL DEFAULT TRUE,
+        evidencia_mime VARCHAR(50),
+        evidencia_data BYTEA,
+        estado VARCHAR(25) NOT NULL DEFAULT 'pendiente' CHECK (estado IN ('pendiente', 'en_proceso', 'respondido')),
+        fecha_limite_respuesta DATE NOT NULL,
+        respuesta_proveedor TEXT,
+        fecha_respuesta TIMESTAMPTZ,
+        respondido_por VARCHAR(80),
+        ip_origen VARCHAR(64),
+        user_agent VARCHAR(255),
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        UNIQUE (negocio_id, numero_hoja),
+        UNIQUE (negocio_id, anio, correlativo)
+      );
+      CREATE INDEX IF NOT EXISTS idx_negocio_reclamaciones_negocio ON negocio_reclamaciones (negocio_id, created_at DESC);
+      CREATE INDEX IF NOT EXISTS idx_negocio_reclamaciones_doc ON negocio_reclamaciones (negocio_id, consumidor_num_doc);
+    `);
+
     // Quitar NOT NULL de columnas antiguas si existieran del primer deploy
     await pool.query(`
       DO $$
@@ -559,6 +611,16 @@ async function runMigrations() {
           [artId]
         );
       }
+
+      // Valores base fiscales para el Libro de Reclamaciones Virtual (Anexo I Indecopi)
+      await pool.query(
+        `UPDATE negocios
+         SET razon_social = COALESCE(NULLIF(TRIM(razon_social), ''), 'Artesanitas Perú'),
+             direccion_fiscal = COALESCE(NULLIF(TRIM(direccion_fiscal), ''), 'Trujillo, La Libertad, Perú · Establecimiento Virtual: https://artesanitas.lospilares.pe'),
+             codigo_establecimiento = COALESCE(NULLIF(TRIM(codigo_establecimiento), ''), '0001-VIRTUAL')
+         WHERE id = $1`,
+        [artId]
+      );
     }
 
     await syncFromOldDatabase();

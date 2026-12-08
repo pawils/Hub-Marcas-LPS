@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <title>Libro de Reclamaciones Virtual - Artesanitas Perú</title>
+  <meta name="description"
+    content="Libro de Reclamaciones Virtual oficial de Artesanitas Perú conforme al Código de Protección y Defensa del Consumidor (Ley N° 29571, D.S. N° 011-2011-PCM, Ley N° 31435 y D.S. N° 101-2022-PCM).">
+  <link rel="icon" href="/imagenes/Artesanitas/logo_artesanitas.peru.jpg">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#4A3C31">
+
+  <script src="/js/vendor/tailwindcss.3.4.17.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], serif: ['Playfair Display', 'serif'] },
+          colors: {
+            brand: { dark: '#4A3C31', muted: '#8C7A6B', terracota: '#B87352', cream: '#F9F6F0', beige: '#D5C9BD' }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+</head>
+
+<body class="bg-[#F9F6F0] text-[#4A3C31] font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Barra superior -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-[#EBE5DE] sticky top-0 z-40">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+      <a href="/" class="flex items-center gap-3 group min-w-0">
+        <img src="/imagenes/Artesanitas/logo_artesanitas.peru.jpg" alt="Artesanitas Perú"
+          class="h-11 w-11 rounded-full object-cover shadow-xs border border-[#EBE5DE] group-hover:scale-105 transition-transform shrink-0">
+        <div class="min-w-0">
+          <span class="font-serif font-bold text-base text-[#4A3C31] block leading-none truncate">Artesanitas Perú</span>
+          <span class="text-[11px] text-[#8C7A6B] block mt-0.5 truncate">Libro de Reclamaciones Virtual</span>
+        </div>
+      </a>
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="/seguimiento"
+          class="text-xs font-semibold text-[#4A3C31] hover:text-[#B87352] bg-[#F9F6F0] border border-[#D5C9BD] px-3 py-2 rounded-xl transition-colors">
+          Rastrear Pedido
+        </a>
+        <a href="/"
+          class="text-xs font-semibold text-white bg-[#4A3C31] hover:bg-[#322821] px-3.5 py-2 rounded-xl transition-colors">
+          Catálogo
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-7 sm:py-10 space-y-6">
+
+    <!-- Banner Institucional Anexo I Indecopi -->
+    <section class="bg-white rounded-3xl border border-[#EBE5DE] shadow-sm overflow-hidden">
+      <div class="bg-[#4A3C31] text-white px-5 sm:px-7 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-[#B87352] text-white flex items-center justify-center shrink-0 shadow-sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" class="w-6 h-6">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+            </svg>
+          </div>
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#F2B899] block">
+              Formato Oficial Anexo I · Indecopi Perú
+            </span>
+            <h1 class="text-xl sm:text-2xl font-serif font-bold text-white leading-tight mt-0.5">
+              Libro de Reclamaciones Virtual
+            </h1>
+            <p class="text-[11px] sm:text-xs text-[#D5C9BD] mt-1">
+              Conforme a la Ley N° 29571, D.S. N° 011-2011-PCM, Ley N° 31435 y D.S. N° 101-2022-PCM.
+            </p>
+          </div>
+        </div>
+        <div class="bg-white/10 border border-white/15 rounded-2xl px-4 py-2.5 text-left sm:text-right shrink-0">
+          <span class="text-[10px] uppercase tracking-wider text-[#D5C9BD] font-bold block">Plazo Legal de Respuesta</span>
+          <span class="text-xs sm:text-sm font-extrabold text-white block">15 días hábiles improrrogables</span>
+        </div>
+      </div>
+
+      <!-- Conmutador de pestañas -->
+      <div class="p-3 bg-[#F9F6F0] border-b border-[#EBE5DE] flex flex-wrap items-center gap-2">
+        <button type="button" id="lr-tab-registrar"
+          class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#4A3C31] text-white shadow-xs transition-all cursor-pointer">
+          1. Registrar Hoja de Reclamación
+        </button>
+        <button type="button" id="lr-tab-consultar"
+          class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-[#6B5D50] hover:text-[#4A3C31] hover:bg-white transition-all cursor-pointer">
+          2. Consultar Estado / Descargar Hoja
+        </button>
+      </div>
+
+      <!-- Datos del Proveedor (Se muestran siempre en la cabecera de la Hoja) -->
+      <div class="px-5 sm:px-7 py-4 bg-white border-b border-[#EBE5DE]">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#B87352]">
+            Identificación del Proveedor · Hoja de Reclamación
+          </span>
+          <div class="flex items-center gap-2 text-xs text-[#6B5D50]">
+            <span>Fecha: <strong id="lr-fecha-hoy" class="text-[#4A3C31]">--/--/----</strong></span>
+            <span class="text-[#D5C9BD]">|</span>
+            <span class="font-mono font-semibold text-[#4A3C31]" id="lr-correlativo-hint">Correlativo automático al enviar</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs bg-[#F9F6F0] border border-[#EBE5DE] rounded-2xl p-3.5">
+          <div>
+            <span class="text-[10px] font-bold uppercase text-[#8C7A6B] block">Razón Social / Titular</span>
+            <strong id="prov-razon" class="text-[#4A3C31] block mt-0.5">Artesanitas Perú</strong>
+          </div>
+          <div>
+            <span class="text-[10px] font-bold uppercase text-[#8C7A6B] block">RUC / Código Establecimiento</span>
+            <strong id="prov-ruc" class="text-[#4A3C31] font-mono block mt-0.5">Cargando...</strong>
+          </div>
+          <div>
+            <span class="text-[10px] font-bold uppercase text-[#8C7A6B] block">Domicilio / Establecimiento</span>
+            <strong id="prov-direccion" class="text-[#4A3C31] block mt-0.5">Trujillo, La Libertad, Perú</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 1: FORMULARIO OFICIAL DE HOJA DE RECLAMACIÓN -->
+    <form id="lr-form" class="space-y-6">
+
+      <!-- Sección 1: Identificación del Consumidor Reclamante -->
+      <section class="bg-white rounded-3xl border border-[#EBE5DE] p-5 sm:p-7 shadow-sm space-y-4">
+        <div class="flex items-center gap-2.5 pb-3 border-b border-[#EBE5DE]">
+          <span class="w-7 h-7 rounded-full bg-[#4A3C31] text-white text-xs font-extrabold flex items-center justify-center shrink-0">1</span>
+          <div>
+            <h2 class="font-serif text-lg font-bold text-[#4A3C31] leading-tight">Identificación del Consumidor Reclamante</h2>
+            <p class="text-[11px] text-[#8C7A6B]">Todos los campos marcados con (*) son obligatorios para enviarte tu constancia.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label for="lr-nombre" class="block text-xs font-bold text-[#4A3C31] mb-1">Nombres y Apellidos Completos *</label>
+            <input type="text" id="lr-nombre" required maxlength="160" placeholder="Ej: María Elena Torres Quispe"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] focus:bg-white text-sm text-[#4A3C31] focus:outline-none focus:border-[#B87352]">
+          </div>
+
+          <div>
+            <label for="lr-tipo-doc" class="block text-xs font-bold text-[#4A3C31] mb-1">Tipo de Documento *</label>
+            <select id="lr-tipo-doc" required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] focus:bg-white text-sm font-semibold text-[#4A3C31] focus:outline-none focus:border-[#B87352]">
+              <option value="DNI">DNI (8 dígitos)</option>
+              <option value="CE">Carné de Extranjería (CE)</option>
+              <option value="PASAPORTE">Pasaporte</option>
+              <option value="RUC">RUC</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="lr-num-doc" class="block text-xs font-bold text-[#4A3C31] mb-1">N° de Documento *</label>
+            <input type="text" id="lr-num-doc" required maxlength="20" placeholder="Ej: 71234567"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] focus:bg-white text-sm font-mono font-bold text-[#4A3C31] focus:outline-none focus:border-[#B87352]">
+          </div>
+
+          <div>
+            <label for="lr-telefono" class="block text-xs font-bold text-[#4A3C31] mb-1">Teléfono / Celular / WhatsApp *</label>
+            <input type="tel" id="lr-telefono" required maxlength="25" placeholder="Ej: 987654321"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] focus:bg-white text-sm font-mono font-semibold text-[#4A3C31] focus:outline-none focus:border-[#B87352]">
+          </div>
+
+          <div>
+            <label for="lr-email" class="block text-xs font-bold text-[#4A3C31] mb-1">Correo Electrónico (para recibir constancia y respuesta) *</label>
+            <input type="email" id="lr-email" required maxlength="160" placeholder="tucorreo@ejemplo.com"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] focus:bg-white text-sm text-[#4A3C31] focus:outline-none focus:border-[#B87352]">
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="lr-domicilio" class="block text-xs font-bold text-[#4A3C31] mb-1">Domicilio Completo (Dirección, Distrito, Provincia y Departamento) *</label>
+            <input type="text" id="lr-domicilio" required maxlength="240" placeholder="Ej: Av. Larco 450, Víctor Larco Herrera, Trujillo, La Libertad"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] focus:bg-white text-sm text-[#4A3C31] focus:outline-none focus:border-[#B87352]">
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="lr-codigo-pedido" class="block text-xs font-bold text-[#4A3C31] mb-1">
+              Código de Pedido o Reserva <span class="font-normal text-[#8C7A6B]">(Opcional, si corresponde a un pedido)</span>
+            </label>
+            <input type="text" id="lr-codigo-pedido" maxlength="40" placeholder="Ej: DAP-1226-0108"
+              class="w-full sm:w-1/2 px-3.5 py-2.5 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] focus:bg-white text-sm font-mono uppercase text-[#4A3C31] focus:outline-none focus:border-[#B87352]">
+          </div>
+        </div>
+
+        <!-- Opción menor de edad -->
+        <div class="pt-1">
+          <label class="inline-flex items-center gap-2.5 text-xs font-semibold text-[#4A3C31] cursor-pointer select-none">
+            <input type="checkbox" id="lr-menor-edad" class="w-4 h-4 accent-[#B87352] rounded cursor-pointer">
+            <span>El consumidor reclamante es menor de edad (consignar datos del Padre, Madre o Representante)</span>
+          </label>
+
+          <div id="lr-apoderado-box" class="hidden mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#F9F6F0] p-4 rounded-2xl border border-[#EBE5DE]">
+            <div>
+              <label for="lr-apoderado-nombre" class="block text-xs font-bold text-[#4A3C31] mb-1">Nombre completo del Padre / Madre / Representante *</label>
+              <input type="text" id="lr-apoderado-nombre" maxlength="160" placeholder="Nombre del padre, madre o apoderado"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-[#D5C9BD] bg-white text-xs sm:text-sm text-[#4A3C31] focus:outline-none focus:border-[#B87352]">
+            </div>
+            <div>
+              <label for="lr-apoderado-doc" class="block text-xs font-bold text-[#4A3C31] mb-1">DNI / CE del Representante (opcional)</label>
+              <input type="text" id="lr-apoderado-doc" maxlength="40" placeholder="N° de documento"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-[#D5C9BD] bg-white text-xs sm:text-sm font-mono text-[#4A3C31] focus:outline-none focus:border-[#B87352]">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sección 2: Identificación del Bien Contratado -->
+      <section class="bg-white rounded-3xl border border-[#EBE5DE] p-5 sm:p-7 shadow-sm space-y-4">
+        <div class="flex items-center gap-2.5 pb-3 border-b border-[#EBE5DE]">
+          <span class="w-7 h-7 rounded-full bg-[#4A3C31] text-white text-xs font-extrabold flex items-center justify-center shrink-0">2</span>
+          <div>
+            <h2 class="font-serif text-lg font-bold text-[#4A3C31] leading-tight">Identificación del Bien Contratado</h2>
+            <p class="text-[11px] text-[#8C7A6B]">Indica si tu caso corresponde a un producto físico o un servicio (taller o envío).</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="flex items-start gap-3 p-4 rounded-2xl border-2 border-[#4A3C31] bg-[#F9F6F0]/70 cursor-pointer transition-all" id="lbl-bien-producto">
+            <input type="radio" name="tipo_bien" value="producto" checked class="mt-1 accent-[#B87352]">
+            <div>
+              <span class="font-bold text-sm text-[#4A3C31] block">PRODUCTO</span>
+              <span class="text-xs text-[#8C7A6B]">Tazas, piezas de cerámica artesanal, sets personalizados u otros bienes físicos.</span>
+            </div>
+          </label>
+          <label class="flex items-start gap-3 p-4 rounded-2xl border-2 border-[#EBE5DE] bg-white cursor-pointer transition-all" id="lbl-bien-servicio">
+            <input type="radio" name="tipo_bien" value="servicio" class="mt-1 accent-[#B87352]">
+            <div>
+              <span class="font-bold text-sm text-[#4A3C31] block">SERVICIO</span>
+              <span class="text-xs text-[#8C7A6B]">Talleres presenciales, paquetes de cumpleaños, servicio de despacho o atención.</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="lr-monto" class="block text-xs font-bold text-[#4A3C31] mb-1">Monto Reclamado (S/) <span class="font-normal text-[#8C7A6B]">(Opcional)</span></label>
+            <input type="number" id="lr-monto" min="0" step="0.01" placeholder="0.00"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] focus:bg-white text-sm font-mono font-bold text-[#4A3C31] focus:outline-none focus:border-[#B87352]">
+          </div>
+          <div class="sm:col-span-2">
+            <label for="lr-descripcion-bien" class="block text-xs font-bold text-[#4A3C31] mb-1">Descripción del Producto o Servicio Contratado *</label>
+            <input type="text" id="lr-descripcion-bien" required maxlength="1500"
+              placeholder="Ej: 1x Taza Rapunzel Morada con líneas + envío Shalom a Lima"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] focus:bg-white text-sm text-[#4A3C31] focus:outline-none focus:border-[#B87352]">
+          </div>
+        </div>
+      </section>
+
+      <!-- Sección 3: Detalle de la Reclamación y Pedido del Consumidor -->
+      <section class="bg-white rounded-3xl border border-[#EBE5DE] p-5 sm:p-7 shadow-sm space-y-4">
+        <div class="flex items-center gap-2.5 pb-3 border-b border-[#EBE5DE]">
+          <span class="w-7 h-7 rounded-full bg-[#4A3C31] text-white text-xs font-extrabold flex items-center justify-center shrink-0">3</span>
+          <div>
+            <h2 class="font-serif text-lg font-bold text-[#4A3C31] leading-tight">Detalle de la Reclamación y Pedido del Consumidor</h2>
+            <p class="text-[11px] text-[#8C7A6B]">Selecciona si es Reclamo o Queja y explica detalladamente lo sucedido.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="flex items-start gap-3 p-4 rounded-2xl border-2 border-[#4A3C31] bg-[#F9F6F0]/70 cursor-pointer transition-all" id="lbl-tipo-reclamo">
+            <input type="radio" name="tipo_reclamacion" value="reclamo" checked class="mt-1 accent-[#B87352]">
+            <div>
+              <span class="font-bold text-sm text-[#4A3C31] block">RECLAMO (1)</span>
+              <span class="text-xs text-[#6B5D50] leading-relaxed">Disconformidad relacionada directamente a los productos o servicios adquiridos.</span>
+            </div>
+          </label>
+          <label class="flex items-start gap-3 p-4 rounded-2xl border-2 border-[#EBE5DE] bg-white cursor-pointer transition-all" id="lbl-tipo-queja">
+            <input type="radio" name="tipo_reclamacion" value="queja" class="mt-1 accent-[#B87352]">
+            <div>
+              <span class="font-bold text-sm text-[#4A3C31] block">QUEJA (2)</span>
+              <span class="text-xs text-[#6B5D50] leading-relaxed">Disconformidad no relacionada a los productos o servicios; o, malestar o descontento respecto a la atención al público.</span>
+            </div>
+          </label>
+        </div>
+
+        <div>
+          <label for="lr-detalle" class="block text-xs font-bold text-[#4A3C31] mb-1">Detalle del Reclamo o Queja *</label>
+          <textarea id="lr-detalle" required rows="4" minlength="10" maxlength="4000"
+            placeholder="Describe con claridad los hechos, fechas, producto involucrado o situación ocurrida..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] focus:bg-white text-sm text-[#4A3C31] leading-relaxed focus:outline-none focus:border-[#B87352]"></textarea>
+        </div>
+
+        <div>
+          <label for="lr-pedido" class="block text-xs font-bold text-[#4A3C31] mb-1">Pedido del Consumidor *</label>
+          <textarea id="lr-pedido" required rows="2" minlength="5" maxlength="2500"
+            placeholder="Indica qué solución concreta solicitas (ej: devolución, cambio de pieza, envío inmediato, explicación formal, etc.)"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] focus:bg-white text-sm text-[#4A3C31] leading-relaxed focus:outline-none focus:border-[#B87352]"></textarea>
+        </div>
+
+        <div>
+          <label for="lr-evidencia"
+            class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border-2 border-dashed border-[#D5C9BD] hover:border-[#B87352] bg-[#F9F6F0]/70 cursor-pointer transition-colors">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 text-[#B87352] shrink-0">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              <span id="lr-evidencia-label" class="text-xs font-semibold text-[#4A3C31] truncate">
+                Adjuntar captura o foto de evidencia (Opcional)
+              </span>
+            </div>
+            <span class="text-[11px] text-[#8C7A6B] shrink-0">JPG / PNG / WEBP · máx. 5MB</span>
+            <input type="file" id="lr-evidencia" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" class="hidden">
+          </label>
+        </div>
+      </section>
+
+      <!-- Sección 4: Conformidad y Leyendas Legales Indecopi -->
+      <section class="bg-white rounded-3xl border border-[#EBE5DE] p-5 sm:p-7 shadow-sm space-y-4">
+        <label class="flex items-start gap-3 text-xs text-[#4A3C31] cursor-pointer select-none">
+          <input type="checkbox" id="lr-acepta" required class="w-4 h-4 mt-0.5 accent-[#4A3C31] rounded cursor-pointer shrink-0">
+          <span class="leading-relaxed">
+            <strong>Conformidad del Consumidor:</strong> Declaro que los datos consignados en esta Hoja de Reclamación Virtual son verídicos y autorizo recibir la constancia y respuesta formal en el correo electrónico señalado.
+          </span>
+        </label>
+
+        <div class="bg-[#F9F6F0] border border-[#D5C9BD] rounded-2xl p-4 text-[11px] sm:text-xs text-[#5A4B3E] space-y-1.5 leading-relaxed">
+          <p><strong>(1) RECLAMO:</strong> Disconformidad relacionada a los productos o servicios.</p>
+          <p><strong>(2) QUEJA:</strong> Disconformidad no relacionada a los productos o servicios; o, malestar o descontento respecto a la atención al público.</p>
+          <p>• La formulación del reclamo no impide acudir a otras vías de solución de controversias ni es requisito previo para interponer una denuncia ante el <strong>INDECOPI</strong>.</p>
+          <p>• El proveedor debe dar respuesta al reclamo o queja en un plazo no mayor a <strong>quince (15) días hábiles</strong>, el cual es improrrogable (Ley N° 31435).</p>
+        </div>
+
+        <div id="lr-error" class="hidden bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm font-semibold rounded-2xl px-4 py-3"></div>
+
+        <button type="submit" id="lr-submit-btn"
+          class="w-full bg-[#4A3C31] hover:bg-[#322821] text-white font-bold py-4 px-6 rounded-2xl text-sm sm:text-base transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+            <polyline points="22 4 12 14.01 9 11.01" />
+          </svg>
+          <span id="lr-submit-text">Enviar Hoja de Reclamación</span>
+        </button>
+      </section>
+    </form>
+
+    <!-- VISTA DE CONSTANCIA INMEDIATA TRAS EL REGISTRO -->
+    <section id="lr-success-view" class="hidden bg-white rounded-3xl border border-[#EBE5DE] p-6 sm:p-8 shadow-lg space-y-6">
+      <div class="text-center space-y-2 border-b border-[#EBE5DE] pb-5">
+        <div class="w-14 h-14 rounded-full bg-[#e6f4ea] text-[#137333] flex items-center justify-center mx-auto">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="w-7 h-7">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        </div>
+        <span class="inline-block bg-[#007A78]/10 text-[#007A78] text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">
+          Constancia Oficial Registrada
+        </span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-[#4A3C31]">
+          Hoja de Reclamación N° <span id="suc-numero-hoja" class="font-mono text-[#B87352]">000000001-2026</span>
+        </h2>
+        <p class="text-xs sm:text-sm text-[#8C7A6B]">
+          Guarda o descarga tu Hoja de Reclamación oficial. También puedes consultarla en cualquier momento con este número y tu documento.
+        </p>
+      </div>
+
+      <div id="suc-resumen-box" class="bg-[#F9F6F0] border border-[#D5C9BD] rounded-2xl p-4 sm:p-5 text-xs space-y-3">
+        <!-- Renderizado dinámico con toda la constancia Anexo I -->
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button type="button" id="btn-suc-pdf"
+          class="flex-1 bg-[#4A3C31] hover:bg-[#322821] text-white font-bold py-3.5 px-5 rounded-2xl text-xs sm:text-sm transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span>Imprimir / Guardar Hoja Oficial (PDF)</span>
+        </button>
+        <button type="button" id="btn-suc-nueva"
+          class="sm:w-auto bg-white hover:bg-[#F9F6F0] text-[#4A3C31] border border-[#D5C9BD] font-semibold py-3.5 px-5 rounded-2xl text-xs sm:text-sm transition-colors cursor-pointer">
+          Registrar otra hoja
+        </button>
+      </div>
+    </section>
+
+    <!-- VISTA 2: CONSULTAR ESTADO / DESCARGAR HOJA -->
+    <section id="lr-consult-view" class="hidden space-y-5">
+      <form id="cns-form" class="bg-white rounded-3xl border border-[#EBE5DE] p-5 sm:p-7 shadow-sm space-y-4">
+        <div>
+          <h2 class="font-serif text-xl font-bold text-[#4A3C31]">Consultar Hoja de Reclamación</h2>
+          <p class="text-xs text-[#8C7A6B] mt-0.5">
+            Ingresa el número de tu Hoja de Reclamación (ej. <span class="font-mono font-semibold text-[#4A3C31]">000000001-2026</span>) y el N° de Documento con el que la registraste.
+          </p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="cns-numero-hoja" class="block text-xs font-bold text-[#4A3C31] mb-1">N° de Hoja de Reclamación *</label>
+            <input type="text" id="cns-numero-hoja" required maxlength="24" placeholder="Ej: 000000001-2026 o 1"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] focus:bg-white text-sm font-mono font-bold text-[#4A3C31] focus:outline-none focus:border-[#B87352]">
+          </div>
+          <div>
+            <label for="cns-num-doc" class="block text-xs font-bold text-[#4A3C31] mb-1">N° de Documento del Consumidor *</label>
+            <input type="text" id="cns-num-doc" required maxlength="25" placeholder="DNI / CE / Pasaporte"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] focus:bg-white text-sm font-mono font-bold text-[#4A3C31] focus:outline-none focus:border-[#B87352]">
+          </div>
+        </div>
+        <div id="cns-error" class="hidden bg-red-50 border border-red-200 text-red-700 text-xs font-semibold rounded-xl px-4 py-2.5"></div>
+        <button type="submit" id="cns-submit-btn"
+          class="w-full sm:w-auto bg-[#B87352] hover:bg-[#A36244] text-white font-bold px-6 py-3 rounded-xl text-xs sm:text-sm transition-colors shadow-sm cursor-pointer">
+          Buscar Hoja de Reclamación
+        </button>
+      </form>
+
+      <div id="cns-result" class="hidden bg-white rounded-3xl border border-[#EBE5DE] p-5 sm:p-7 shadow-sm space-y-4"></div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-[#EBE5DE] bg-white/80 py-6 text-center text-xs text-[#8C7A6B]">
+    <div class="max-w-4xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>© 2026 Artesanitas Perú · Libro de Reclamaciones Virtual (Anexo I Indecopi)</span>
+      <a href="https://wa.me/51929938466?text=Hola!%20Tengo%20una%20consulta%20sobre%20atenci%C3%B3n%20al%20cliente."
+        target="_blank" rel="noreferrer" class="text-[#B87352] font-semibold hover:underline">
+        Atención al Cliente por WhatsApp: 929 938 466
+      </a>
+    </div>
+  </footer>
+
+  <script src="/js/lps-modal.js?v=20261126_s2"></script>
+  <script src="/js/libro-de-reclamaciones.js?v=20261208_s1"></script>
+</body>
+
+</html>

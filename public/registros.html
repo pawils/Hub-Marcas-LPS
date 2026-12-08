@@ -155,6 +155,11 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
         <span>Inscripciones Talleres</span>
       </button>
+      <button id="tab-btn-reclamaciones" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#8C7A6B] hover:text-[#4A3C31] transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 text-[#B87352]"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <span>Libro Reclamaciones</span>
+        <span id="badge-reclamaciones-count" class="hidden bg-red-600 text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold">0</span>
+      </button>
     </nav>
 
     <!-- Form cambiar contraseña -->
@@ -1626,6 +1631,132 @@
         <div id="productos-estaticos-lista" class="bg-white rounded-2xl border border-[#EBE5DE] divide-y divide-[#F1EDE7]"></div>
       </div>
     </div>
+
+    <!-- Tab: Libro de Reclamaciones Virtual (Indecopi) -->
+    <div id="tab-reclamaciones" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-serif text-xl font-bold text-[#4A3C31]">Libro de Reclamaciones Virtual (Indecopi)</h2>
+          <p class="text-xs text-[#8C7A6B]">Control legal Anexo I · Plazo máximo de respuesta: 15 días hábiles improrrogables (Ley N° 31435).</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="/libro-de-reclamaciones" target="_blank" rel="noreferrer"
+            class="px-4 py-2 rounded-xl border border-[#D5C9BD] bg-white hover:bg-[#F9F6F0] text-xs font-bold text-[#4A3C31] inline-flex items-center gap-1.5">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5 text-[#B87352]"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            <span>Abrir Libro Público</span>
+          </a>
+          <button type="button" id="btn-rec-export-xlsx"
+            class="px-4 py-2 rounded-xl bg-[#4A3C31] hover:bg-[#322821] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Exportar Excel Indecopi</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white rounded-2xl border border-[#EBE5DE] p-4">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-[#8C7A6B] block">Total Hojas</span>
+          <span id="rec-kpi-total" class="text-2xl font-extrabold text-[#4A3C31] block mt-1">0</span>
+        </div>
+        <div class="bg-white rounded-2xl border border-[#EBE5DE] p-4">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-[#B87352] block">Pendientes / En Revisión</span>
+          <span id="rec-kpi-pendientes" class="text-2xl font-extrabold text-[#B87352] block mt-1">0</span>
+        </div>
+        <div class="bg-white rounded-2xl border border-[#EBE5DE] p-4">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-red-600 block">Por Vencer (≤ 5 d.h.)</span>
+          <span id="rec-kpi-vencer" class="text-2xl font-extrabold text-red-600 block mt-1">0</span>
+        </div>
+        <div class="bg-white rounded-2xl border border-[#EBE5DE] p-4">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-[#008f6b] block">Respondidas</span>
+          <span id="rec-kpi-respondidos" class="text-2xl font-extrabold text-[#008f6b] block mt-1">0</span>
+        </div>
+      </div>
+
+      <!-- Configuración Fiscal del Proveedor -->
+      <form id="form-rec-config-fiscal" class="bg-white rounded-2xl border border-[#EBE5DE] p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-[#4A3C31]">Datos Fiscales del Proveedor (Cabecera Oficial Anexo I)</h3>
+            <p class="text-[11px] text-[#8C7A6B]">Estos datos aparecen automáticamente en cada Hoja de Reclamación y constancia PDF.</p>
+          </div>
+          <span id="rec-ruc-alert" class="hidden text-[11px] font-bold text-amber-800 bg-amber-100 px-3 py-1 rounded-full">
+            Falta registrar el RUC (11 dígitos) para la cabecera oficial
+          </span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label for="rec-cfg-razon" class="block text-[11px] font-bold text-[#4A3C31] mb-1">Razón Social / Titular *</label>
+            <input type="text" id="rec-cfg-razon" required maxlength="180"
+              class="w-full px-3 py-2 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] focus:bg-white text-xs font-semibold">
+          </div>
+          <div>
+            <label for="rec-cfg-ruc" class="block text-[11px] font-bold text-[#4A3C31] mb-1">RUC (11 dígitos)</label>
+            <input type="text" id="rec-cfg-ruc" maxlength="11" placeholder="Ej: 10XXXXXXXXX o 20XXXXXXXXX"
+              class="w-full px-3 py-2 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] focus:bg-white text-xs font-mono font-bold">
+          </div>
+          <div>
+            <label for="rec-cfg-direccion" class="block text-[11px] font-bold text-[#4A3C31] mb-1">Domicilio / Establecimiento *</label>
+            <input type="text" id="rec-cfg-direccion" required maxlength="240"
+              class="w-full px-3 py-2 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] focus:bg-white text-xs">
+          </div>
+          <div>
+            <label for="rec-cfg-email" class="block text-[11px] font-bold text-[#4A3C31] mb-1">Correo de Notificación</label>
+            <input type="email" id="rec-cfg-email" maxlength="150"
+              class="w-full px-3 py-2 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] focus:bg-white text-xs">
+          </div>
+        </div>
+        <div class="flex justify-end">
+          <button type="submit" id="btn-rec-cfg-guardar"
+            class="px-4 py-2 rounded-xl bg-[#B87352] hover:bg-[#A36244] text-white text-xs font-bold cursor-pointer">
+            Guardar Datos del Proveedor
+          </button>
+        </div>
+      </form>
+
+      <!-- Filtros y Tabla -->
+      <div class="flex flex-wrap gap-3 items-end">
+        <div class="flex-1 min-w-[220px]">
+          <label for="filtro-reclamacion-search" class="block text-xs font-medium text-[#8C7A6B] mb-1">Buscar hoja o cliente</label>
+          <input type="text" id="filtro-reclamacion-search" placeholder="N° Hoja, DNI, nombre, correo o pedido DAP-..."
+            class="w-full px-3 py-2 rounded-xl border border-[#D5C9BD] bg-white text-xs focus:outline-none focus:border-[#B87352]">
+        </div>
+        <div>
+          <label for="filtro-reclamacion-estado" class="block text-xs font-medium text-[#8C7A6B] mb-1">Estado</label>
+          <select id="filtro-reclamacion-estado" class="px-3 py-2 rounded-xl border border-[#D5C9BD] bg-white text-xs">
+            <option value="">Todos</option>
+            <option value="pendiente">Pendiente</option>
+            <option value="en_proceso">En revisión</option>
+            <option value="respondido">Respondido</option>
+          </select>
+        </div>
+        <div>
+          <label for="filtro-reclamacion-tipo" class="block text-xs font-medium text-[#8C7A6B] mb-1">Tipo</label>
+          <select id="filtro-reclamacion-tipo" class="px-3 py-2 rounded-xl border border-[#D5C9BD] bg-white text-xs">
+            <option value="">Todos</option>
+            <option value="reclamo">Reclamo</option>
+            <option value="queja">Queja</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="artesanitas-table-wrap bg-white rounded-2xl border border-[#EBE5DE] overflow-x-auto">
+        <table class="artesanitas-table w-full text-sm">
+          <thead>
+            <tr class="border-b border-[#EBE5DE] text-left text-xs uppercase text-[#8C7A6B]">
+              <th class="px-4 py-3 font-semibold">Hoja / Fecha</th>
+              <th class="px-4 py-3 font-semibold">Consumidor</th>
+              <th class="px-4 py-3 font-semibold">Tipo / Bien</th>
+              <th class="px-4 py-3 font-semibold">Plazo Legal</th>
+              <th class="px-4 py-3 font-semibold">Estado</th>
+              <th class="px-4 py-3 font-semibold text-right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="reclamaciones-tbody"></tbody>
+        </table>
+        <p id="reclamaciones-empty" class="hidden text-center text-xs text-[#8C7A6B] py-10">Aún no hay hojas registradas en el Libro de Reclamaciones Virtual.</p>
+      </div>
+    </div>
   </div>
 
   <!-- Modal: Actualizar monto pagado (Ultra Premium) -->
@@ -2051,13 +2182,94 @@
     </div>
   </div>
 
+  <!-- Modal Detalle y Respuesta Formal de Hoja de Reclamación (Indecopi) -->
+  <div id="modal-reclamacion-respuesta" class="hidden fixed inset-0 z-50 bg-[#2A211A]/60 backdrop-blur-xs overflow-y-auto p-4 sm:p-6">
+    <div class="min-h-full flex items-center justify-center">
+      <div class="bg-[#F9F6F0] w-full max-w-2xl rounded-3xl shadow-2xl border border-[#EBE5DE] overflow-hidden">
+        <div class="bg-white px-6 py-4 border-b border-[#EBE5DE] flex items-center justify-between gap-3">
+          <div>
+            <span id="mr-numero-hoja" class="inline-flex bg-[#4A3C31] text-white font-mono font-bold text-[11px] px-2.5 py-0.5 rounded-md">N° 000000001-2026</span>
+            <h3 id="mr-consumidor" class="font-serif text-lg font-bold text-[#4A3C31] mt-1">Consumidor</h3>
+            <p id="mr-consumidor-meta" class="text-[11px] text-[#8C7A6B]"></p>
+          </div>
+          <button type="button" id="btn-mr-cerrar" aria-label="Cerrar modal"
+            class="w-8 h-8 rounded-full bg-[#F9F6F0] hover:bg-[#EBE5DE] text-[#4A3C31] flex items-center justify-center cursor-pointer shrink-0">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="w-4 h-4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <form id="form-mr-respuesta" class="p-6 space-y-4">
+          <input type="hidden" id="mr-id" value="">
+
+          <div class="bg-white rounded-2xl border border-[#EBE5DE] p-4 space-y-2 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="mr-tipo-reg" class="font-extrabold uppercase text-[#B87352]">RECLAMO</span>
+              <span id="mr-plazo" class="font-bold text-[#4A3C31]">Límite: --/--/----</span>
+            </div>
+            <p><strong>Domicilio:</strong> <span id="mr-domicilio"></span></p>
+            <p><strong>Bien contratado:</strong> <span id="mr-bien"></span></p>
+            <p><strong>Detalle del caso:</strong> <span id="mr-detalle" class="whitespace-pre-line"></span></p>
+            <p><strong>Pedido del consumidor:</strong> <span id="mr-pedido" class="whitespace-pre-line"></span></p>
+            <div id="mr-evidencia-box" class="hidden pt-2">
+              <span class="block font-bold text-[#4A3C31] mb-1">Evidencia adjunta por el consumidor:</span>
+              <img id="mr-evidencia-img" src="" alt="Evidencia del consumidor" class="max-h-52 rounded-xl border border-[#EBE5DE] object-contain bg-[#F9F6F0]">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="mr-estado" class="block text-xs font-bold text-[#4A3C31] mb-1">Estado</label>
+              <select id="mr-estado" class="w-full px-3 py-2.5 rounded-xl border border-[#D5C9BD] bg-white text-xs font-bold text-[#4A3C31]">
+                <option value="en_proceso">En revisión</option>
+                <option value="respondido">Respondido (Final)</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2 flex flex-wrap items-end gap-2">
+              <button type="button" id="btn-mr-pdf" class="px-3 py-2 rounded-xl border border-[#D5C9BD] bg-white hover:bg-[#EBE5DE] text-xs font-bold text-[#4A3C31] cursor-pointer">
+                Imprimir Hoja Oficial PDF
+              </button>
+              <button type="button" id="btn-mr-mailto" class="px-3 py-2 rounded-xl border border-[#D5C9BD] bg-white hover:bg-[#EBE5DE] text-xs font-bold text-[#4A3C31] cursor-pointer">
+                Enviar por Correo (Mail)
+              </button>
+              <a id="btn-mr-whatsapp" href="#" target="_blank" rel="noreferrer"
+                class="px-3 py-2 rounded-xl bg-[#008f6b] hover:bg-[#007759] text-white text-xs font-bold">
+                WhatsApp
+              </a>
+            </div>
+          </div>
+
+          <div>
+            <label for="mr-respuesta" class="block text-xs font-bold text-[#4A3C31] mb-1">
+              Observaciones y Acciones Adoptadas por el Proveedor (Sección 5 Anexo I)
+            </label>
+            <textarea id="mr-respuesta" rows="4" maxlength="4000"
+              placeholder="Redacta aquí la respuesta formal clara y cordial dirigida al consumidor (solución, fechas, reembolso o acuerdo)..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-[#D5C9BD] bg-white text-xs text-[#4A3C31] leading-relaxed focus:outline-none focus:border-[#007A78]"></textarea>
+          </div>
+
+          <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-[#EBE5DE]">
+            <button type="button" id="btn-mr-cancelar"
+              class="px-4 py-2.5 rounded-xl border border-[#D5C9BD] bg-white hover:bg-[#EBE5DE] text-xs font-bold text-[#4A3C31] cursor-pointer">
+              Cerrar
+            </button>
+            <button type="submit" id="btn-mr-guardar"
+              class="px-5 py-2.5 rounded-xl bg-[#007A78] hover:bg-[#00635D] text-white text-xs font-bold transition-colors shadow-sm cursor-pointer">
+              Guardar Respuesta Formal
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- Script modular externo al final del DOM para inicializar todos los modales -->
   <script src="/js/lps-modal.js?v=20261126_s2"></script>
-  <script src="/js/erp/erp-core.js?v=20261201_s1"></script>
+  <script src="/js/erp/erp-core.js?v=20261208_s1"></script>
   <script src="/js/erp/fin-bi.module.js?v=20261126_s1"></script>
   <script src="/js/erp/wms-scanner.module.js?v=20261126_s1"></script>
   <script src="/js/erp/pim-ai.module.js?v=20261202_s1"></script>
-  <script src="/js/registros.js?v=20261204_s3"></script>
+  <script src="/js/erp/reclamaciones.module.js?v=20261208_s1"></script>
+  <script src="/js/registros.js?v=20261208_s1"></script>
 </body>
 
 </html>
