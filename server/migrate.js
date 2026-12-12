@@ -173,7 +173,7 @@ async function runMigrations() {
         monto_reserva NUMERIC(10, 2) NOT NULL DEFAULT 30.00,
         costo_envio NUMERIC(10, 2) NOT NULL DEFAULT 10.00,
         tipo_entrega VARCHAR(50) NOT NULL DEFAULT 'provincia',
-        fecha_entrega DATE NOT NULL DEFAULT '2026-12-12',
+        fecha_entrega DATE NOT NULL DEFAULT '2026-12-16',
         nombre VARCHAR(150),
         dni VARCHAR(20),
         whatsapp VARCHAR(25),
@@ -502,7 +502,7 @@ async function runMigrations() {
       await pool.query(
         `UPDATE negocio_productos
          SET vender_sin_stock = TRUE,
-             fecha_entrega_estimada = COALESCE(fecha_entrega_estimada, '2026-12-12')
+             fecha_entrega_estimada = COALESCE(fecha_entrega_estimada, '2026-12-16')
          WHERE negocio_id = $1 AND politica_sin_stock = 'preventa' AND vender_sin_stock = FALSE`,
         [artId]
       ).catch(() => {});
@@ -621,6 +621,34 @@ async function runMigrations() {
          WHERE id = $1`,
         [artId]
       );
+
+      // Migración única idempotente: actualizar fecha oficial de entrega para el miércoles 16 de diciembre 2026
+      const { rows: migFecha16 } = await pool.query(
+        `INSERT INTO negocio_migraciones_aplicadas (clave)
+         VALUES ('update_fecha_entrega_2026_12_16_v1')
+         ON CONFLICT (clave) DO NOTHING
+         RETURNING clave`
+      );
+      if (migFecha16.length > 0) {
+        await pool.query(
+          `ALTER TABLE negocio_pedidos ALTER COLUMN fecha_entrega SET DEFAULT '2026-12-16'`
+        ).catch(() => {});
+        await pool.query(
+          `UPDATE negocio_pedidos
+           SET fecha_entrega = '2026-12-16', updated_at = NOW()
+           WHERE negocio_id = $1
+             AND (fecha_entrega IS NULL OR fecha_entrega < '2026-12-16')
+             AND LOWER(COALESCE(estado_pedido, '')) NOT IN ('entregado', 'cancelado')`,
+          [artId]
+        );
+        await pool.query(
+          `UPDATE negocio_productos
+           SET fecha_entrega_estimada = '2026-12-16'
+           WHERE negocio_id = $1
+             AND (fecha_entrega_estimada IN ('2026-12-10', '2026-12-12') OR (vender_sin_stock = TRUE AND fecha_entrega_estimada IS NULL))`,
+          [artId]
+        );
+      }
     }
 
     await syncFromOldDatabase();

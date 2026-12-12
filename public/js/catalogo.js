@@ -335,7 +335,7 @@ initSlider('slider-taza-navidad');
 
     var fechaPillTxt = prod.fecha_entrega_estimada
       ? ('Entrega ' + escapeHtml(formatFechaEntregaCorta(prod.fecha_entrega_estimada)))
-      : 'Desde 12 Dic';
+      : 'Entrega 16 Dic';
     var pillsHtml = prod.agotado
       ? '<span class="inline-block bg-[#EBE5DE] text-[#4A3C31] border border-[#C7B9AA] text-[11px] font-bold px-2.5 py-0.5 rounded">Agotado · No disponible para pedido</span>'
       : (isRes
