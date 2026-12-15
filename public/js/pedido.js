@@ -432,7 +432,12 @@
 
   function guardarCarritoLocalStorage() {
     try {
-      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(itemsReserva));
+      const raw = localStorage.getItem(CART_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      const directItems = Array.isArray(parsed)
+        ? parsed.filter(item => item && item.slug && Number(item.cantidad) > 0 && item.modalidad === 'compra_directa')
+        : [];
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify([...directItems, ...itemsReserva]));
     } catch (e) {}
   }
 

@@ -65,8 +65,43 @@
 
   function saveCart(items) {
     try {
-      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+      var raw = localStorage.getItem(CART_STORAGE_KEY);
+      var parsed = raw ? JSON.parse(raw) : [];
+      var reservaItems = Array.isArray(parsed)
+        ? parsed.filter(function (i) { return i && i.slug && Number(i.cantidad) > 0 && i.modalidad === 'reserva'; })
+        : [];
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(reservaItems.concat(items)));
     } catch (e) {}
+  }
+
+  function getMaxQty(slug) {
+    var c = CATALOGO_BASE[slug];
+    if (c && !c.vender_sin_stock && typeof c.stock_actual === 'number' && c.stock_actual > 0) {
+      return c.stock_actual;
+    }
+    return 50;
+  }
+
+  var toastTimer = null;
+  function showCheckoutToast(msg, isWarn) {
+    var toast = document.getElementById('chk-toast');
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg pointer-events-none transition-opacity ' +
+      (isWarn ? 'bg-[#B87352]' : 'bg-[#333c48]');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toast.classList.add('hidden');
+    }, 2200);
+  }
+
+  function getCatalogCategory(p) {
+    if (!p) return 'tazas';
+    var slug = String(p.slug || '').toLowerCase();
+    var text = slug + ' ' + String(p.nombre || '') + ' ' + String(p.linea || '') + ' ' + String(p.coleccion || '');
+    if (slug.indexOf('rapunzel') !== -1 || /rapunzel/i.test(p.coleccion || '')) return 'rapunzel';
+    if (/maceta|adorno|elefant|jarron|corazon-de-ceramica|pintar/i.test(text)) return 'decoracion';
+    return 'tazas';
   }
 
   var cartItems = loadCart();
@@ -137,11 +172,20 @@
 
     if (cartItems.length === 0) {
       listEl.innerHTML =
-        '<div class="text-center py-8 px-4 bg-[#F9F6F0] rounded-2xl border border-dashed border-[#D5C9BD] space-y-2">' +
+        '<div class="text-center py-8 px-4 bg-[#F9F6F0] rounded-2xl border border-dashed border-[#D5C9BD] space-y-2.5">' +
         '<p class="text-sm font-bold text-[#333c48]">Tu carro de compras está vacío</p>' +
-        '<p class="text-xs text-[#8C7A6B]">Selecciona una pieza en el selector de abajo o vuelve al catálogo para agregar productos.</p>' +
-        '<a href="/#catalogo" class="inline-block mt-2 bg-[#333c48] text-white text-xs font-bold px-4 py-2 rounded-full">Ver Catálogo</a>' +
+        '<p class="text-xs text-[#8C7A6B]">Explora nuestras piezas con fotos abajo para sumar productos a tu compra.</p>' +
+        '<button type="button" id="chk-empty-explore-btn" class="inline-block mt-1 bg-[#333c48] hover:bg-[#1e242b] text-white text-xs font-bold px-4 py-2 rounded-full cursor-pointer transition-colors">Explorar Piezas Disponibles</button>' +
         '</div>';
+      var emptyBtn = document.getElementById('chk-empty-explore-btn');
+      if (emptyBtn) {
+        emptyBtn.addEventListener('click', function () {
+          var opener = document.getElementById('chk-open-catalog-btn');
+          if (opener) opener.click();
+        });
+      }
+      renderUpsellRail();
+      if (typeof renderCatalogModalIfOpen === 'function') renderCatalogModalIfOpen();
       return;
     }
 
@@ -206,19 +250,207 @@
         });
       } catch (e) {}
     }
+
+    renderUpsellRail();
+    if (typeof renderCatalogModalIfOpen === 'function') renderCatalogModalIfOpen();
   }
 
-  function addOrIncrementProduct(prod, qty) {
+  var catalogFilter = 'all';
+  var catalogSearch = '';
+
+  function getSortedAvailableCatalog() {
+    var keys = Object.keys(CATALOGO_BASE).filter(function (slug) {
+      return CATALOGO_BASE[slug] && !CATALOGO_BASE[slug].agotado;
+    });
+    var hasRapunzelInCart = cartItems.some(function (i) { return i.slug && i.slug.indexOf('rapunzel') !== -1; });
+    keys.sort(function (a, b) {
+      var pa = CATALOGO_BASE[a];
+      var pb = CATALOGO_BASE[b];
+      var rankA = (typeof pa.stock_actual === 'number' && pa.stock_actual <= 0) ? 1 : 0;
+      var rankB = (typeof pb.stock_actual === 'number' && pb.stock_actual <= 0) ? 1 : 0;
+      if (hasRapunzelInCart) {
+        if (getCatalogCategory(pa) === 'rapunzel' && rankA === 0) rankA = -1;
+        if (getCatalogCategory(pb) === 'rapunzel' && rankB === 0) rankB = -1;
+      }
+      if (rankA !== rankB) return rankA - rankB;
+      return String(pa.nombre || '').localeCompare(String(pb.nombre || ''));
+    });
+    return keys.map(function (k) { return CATALOGO_BASE[k]; });
+  }
+
+  function renderUpsellRail() {
+    var upsellEl = document.getElementById('chk-upsell-list');
+    var totalCountEl = document.getElementById('chk-catalog-total-count');
+    var allAvailable = getSortedAvailableCatalog();
+    if (totalCountEl) totalCountEl.textContent = String(allAvailable.length);
+    if (!upsellEl) return;
+
+    var recs = allAvailable.filter(function (p) {
+      return !cartItems.some(function (ci) { return ci.slug === p.slug; });
+    }).slice(0, 8);
+
+    if (recs.length === 0) {
+      upsellEl.innerHTML =
+        '<div class="w-full text-[11px] text-[#8C7A6B] bg-white rounded-xl border border-[#EBE5DE] px-3 py-2.5 text-center">' +
+        '¡Excelente elección! Explora todas las piezas del taller con el botón de abajo.' +
+        '</div>';
+      return;
+    }
+
+    upsellEl.innerHTML = recs.map(function (p) {
+      var slugAttr = escapeHtml(p.slug);
+      var stockText = (typeof p.stock_actual === 'number' && p.stock_actual > 0)
+        ? (p.stock_actual + ' en stock')
+        : ((p.stock_actual === 0 && p.vender_sin_stock) ? 'A pedido' : 'Disponible');
+      var stockCls = (typeof p.stock_actual === 'number' && p.stock_actual === 0 && p.vender_sin_stock)
+        ? 'text-[#B87352]'
+        : 'text-[#137333]';
+      return '' +
+        '<div class="snap-start shrink-0 w-44 sm:w-48 bg-white rounded-2xl border border-[#EBE5DE] p-2.5 flex flex-col justify-between gap-2 shadow-2xs hover:border-[#B87352] transition-all">' +
+        '<div class="flex items-start gap-2.5 min-w-0">' +
+        '<img src="' + escapeHtml(p.imagen || '/imagenes/Artesanitas/logo_artesanitas.peru.jpg') + '" alt="' + escapeHtml(p.nombre) + '" loading="lazy" onerror="this.onerror=null;this.src=\'/imagenes/Artesanitas/logo_artesanitas.peru.jpg\';" class="w-12 h-12 rounded-xl object-cover border border-[#EBE5DE] bg-[#F9F6F0] shrink-0">' +
+        '<div class="min-w-0 flex-1">' +
+        '<div class="text-[11px] font-bold text-[#333c48] leading-snug break-words">' + escapeHtml(p.nombre) + '</div>' +
+        '<div class="text-xs font-extrabold text-[#B87352] mt-0.5">S/ ' + Number(p.precio || 0).toFixed(2) + '</div>' +
+        '<div class="text-[10px] font-bold ' + stockCls + '">' + stockText + '</div>' +
+        '</div>' +
+        '</div>' +
+        '<button type="button" data-upsell-add="' + slugAttr + '" class="w-full py-1.5 rounded-xl bg-[#333c48] hover:bg-[#1e242b] text-white text-[11px] font-bold cursor-pointer transition-colors">+ Agregar</button>' +
+        '</div>';
+    }).join('');
+
+    upsellEl.querySelectorAll('[data-upsell-add]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var s = btn.getAttribute('data-upsell-add');
+        if (s && CATALOGO_BASE[s]) {
+          addOrIncrementProduct(CATALOGO_BASE[s], 1, true);
+        }
+      });
+    });
+  }
+
+  function renderCatalogModal() {
+    var gridEl = document.getElementById('chk-catalog-grid');
+    var modalCountEl = document.getElementById('chk-modal-cart-count');
+    var modalSubEl = document.getElementById('chk-modal-cart-subtotal');
+
+    var totalQty = cartItems.reduce(function (s, i) { return s + Number(i.cantidad || 1); }, 0);
+    var subtotal = cartItems.reduce(function (s, i) { return s + (Number(i.precio || 0) * Number(i.cantidad || 1)); }, 0);
+    if (modalCountEl) modalCountEl.textContent = totalQty + ' ' + (totalQty === 1 ? 'pieza en tu carro' : 'piezas en tu carro');
+    if (modalSubEl) modalSubEl.textContent = 'Subtotal: S/ ' + subtotal.toFixed(2);
+    if (!gridEl) return;
+
+    var q = catalogSearch.trim().toLowerCase();
+    var filtered = getSortedAvailableCatalog().filter(function (p) {
+      if (catalogFilter === 'stock') {
+        if (typeof p.stock_actual === 'number' && p.stock_actual <= 0) return false;
+      } else if (catalogFilter !== 'all') {
+        if (getCatalogCategory(p) !== catalogFilter) return false;
+      }
+      if (q) {
+        var hay = (String(p.nombre || '') + ' ' + String(p.slug || '') + ' ' + String(p.sku || '') + ' ' + String(p.coleccion || '')).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      gridEl.innerHTML =
+        '<div class="col-span-2 sm:col-span-3 text-center py-12 px-4 bg-white rounded-2xl border border-dashed border-[#D5C9BD] space-y-2">' +
+        '<p class="text-sm font-bold text-[#333c48]">No encontramos piezas con ese filtro</p>' +
+        '<p class="text-xs text-[#8C7A6B]">Prueba limpiando el buscador o seleccionando "Todos".</p>' +
+        '</div>';
+      return;
+    }
+
+    gridEl.innerHTML = filtered.map(function (p) {
+      var slugAttr = escapeHtml(p.slug);
+      var cartMatch = null;
+      for (var i = 0; i < cartItems.length; i++) {
+        if (cartItems[i].slug === p.slug) { cartMatch = cartItems[i]; break; }
+      }
+      var qtyInCart = cartMatch ? Number(cartMatch.cantidad || 0) : 0;
+      var stockBadge = (typeof p.stock_actual === 'number' && p.stock_actual > 0)
+        ? '<span class="bg-[#e6f4ea] text-[#137333] text-[9px] font-extrabold px-2 py-0.5 rounded-full shadow-2xs">En stock · ' + p.stock_actual + '</span>'
+        : ((p.stock_actual === 0 && p.vender_sin_stock)
+          ? '<span class="bg-[#F4EDE4] text-[#8F5337] text-[9px] font-extrabold px-2 py-0.5 rounded-full shadow-2xs">A pedido</span>'
+          : '<span class="bg-white/95 text-[#333c48] text-[9px] font-extrabold px-2 py-0.5 rounded-full shadow-2xs">Disponible</span>');
+
+      var actionHtml = qtyInCart > 0
+        ? '<div class="w-full flex items-center justify-between bg-[#F9F6F0] border border-[#333c48] rounded-xl p-1">' +
+          '<button type="button" data-cat-step="' + slugAttr + '" data-delta="-1" class="w-7 h-7 rounded-lg bg-white hover:bg-[#333c48] hover:text-white text-[#333c48] font-bold text-xs flex items-center justify-center cursor-pointer transition-colors">−</button>' +
+          '<span class="text-[11px] font-extrabold text-[#333c48] px-1">' + qtyInCart + ' en carro</span>' +
+          '<button type="button" data-cat-step="' + slugAttr + '" data-delta="1" class="w-7 h-7 rounded-lg bg-white hover:bg-[#333c48] hover:text-white text-[#333c48] font-bold text-xs flex items-center justify-center cursor-pointer transition-colors">+</button>' +
+          '</div>'
+        : '<button type="button" data-cat-add="' + slugAttr + '" class="w-full py-2 rounded-xl bg-[#333c48] hover:bg-[#1e242b] text-white text-[11px] font-bold cursor-pointer transition-colors">+ Agregar al carro</button>';
+
+      return '' +
+        '<div class="bg-white rounded-2xl border ' + (qtyInCart > 0 ? 'border-[#333c48] ring-1 ring-[#333c48]/20' : 'border-[#EBE5DE]') + ' p-2.5 flex flex-col justify-between gap-2.5 shadow-2xs">' +
+        '<div class="space-y-2">' +
+        '<div class="relative aspect-square rounded-xl overflow-hidden bg-[#F9F6F0] border border-[#EBE5DE]">' +
+        '<img src="' + escapeHtml(p.imagen || '/imagenes/Artesanitas/logo_artesanitas.peru.jpg') + '" alt="' + escapeHtml(p.nombre) + '" loading="lazy" onerror="this.onerror=null;this.src=\'/imagenes/Artesanitas/logo_artesanitas.peru.jpg\';" class="w-full h-full object-cover">' +
+        '<div class="absolute top-1.5 left-1.5">' + stockBadge + '</div>' +
+        (qtyInCart > 0 ? '<div class="absolute top-1.5 right-1.5 bg-[#333c48] text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded-full">' + qtyInCart + '</div>' : '') +
+        '</div>' +
+        '<div>' +
+        '<h4 class="text-xs font-bold text-[#333c48] leading-snug break-words">' + escapeHtml(p.nombre) + '</h4>' +
+        '<div class="flex items-baseline gap-1.5 mt-1">' +
+        '<span class="text-sm font-extrabold text-[#B87352]">S/ ' + Number(p.precio || 0).toFixed(2) + '</span>' +
+        (p.has_promo && p.precio_regular ? '<span class="text-[10px] line-through text-[#8C7A6B]">S/ ' + Number(p.precio_regular).toFixed(2) + '</span>' : '') +
+        '</div>' +
+        (p.sku ? '<span class="text-[10px] font-mono text-[#8C7A6B] block">SKU ' + escapeHtml(p.sku) + '</span>' : '') +
+        '</div>' +
+        '</div>' +
+        actionHtml +
+        '</div>';
+    }).join('');
+
+    gridEl.querySelectorAll('[data-cat-add]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var s = btn.getAttribute('data-cat-add');
+        if (s && CATALOGO_BASE[s]) {
+          addOrIncrementProduct(CATALOGO_BASE[s], 1, true);
+        }
+      });
+    });
+    gridEl.querySelectorAll('[data-cat-step]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var s = btn.getAttribute('data-cat-step');
+        var d = parseInt(btn.getAttribute('data-delta'), 10);
+        if (s && !isNaN(d)) {
+          changeItemQty(s, d);
+        }
+      });
+    });
+  }
+
+  function renderCatalogModalIfOpen() {
+    var modal = document.getElementById('chk-catalog-modal');
+    if (modal && !modal.classList.contains('hidden')) {
+      renderCatalogModal();
+    }
+  }
+
+  function addOrIncrementProduct(prod, qty, notify) {
     if (!prod || !prod.slug) return;
+    var maxQty = getMaxQty(prod.slug);
     var idx = -1;
     for (var i = 0; i < cartItems.length; i++) {
       if (cartItems[i].slug === prod.slug) { idx = i; break; }
     }
     if (idx > -1) {
-      cartItems[idx].cantidad = Math.min(50, Number(cartItems[idx].cantidad || 1) + (qty || 1));
+      var nextQty = Number(cartItems[idx].cantidad || 1) + (qty || 1);
+      if (nextQty > maxQty) {
+        cartItems[idx].cantidad = maxQty;
+        showCheckoutToast('Stock máximo disponible alcanzado (' + maxQty + ' unid.)', true);
+      } else {
+        cartItems[idx].cantidad = nextQty;
+        if (notify) showCheckoutToast('✓ Agregado a tu carro: ' + prod.nombre);
+      }
       cartItems[idx].modalidad = 'compra_directa';
       cartItems[idx].reserva = Number(prod.precio);
     } else {
+      var initialQty = Math.min(maxQty, qty || 1);
       cartItems.push({
         slug: prod.slug,
         sku: prod.sku || '1001',
@@ -226,20 +458,27 @@
         precio: Number(prod.precio),
         reserva: Number(prod.precio),
         modalidad: 'compra_directa',
-        cantidad: qty || 1,
+        cantidad: initialQty,
         imagen: prod.imagen || '/imagenes/Artesanitas/logo_artesanitas.peru.jpg'
       });
+      if (notify) showCheckoutToast('✓ Agregado a tu carro: ' + prod.nombre);
     }
     saveCart(cartItems);
     renderCheckoutCart();
   }
 
   function changeItemQty(slug, delta) {
+    var maxQty = getMaxQty(slug);
     for (var i = 0; i < cartItems.length; i++) {
       if (cartItems[i].slug === slug) {
-        cartItems[i].cantidad = Number(cartItems[i].cantidad || 1) + delta;
-        if (cartItems[i].cantidad <= 0) {
+        var next = Number(cartItems[i].cantidad || 1) + delta;
+        if (next <= 0) {
           cartItems.splice(i, 1);
+        } else if (next > maxQty) {
+          cartItems[i].cantidad = maxQty;
+          showCheckoutToast('Stock máximo disponible alcanzado (' + maxQty + ' unid.)', true);
+        } else {
+          cartItems[i].cantidad = next;
         }
         break;
       }
@@ -354,23 +593,59 @@
 
   // ── Inicialización DOM ──
   document.addEventListener('DOMContentLoaded', function () {
-    // 1. Poblar selector rápido de catálogo
-    var quickSelect = document.getElementById('chk-quick-add-select');
-    var quickBtn = document.getElementById('chk-quick-add-btn');
+    // 1. Explorador Visual del Catálogo en Checkout
+    var catalogModal = document.getElementById('chk-catalog-modal');
+    var catalogSearchInput = document.getElementById('chk-catalog-search');
 
-    function populateQuickAdd() {
-      if (!quickSelect) return;
-      quickSelect.innerHTML = '<option value="">— Selecciona una pieza para agregar al carro —</option>';
-      Object.keys(CATALOGO_BASE).forEach(function (slug) {
-        var p = CATALOGO_BASE[slug];
-        if (p.agotado) return;
-        var opt = document.createElement('option');
-        opt.value = p.slug;
-        opt.textContent = p.nombre + ' — S/ ' + Number(p.precio).toFixed(2) + (p.sku ? ' (SKU ' + p.sku + ')' : '');
-        quickSelect.appendChild(opt);
+    function openCatalogModal() {
+      if (!catalogModal) return;
+      renderCatalogModal();
+      catalogModal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeCatalogModal() {
+      if (!catalogModal) return;
+      catalogModal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    ['chk-open-catalog-btn', 'chk-open-catalog-top', 'chk-header-explore-btn'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('click', openCatalogModal);
+    });
+    ['chk-close-catalog-modal', 'chk-modal-done-btn'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('click', closeCatalogModal);
+    });
+    if (catalogModal) {
+      catalogModal.addEventListener('click', function (ev) {
+        if (ev.target === catalogModal) closeCatalogModal();
       });
     }
-    populateQuickAdd();
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && catalogModal && !catalogModal.classList.contains('hidden')) {
+        closeCatalogModal();
+      }
+    });
+    if (catalogSearchInput) {
+      catalogSearchInput.addEventListener('input', function () {
+        catalogSearch = catalogSearchInput.value || '';
+        renderCatalogModal();
+      });
+    }
+    document.querySelectorAll('.chk-filter-pill').forEach(function (pill) {
+      pill.addEventListener('click', function () {
+        catalogFilter = pill.getAttribute('data-cat-filter') || 'all';
+        document.querySelectorAll('.chk-filter-pill').forEach(function (other) {
+          var active = other === pill;
+          other.className = 'chk-filter-pill shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold cursor-pointer transition-colors ' +
+            (active ? 'bg-[#333c48] text-white' : 'bg-white text-[#4A3C31] border border-[#D5C9BD] hover:border-[#333c48]');
+        });
+        renderCatalogModal();
+      });
+    });
+    renderUpsellRail();
 
     // Sincronizar con productos dinámicos de la BD
     fetch('/api/negocios/' + NEGOCIO + '/productos')
@@ -379,12 +654,18 @@
         var prods = (data && data.productos) || [];
         prods.forEach(function (p) {
           if (!p || !p.slug) return;
-          var pr = (p.precio_oferta && Number(p.precio_oferta) > 0 && Number(p.precio_oferta) < Number(p.precio)) ? Number(p.precio_oferta) : Number(p.precio);
+          var hasPromo = Boolean(p.precio_oferta && Number(p.precio_oferta) > 0 && Number(p.precio_oferta) < Number(p.precio));
+          var pr = hasPromo ? Number(p.precio_oferta) : Number(p.precio);
           CATALOGO_BASE[p.slug] = {
             slug: p.slug,
             sku: p.sku || '1001',
             nombre: p.nombre,
             precio: pr,
+            precio_regular: Number(p.precio || pr),
+            has_promo: hasPromo,
+            coleccion: p.coleccion || '',
+            linea: p.linea || '',
+            vender_sin_stock: p.vender_sin_stock === true,
             stock_actual: Number(p.stock_actual || 0),
             agotado: Number(p.stock_actual || 0) <= 0 && p.vender_sin_stock !== true,
             imagen: (Array.isArray(p.imagenes) && p.imagenes[0]) || (CATALOGO_BASE[p.slug] && CATALOGO_BASE[p.slug].imagen) || '/imagenes/Artesanitas/logo_artesanitas.peru.jpg'
@@ -401,7 +682,6 @@
           }
         });
         saveCart(cartItems);
-        populateQuickAdd();
         renderCheckoutCart();
 
         // Si viene ?producto=slug en la URL y aún no está en el carro, agregarlo solo si tiene stock
@@ -424,16 +704,6 @@
       if (!already) {
         addOrIncrementProduct(CATALOGO_BASE[prodParam], 1);
       }
-    }
-
-    if (quickBtn && quickSelect) {
-      quickBtn.addEventListener('click', function () {
-        var val = quickSelect.value;
-        if (val && CATALOGO_BASE[val]) {
-          addOrIncrementProduct(CATALOGO_BASE[val], 1);
-          quickSelect.value = '';
-        }
-      });
     }
 
     // 2. Hidratar datos de cliente y escuchar cambios para disparar Lead
@@ -533,12 +803,35 @@
     var mpStatusParam = urlParamsMp.get('mp');
     var codigoMpParam = urlParamsMp.get('codigo');
 
-    // 4. Copiar teléfono Plin
+    // 4. Switcher QR Yape / Plin y botón copiar número oficial
+    var btnQrYape = document.getElementById('chk-qr-tab-yape');
+    var btnQrPlin = document.getElementById('chk-qr-tab-plin');
+    var qrImgEl = document.getElementById('chk-qr-img');
+    function setQrMode(mode) {
+      var isPlin = mode === 'plin';
+      if (qrImgEl) {
+        qrImgEl.src = isPlin
+          ? '/imagenes/Artesanitas/QR_pago_plin_artesanitas_1.jpg'
+          : '/imagenes/Artesanitas/QR_pago_yape_artesanitas_1.jpeg';
+        qrImgEl.alt = isPlin ? 'QR Plin Diana Cecilia Culqui - Artesanitas' : 'QR Yape Diana Cecilia Culqui - Artesanitas';
+      }
+      if (btnQrYape) {
+        btnQrYape.className = 'px-3.5 py-1 rounded-full text-[11px] transition-all cursor-pointer ' +
+          (!isPlin ? 'font-extrabold bg-[#742284] text-white shadow-2xs' : 'font-bold text-[#4A3C31] hover:text-[#742284]');
+      }
+      if (btnQrPlin) {
+        btnQrPlin.className = 'px-3.5 py-1 rounded-full text-[11px] transition-all cursor-pointer ' +
+          (isPlin ? 'font-extrabold bg-[#007A78] text-white shadow-2xs' : 'font-bold text-[#4A3C31] hover:text-[#007A78]');
+      }
+    }
+    if (btnQrYape) btnQrYape.addEventListener('click', function () { setQrMode('yape'); });
+    if (btnQrPlin) btnQrPlin.addEventListener('click', function () { setQrMode('plin'); });
+
     var copyBtn = document.getElementById('chk-copy-phone');
     if (copyBtn) {
       copyBtn.addEventListener('click', function () {
         if (navigator.clipboard) {
-          navigator.clipboard.writeText('929938466');
+          navigator.clipboard.writeText('923282069');
           copyBtn.textContent = '¡Copiado!';
           setTimeout(function () { copyBtn.textContent = 'Copiar'; }, 1500);
         }
