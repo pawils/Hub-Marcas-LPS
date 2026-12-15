@@ -34,7 +34,17 @@
     'tazas-caspianas': { slug: 'tazas-caspianas', sku: '1124', nombre: 'Tazas Caspianas', precio: 69.00, imagen: '/imagenes/Artesanitas/Fotos/tazas_caspianas_1.jpeg' },
     'corazon-de-ceramica-para-pintar': { slug: 'corazon-de-ceramica-para-pintar', sku: '3025', nombre: 'Corazón de Cerámica para Pintar', precio: 65.00, imagen: '/imagenes/Artesanitas/Fotos/corazon_ceramica_para_pintar_1.jpeg' },
     'taza-artesanal-con-salpicado': { slug: 'taza-artesanal-con-salpicado', sku: '1026', nombre: 'Taza artesanal con salpicado', precio: 52.00, imagen: '/imagenes/Artesanitas/Fotos/taza_artesanal_con_salpicado_1.jpeg' },
-    'set-de-2-tazas-personalizadas': { slug: 'set-de-2-tazas-personalizadas', sku: '4127', nombre: 'Set de 2 tazas personalizadas', precio: 149.00, imagen: '/imagenes/Artesanitas/Fotos/set_de_2_tazas_personalizadas_1.jpeg' }
+    'set-de-2-tazas-personalizadas': { slug: 'set-de-2-tazas-personalizadas', sku: '4127', nombre: 'Set de 2 tazas personalizadas', precio: 149.00, imagen: '/imagenes/Artesanitas/Fotos/set_de_2_tazas_personalizadas_1.jpeg' },
+    'taza-rapunzel-morada-sin-plato': { slug: 'taza-rapunzel-morada-sin-plato', sku: '1201', nombre: 'Taza Rapunzel Morada (sin plato)', precio: 65.00, imagen: '/imagenes/Artesanitas/Fotos/Taza_Rapunzel_Morada_sinplato_1.jpeg' },
+    'taza-rapunzel-rosa-flamenco-sin-plato': { slug: 'taza-rapunzel-rosa-flamenco-sin-plato', sku: '1202', nombre: 'Taza Rapunzel Rosa Flamenco (sin plato)', precio: 65.00, imagen: '/imagenes/Artesanitas/Fotos/Taza_Rapunzel_RosaFlamenco_sinplato_1.jpeg' },
+    'taza-rapunzel-palo-rosa-sin-plato': { slug: 'taza-rapunzel-palo-rosa-sin-plato', sku: '1203', nombre: 'Taza Rapunzel Palo Rosa (sin plato)', precio: 65.00, imagen: '/imagenes/Artesanitas/Fotos/Taza_Rapunzel_Palo_Rosa_sin_plato_1.jpeg' },
+    'taza-rapunzel-morada-lineas': { slug: 'taza-rapunzel-morada-lineas', sku: '1204', nombre: 'Taza Rapunzel Morada con líneas', precio: 69.90, imagen: '/imagenes/Artesanitas/Fotos/taza_Rapunzel_Morada_con_lineas_1.jpeg' },
+    'taza-rapunzel-palo-rosa-lineas': { slug: 'taza-rapunzel-palo-rosa-lineas', sku: '1205', nombre: 'Taza Rapunzel Palo Rosa con líneas', precio: 69.90, imagen: '/imagenes/Artesanitas/Fotos/Taza_Rapunzel_PaloRosa_con-lineas_1.jpeg' },
+    'taza-rapunzel-morada-plato': { slug: 'taza-rapunzel-morada-plato', sku: '1206', nombre: 'Taza Rapunzel Morada + Plato', precio: 89.90, imagen: '/imagenes/Artesanitas/Fotos/Taza_Rapunzel_Morada_con_plato_1.jpeg' },
+    'taza-rapunzel-moradito': { slug: 'taza-rapunzel-moradito', sku: '1206', nombre: 'Taza Rapunzel Moradito + Plato', precio: 95.00, imagen: '/imagenes/Artesanitas/Fotos/Taza Rapunzel Moradito 95.jpeg' },
+    'taza-rapunzel-palo-rosa-plato': { slug: 'taza-rapunzel-palo-rosa-plato', sku: '1207', nombre: 'Taza Rapunzel Palo Rosa + Plato', precio: 89.90, imagen: '/imagenes/Artesanitas/Fotos/Taza_Rapunzel_PaloRosa_Con-Plato_1.jpeg' },
+    'taza-rapunzel-morada-lineas-plato': { slug: 'taza-rapunzel-morada-lineas-plato', sku: '1208', nombre: 'Taza Rapunzel Morada con líneas + plato', precio: 99.00, imagen: '/imagenes/Artesanitas/Fotos/Taza_Rapunzel_Morada_con_lineas_y_plato_1.jpeg' },
+    'taza-rapunzel-palo-rosa-lineas-plato': { slug: 'taza-rapunzel-palo-rosa-lineas-plato', sku: '1209', nombre: 'Taza Rapunzel Palo Rosa con líneas + plato', precio: 99.00, imagen: '/imagenes/Artesanitas/Fotos/Taza_Rapunzel_PaloRosa_con_lineas_y_plato_1.jpeg' }
   };
 
   function escapeHtml(str) {
@@ -47,7 +57,7 @@
     try {
       var raw = localStorage.getItem(CART_STORAGE_KEY);
       var parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed.filter(function (i) { return i && i.slug && i.cantidad > 0; }) : [];
+      return Array.isArray(parsed) ? parsed.filter(function (i) { return i && i.slug && i.cantidad > 0 && i.modalidad !== 'reserva'; }) : [];
     } catch (e) {
       return [];
     }
@@ -150,7 +160,7 @@
         '<div class="flex items-center gap-3 min-w-0">' +
         '<img src="' + escapeHtml(item.imagen || '/imagenes/Artesanitas/logo_artesanitas.peru.jpg') + '" alt="' + escapeHtml(item.nombre) + '" onerror="this.onerror=null;this.src=\'/imagenes/Artesanitas/logo_artesanitas.peru.jpg\';" class="w-14 h-14 rounded-xl object-cover border border-[#D5C9BD] bg-white shrink-0">' +
         '<div class="min-w-0">' +
-        '<h4 class="text-xs sm:text-sm font-bold text-[#333c48] truncate">' + escapeHtml(item.nombre) + '</h4>' +
+        '<h4 class="text-xs sm:text-sm font-bold text-[#333c48] leading-snug break-words">' + escapeHtml(item.nombre) + '</h4>' +
         '<span class="text-[11px] text-[#8C7A6B] block">S/ ' + Number(item.precio).toFixed(2) + ' c/u' + (item.sku ? ' · SKU ' + escapeHtml(item.sku) : '') + '</span>' +
         stockLabel +
         '</div>' +
@@ -380,6 +390,17 @@
             imagen: (Array.isArray(p.imagenes) && p.imagenes[0]) || (CATALOGO_BASE[p.slug] && CATALOGO_BASE[p.slug].imagen) || '/imagenes/Artesanitas/logo_artesanitas.peru.jpg'
           };
         });
+        cartItems.forEach(function (ci) {
+          var live = CATALOGO_BASE[ci.slug];
+          if (live) {
+            ci.nombre = live.nombre;
+            ci.precio = Number(live.precio);
+            ci.reserva = Number(live.precio);
+            ci.sku = live.sku || ci.sku;
+            ci.imagen = live.imagen || ci.imagen;
+          }
+        });
+        saveCart(cartItems);
         populateQuickAdd();
         renderCheckoutCart();
 

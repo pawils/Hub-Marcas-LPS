@@ -389,11 +389,20 @@
     });
   }
 
+  function irACompraDirecta(slug) {
+    if (!slug) return;
+    window.location.href = `/checkout?producto=${encodeURIComponent(slug)}`;
+  }
+
   // ── Botón Agregar a mi Reserva ──
   if (btnAgregarItem) {
     btnAgregarItem.addEventListener('click', () => {
       if (!productoActual) {
         showError('Por favor selecciona primero un modelo para agregarlo.', productoSelect);
+        return;
+      }
+      if (productoActual.esCompraDirecta) {
+        irACompraDirecta(productoActual.slug);
         return;
       }
       agregarItemAReserva(productoActual, cantidadSeleccion);
@@ -458,6 +467,7 @@
             nombre: finalProd.nombre,
             precio: Number(finalProd.precio) || Number(item.precio) || 59.90,
             reserva: Math.max(30.00, Number(finalProd.reserva) || Number(item.reserva) || 30.00),
+            modalidad: 'reserva',
             cantidad: cant,
             imagen: finalProd.imagen || item.imagen || '/imagenes/Artesanitas/logo_artesanitas.peru.jpg',
             descripcion: finalProd.descripcion || item.descripcion || ''
@@ -540,6 +550,7 @@
         nombre: prod.nombre,
         precio: Number(prod.precio) || 0,
         reserva: Number(prod.reserva) || 30.00,
+        modalidad: 'reserva',
         cantidad: cant,
         imagen: prod.imagen,
         descripcion: prod.descripcion || ''
@@ -902,6 +913,15 @@
 
     if (previewProductCategory) previewProductCategory.textContent = categoryText;
     if (previewTagBadge) previewTagBadge.textContent = tagBadgeText;
+    if (btnAgregarText) {
+      btnAgregarText.textContent = prod.esCompraDirecta ? 'Ir a Compra Directa (En Stock) →' : 'Agregar a mi Pedido';
+    }
+    if (btnAgregarItem) {
+      btnAgregarItem.classList.toggle('bg-[#0F766E]', Boolean(prod.esCompraDirecta));
+      btnAgregarItem.classList.toggle('hover:bg-[#0b5e58]', Boolean(prod.esCompraDirecta));
+      btnAgregarItem.classList.toggle('bg-[#B87352]', !prod.esCompraDirecta);
+      btnAgregarItem.classList.toggle('hover:bg-[#a36344]', !prod.esCompraDirecta);
+    }
 
     if (productCardEmpty) productCardEmpty.classList.add('hidden');
     if (productCardSelected) productCardSelected.classList.remove('hidden');
@@ -933,8 +953,8 @@
       if (rapunzelVariantsContainer) rapunzelVariantsContainer.classList.add('hidden');
     }
 
-    // Auto-agregar el primer producto si la lista de reserva está vacía para máxima comodidad
-    if (itemsReserva.length === 0) {
+    // Auto-agregar el primer producto si la lista de reserva está vacía para máxima comodidad (solo si es reserva)
+    if (itemsReserva.length === 0 && !prod.esCompraDirecta) {
       agregarItemAReserva(prod, 1);
     }
 
@@ -944,6 +964,10 @@
   // Eventos botones de variantes Rapunzel
   document.querySelectorAll('.btn-rapunzel-variant').forEach(btn => {
     btn.addEventListener('click', () => {
+      if (btn.dataset.directPurchase === '1') {
+        irACompraDirecta(btn.dataset.directSlug || btn.dataset.variant);
+        return;
+      }
       seleccionarProducto(btn.dataset.variant);
     });
   });
@@ -1011,7 +1035,13 @@
     productoSelect.addEventListener('change', (e) => {
       const val = e.target.value;
       if (val === 'taza-rapunzel') {
-        seleccionarProducto('taza-rapunzel-morada-sin-plato');
+        const firstReserveBtn = document.querySelector('.btn-rapunzel-variant:not(.hidden)[data-direct-purchase="0"]');
+        const firstVisibleBtn = firstReserveBtn || document.querySelector('.btn-rapunzel-variant:not(.hidden)');
+        if (firstVisibleBtn) {
+          seleccionarProducto(firstVisibleBtn.dataset.variant);
+        } else {
+          seleccionarProducto('taza-rapunzel-morada-sin-plato');
+        }
       } else {
         seleccionarProducto(val);
       }
@@ -1463,24 +1493,29 @@
         const precioFinal = (p.precio_oferta && Number(p.precio_oferta) > 0 && Number(p.precio_oferta) < Number(p.precio))
           ? Number(p.precio_oferta)
           : Number(p.precio);
+        const stockActual = Number(p.stock_actual || 0);
         const permiteReserva = p.vender_sin_stock === true;
         const esVarianteRapunzel = p.slug.startsWith('taza-rapunzel-');
+        const esCompraDirectaStock = !permiteReserva && stockActual > 0;
+        const mostrarEnRapunzel = esVarianteRapunzel && (permiteReserva || esCompraDirectaStock);
 
-        // 1. Actualizar precio, imagen y descripción en CATALOGO_PREVENTA si existe o si está habilitado para reserva
-        if (CATALOGO_PREVENTA[p.slug] || permiteReserva) {
+        // 1. Actualizar precio, imagen y descripción en CATALOGO_PREVENTA si existe o si está habilitado para reserva / Rapunzel con stock
+        if (CATALOGO_PREVENTA[p.slug] || permiteReserva || mostrarEnRapunzel) {
           const prev = CATALOGO_PREVENTA[p.slug] || {};
           CATALOGO_PREVENTA[p.slug] = {
             slug: p.slug,
             nombre: p.nombre || prev.nombre || p.slug,
             precio: precioFinal || prev.precio || 59.90,
             reserva: 30.00,
+            esCompraDirecta: esCompraDirectaStock,
+            stockActual,
             fecha: p.fecha_entrega_estimada ? String(p.fecha_entrega_estimada).slice(0, 10) : (prev.fecha || 'Miércoles 16 de Diciembre'),
             imagen: (Array.isArray(p.imagenes) && p.imagenes[0]) || prev.imagen || '/imagenes/Artesanitas/logo_artesanitas.peru.jpg',
             descripcion: p.descripcion || prev.descripcion || 'Pieza artesanal modelada y pintada a mano.'
           };
         }
 
-        // 2. Si es una de las variantes de Rapunzel, actualizar su tarjeta interactiva (precio y visibilidad según Vender sin stock)
+        // 2. Si es una de las variantes de Rapunzel, actualizar su tarjeta interactiva (precio, visibilidad y badge Reserva vs Compra Directa)
         if (esVarianteRapunzel) {
           const cardVariantSlug = p.slug === 'taza-rapunzel-moradito' ? 'taza-rapunzel-morada-plato' : p.slug;
           const varBtn = document.querySelector(`.btn-rapunzel-variant[data-variant="${cardVariantSlug}"]`);
@@ -1494,9 +1529,27 @@
                 sp.textContent = `S/ ${(precioFinal || 65).toFixed(2)}`;
               }
             });
-            varBtn.classList.toggle('hidden', !permiteReserva);
+            varBtn.dataset.directPurchase = esCompraDirectaStock ? '1' : '0';
+            varBtn.dataset.directSlug = p.slug;
+            varBtn.classList.toggle('hidden', !mostrarEnRapunzel);
+
+            const contentCol = varBtn.querySelector('.flex-1');
+            if (contentCol) {
+              let pill = contentCol.querySelector('.rapunzel-mode-pill');
+              if (!pill) {
+                pill = document.createElement('span');
+                contentCol.appendChild(pill);
+              }
+              if (esCompraDirectaStock) {
+                pill.className = 'rapunzel-mode-pill inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#0F766E]/10 text-[#0F766E] border border-[#0F766E]/20';
+                pill.textContent = 'En stock · Compra directa →';
+              } else {
+                pill.className = 'rapunzel-mode-pill inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#B87352]/10 text-[#8F5337] border border-[#B87352]/20';
+                pill.textContent = 'Preventa · Reserva';
+              }
+            }
           }
-          if (permiteReserva) rapunzelActivas++;
+          if (mostrarEnRapunzel) rapunzelActivas++;
           return;
         }
 
@@ -1546,7 +1599,7 @@
       if (prodParam) {
         const key = ALIASES[prodParam] || prodParam;
         seleccionarProducto(key);
-        if (storedCart.length > 0 && !itemsReserva.some(i => i.slug === (CATALOGO_PREVENTA[key]?.slug || key)) && CATALOGO_PREVENTA[key]) {
+        if (storedCart.length > 0 && !itemsReserva.some(i => i.slug === (CATALOGO_PREVENTA[key]?.slug || key)) && CATALOGO_PREVENTA[key] && !CATALOGO_PREVENTA[key].esCompraDirecta) {
           agregarItemAReserva(CATALOGO_PREVENTA[key], 1);
         }
       } else if (itemsReserva.length > 0) {
