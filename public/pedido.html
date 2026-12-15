@@ -47,44 +47,44 @@
 
 <body class="bg-[#F9F6F0] text-[#4A3C31] font-sans antialiased min-h-screen">
 
-  <div class="max-w-xl mx-auto px-3.5 sm:px-5 py-5 sm:py-12">
+  <div class="max-w-2xl lg:max-w-3xl mx-auto px-3 sm:px-6 py-4 sm:py-10">
     <!-- Header -->
-    <div class="text-center mb-6 sm:mb-8">
+    <div class="text-center mb-5 sm:mb-8">
       <a href="/" class="inline-block transition-transform hover:scale-105 mb-2.5">
         <img src="/imagenes/Artesanitas/logo_artesanitas.peru.jpg" alt="Artesanitas"
           class="h-14 w-14 sm:h-16 sm:w-16 object-cover rounded-full shadow-md mx-auto border-2 border-white">
       </a>
       <span class="inline-block bg-[#B87352]/10 text-[#B87352] text-[11px] sm:text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider mb-2">
-        Preventa Exclusiva
+        Preventa y Compra Online
       </span>
-      <h1 class="text-2xl sm:text-4xl font-serif text-[#4A3C31]">Reserva tu Producto</h1>
-      <p class="text-[#8C7A6B] mt-1 text-xs sm:text-base">Elige tu pieza favorita y completa tus datos para asegurar tu pedido artesanal.</p>
+      <h1 class="text-2xl sm:text-4xl font-serif text-[#4A3C31] leading-tight">Reserva o Compra tu Pieza</h1>
+      <p class="text-[#8C7A6B] mt-1.5 text-xs sm:text-base max-w-lg mx-auto">Elige tu pieza favorita. Puedes <strong>reservar con S/ 30.00</strong> o <strong>pagar el monto completo</strong> en el último paso.</p>
       <div class="mt-3">
-        <a href="/seguimiento" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#B87352] hover:underline bg-white px-3.5 py-1.5 rounded-full border border-[#EBE5DE] shadow-2xs">
-          <span class="flex items-center gap-1.5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 text-[#B87352]"><path d="m7.5 4.27 9 5.15M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg> ¿Ya tienes una reserva? Rastrea tu pedido aquí</span>
+        <a href="/seguimiento" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#B87352] hover:underline bg-white px-3.5 py-2 rounded-full border border-[#EBE5DE] shadow-2xs">
+          <span class="flex items-center gap-1.5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 text-[#B87352] shrink-0"><path d="m7.5 4.27 9 5.15M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg> ¿Ya tienes una reserva? Rastrea tu pedido aquí</span>
           <span>→</span>
         </a>
       </div>
     </div>
 
-    <!-- Formulario de Reserva -->
+    <!-- Formulario de Reserva o Compra -->
     <form id="pedido-form" class="space-y-6 bg-white rounded-3xl shadow-sm border border-[#EBE5DE] p-4 sm:p-6 md:p-8">
       
       <!-- Paso 1: Selección del Producto -->
       <div class="space-y-4">
-        <div class="flex items-center justify-between pb-2 border-b border-[#EBE5DE]">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#EBE5DE]">
           <h3 class="text-sm font-bold text-[#4A3C31] uppercase tracking-wider flex items-center gap-2">
-            <span class="w-5 h-5 rounded-full bg-[#B87352] text-white text-xs flex items-center justify-center font-sans">1</span>
+            <span class="w-5 h-5 rounded-full bg-[#B87352] text-white text-xs flex items-center justify-center font-sans shrink-0">1</span>
             Elige tu Producto
           </h3>
           <span id="badge-reserva-plin" class="text-xs text-[#008C8E] font-bold bg-[#00B5B8]/10 px-2.5 py-0.5 rounded-full border border-[#00B5B8]/20 transition-all">
-            Reserva desde S/ 30 por Plin
+            Reserva S/ 30 o Pago 100%
           </span>
         </div>
 
         <div>
           <label for="producto-select" class="text-xs sm:text-sm font-semibold text-[#4A3C31] mb-2 flex items-center gap-1.5">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 text-[#B87352]">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 text-[#B87352] shrink-0">
               <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
               <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
               <line x1="6" y1="1" x2="6" y2="4"></line>
@@ -95,7 +95,7 @@
             <span class="text-red-500">*</span>
           </label>
 
-          <!-- Lista desplegable limpia con únicamente los 4 productos principales -->
+          <!-- Lista desplegable limpia -->
           <div class="relative">
             <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-[#B87352]">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5">
@@ -104,7 +104,7 @@
               </svg>
             </div>
             <select id="producto-select"
-              class="w-full pl-11 pr-10 py-3.5 rounded-2xl border-2 border-[#D5C9BD] bg-[#F9F6F0] text-[#4A3C31] font-semibold text-xs sm:text-sm focus:outline-none focus:border-[#B87352] focus:bg-white transition-all cursor-pointer appearance-none shadow-2xs">
+              class="w-full pl-11 pr-10 py-3.5 rounded-2xl border-2 border-[#D5C9BD] bg-[#F9F6F0] text-[#4A3C31] font-semibold text-base sm:text-sm focus:outline-none focus:border-[#B87352] focus:bg-white transition-all cursor-pointer appearance-none shadow-2xs">
               <option value="" disabled selected>— Selecciona una colección o pieza de preventa —</option>
               <optgroup label="Colección Navidad" id="optgroup-coleccion-navidad">
                 <option value="taza-navidad-papa-noel">Taza Navideña Papá Noel (S/ 59.90)</option>
@@ -129,8 +129,8 @@
             </div>
           </div>
 
-          <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 bg-[#F9F6F0] px-3.5 py-2 rounded-xl border border-[#EBE5DE] text-[11px] text-[#8C7A6B]">
-            <span>Esta vista es exclusiva para <strong>Colecciones en Reserva (S/ 30.00)</strong>.</span>
+          <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 bg-[#F9F6F0] px-3.5 py-2.5 rounded-xl border border-[#EBE5DE] text-xs text-[#6B5D50]">
+            <span>Puedes <strong>reservar con S/ 30.00</strong> por pieza o <strong>pagar el monto completo (100%)</strong> en el Paso 3.</span>
             <a href="/#catalogo" class="font-bold text-[#007A78] hover:underline">¿Buscas compra inmediata? Ir al Catálogo General →</a>
           </div>
 
@@ -138,7 +138,7 @@
           <div id="rapunzel-variants-container" class="hidden mt-4 pt-4 border-t border-[#EBE5DE] space-y-4 animate-fadeIn">
             <div class="flex items-center justify-between gap-2">
               <p class="text-xs font-bold text-[#4A3C31] uppercase tracking-wider flex items-center gap-1.5">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 text-[#B87352]">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 text-[#B87352] shrink-0">
                   <path d="M12 2a4 4 0 0 0-4 4c0 3 4 6 4 6s4-3 4-6a4 4 0 0 0-4-4z"/>
                   <circle cx="12" cy="12" r="3"/>
                   <path d="M12 22a4 4 0 0 0 4-4c0-3-4-6-4-6s-4 3-4 6a4 4 0 0 0 4 4z"/>
@@ -147,16 +147,16 @@
                 </svg>
                 <span>Elige tu acabado de Rapunzel:</span>
               </p>
-              <span class="text-[10px] sm:text-[11px] text-[#B87352] font-semibold bg-[#B87352]/10 px-2 sm:px-2.5 py-0.5 rounded-full whitespace-nowrap">
+              <span id="rapunzel-count-badge" class="text-[11px] text-[#B87352] font-semibold bg-[#B87352]/10 px-2.5 py-0.5 rounded-full whitespace-nowrap">
                 9 opciones
               </span>
             </div>
 
             <!-- Grupo 1: Colores Enteros (Sin Plato - S/ 65.00) -->
-            <div class="bg-[#F9F6F0]/80 p-3 sm:p-4 rounded-2xl border border-[#EBE5DE] space-y-2.5">
-              <div class="flex items-center justify-between text-xs gap-2">
+            <div data-rapunzel-group="1" class="bg-[#F9F6F0]/80 p-3 sm:p-4 rounded-2xl border border-[#EBE5DE] space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between text-xs gap-2">
                 <span class="font-bold text-[#4A3C31] flex items-center gap-1.5">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 text-[#B87352]">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 text-[#B87352] shrink-0">
                     <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
                     <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
                     <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
@@ -166,106 +166,121 @@
                   <span>1. Colores Enteros</span>
                   <span class="text-[#8C7A6B] font-normal text-[11px]">(Sin Plato)</span>
                 </span>
-                <span class="font-bold text-[#B87352] bg-white px-2 py-0.5 rounded-md border border-[#D5C9BD] text-xs whitespace-nowrap">S/ 65.00</span>
+                <span class="font-bold text-[#B87352] bg-white px-2.5 py-0.5 rounded-md border border-[#D5C9BD] text-xs whitespace-nowrap">S/ 65.00</span>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button type="button" data-variant="taza-rapunzel-morada-sin-plato"
-                  class="btn-rapunzel-variant p-2.5 sm:p-3 rounded-2xl border text-left transition-all text-xs flex items-center gap-3 border-[#D5C9BD] bg-white hover:border-[#B87352] active:scale-[0.98] cursor-pointer group shadow-2xs">
-                  <div class="w-14 h-14 sm:w-12 sm:h-12 rounded-xl overflow-hidden bg-[#F9F6F0] shrink-0 border border-[#EBE5DE] relative">
+                  class="btn-rapunzel-variant p-3 rounded-2xl border text-left transition-all flex items-center gap-3.5 border-[#D5C9BD] bg-white hover:border-[#B87352] active:scale-[0.99] cursor-pointer group shadow-2xs">
+                  <div class="w-16 h-16 rounded-xl overflow-hidden bg-[#F9F6F0] shrink-0 border border-[#EBE5DE] relative">
                     <img src="/imagenes/Artesanitas/Fotos/Taza_Rapunzel_Morada_sinplato_1.jpeg" alt="Taza Morada sin plato" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200">
                   </div>
                   <div class="flex-1 min-w-0">
-                    <div class="flex items-center gap-1.5">
-                      <span class="w-2.5 h-2.5 rounded-full bg-[#8E44AD] shrink-0"></span>
-                      <span class="font-bold text-[#4A3C31] text-xs sm:text-sm truncate">Morada</span>
+                    <div class="flex items-start gap-1.5">
+                      <span class="w-2.5 h-2.5 rounded-full bg-[#8E44AD] shrink-0 mt-1"></span>
+                      <span class="font-bold text-[#4A3C31] text-sm leading-snug break-words">Morada</span>
                     </div>
-                    <span class="text-[11px] sm:text-[10px] text-[#8C7A6B] block">Sin plato</span>
-                    <span class="text-[#B87352] font-bold text-xs mt-0.5 block">S/ 65.00</span>
+                    <span class="text-xs text-[#8C7A6B] block mt-0.5">Sin plato</span>
+                    <span class="text-[#B87352] font-extrabold text-sm mt-0.5 block">S/ 65.00</span>
                   </div>
+                  <span class="variant-check-badge w-6 h-6 rounded-full border-2 border-[#D5C9BD] flex items-center justify-center shrink-0 text-white transition-colors">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="w-3.5 h-3.5 hidden"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
                 </button>
 
                 <button type="button" data-variant="taza-rapunzel-rosa-flamenco-sin-plato"
-                  class="btn-rapunzel-variant p-2.5 sm:p-3 rounded-2xl border text-left transition-all text-xs flex items-center gap-3 border-[#D5C9BD] bg-white hover:border-[#B87352] active:scale-[0.98] cursor-pointer group shadow-2xs">
-                  <div class="w-14 h-14 sm:w-12 sm:h-12 rounded-xl overflow-hidden bg-[#F9F6F0] shrink-0 border border-[#EBE5DE] relative">
+                  class="btn-rapunzel-variant p-3 rounded-2xl border text-left transition-all flex items-center gap-3.5 border-[#D5C9BD] bg-white hover:border-[#B87352] active:scale-[0.99] cursor-pointer group shadow-2xs">
+                  <div class="w-16 h-16 rounded-xl overflow-hidden bg-[#F9F6F0] shrink-0 border border-[#EBE5DE] relative">
                     <img src="/imagenes/Artesanitas/Fotos/Taza_Rapunzel_RosaFlamenco_sinplato_1.jpeg" alt="Taza Rosa Flamenco sin plato" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200">
                   </div>
                   <div class="flex-1 min-w-0">
-                    <div class="flex items-center gap-1.5">
-                      <span class="w-2.5 h-2.5 rounded-full bg-[#E05282] shrink-0"></span>
-                      <span class="font-bold text-[#4A3C31] text-xs sm:text-sm truncate">Rosa Flamenco</span>
+                    <div class="flex items-start gap-1.5">
+                      <span class="w-2.5 h-2.5 rounded-full bg-[#E05282] shrink-0 mt-1"></span>
+                      <span class="font-bold text-[#4A3C31] text-sm leading-snug break-words">Rosa Flamenco</span>
                     </div>
-                    <span class="text-[11px] sm:text-[10px] text-[#8C7A6B] block">Sin plato</span>
-                    <span class="text-[#B87352] font-bold text-xs mt-0.5 block">S/ 65.00</span>
+                    <span class="text-xs text-[#8C7A6B] block mt-0.5">Sin plato</span>
+                    <span class="text-[#B87352] font-extrabold text-sm mt-0.5 block">S/ 65.00</span>
                   </div>
+                  <span class="variant-check-badge w-6 h-6 rounded-full border-2 border-[#D5C9BD] flex items-center justify-center shrink-0 text-white transition-colors">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="w-3.5 h-3.5 hidden"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
                 </button>
 
                 <button type="button" data-variant="taza-rapunzel-palo-rosa-sin-plato"
-                  class="btn-rapunzel-variant p-2.5 sm:p-3 rounded-2xl border text-left transition-all text-xs flex items-center gap-3 border-[#D5C9BD] bg-white hover:border-[#B87352] active:scale-[0.98] cursor-pointer group shadow-2xs">
-                  <div class="w-14 h-14 sm:w-12 sm:h-12 rounded-xl overflow-hidden bg-[#F9F6F0] shrink-0 border border-[#EBE5DE] relative">
+                  class="btn-rapunzel-variant p-3 rounded-2xl border text-left transition-all flex items-center gap-3.5 border-[#D5C9BD] bg-white hover:border-[#B87352] active:scale-[0.99] cursor-pointer group shadow-2xs">
+                  <div class="w-16 h-16 rounded-xl overflow-hidden bg-[#F9F6F0] shrink-0 border border-[#EBE5DE] relative">
                     <img src="/imagenes/Artesanitas/Fotos/Taza_Rapunzel_Palo_Rosa_sin_plato_1.jpeg" alt="Taza Palo Rosa sin plato" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200">
                   </div>
                   <div class="flex-1 min-w-0">
-                    <div class="flex items-center gap-1.5">
-                      <span class="w-2.5 h-2.5 rounded-full bg-[#E8A598] shrink-0"></span>
-                      <span class="font-bold text-[#4A3C31] text-xs sm:text-sm truncate">Palo Rosa</span>
+                    <div class="flex items-start gap-1.5">
+                      <span class="w-2.5 h-2.5 rounded-full bg-[#E8A598] shrink-0 mt-1"></span>
+                      <span class="font-bold text-[#4A3C31] text-sm leading-snug break-words">Palo Rosa</span>
                     </div>
-                    <span class="text-[11px] sm:text-[10px] text-[#8C7A6B] block">Sin plato</span>
-                    <span class="text-[#B87352] font-bold text-xs mt-0.5 block">S/ 65.00</span>
+                    <span class="text-xs text-[#8C7A6B] block mt-0.5">Sin plato</span>
+                    <span class="text-[#B87352] font-extrabold text-sm mt-0.5 block">S/ 65.00</span>
                   </div>
+                  <span class="variant-check-badge w-6 h-6 rounded-full border-2 border-[#D5C9BD] flex items-center justify-center shrink-0 text-white transition-colors">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="w-3.5 h-3.5 hidden"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
                 </button>
               </div>
             </div>
 
             <!-- Grupo 2: Taza con Detalles (Con Líneas - S/ 69.90) -->
-            <div class="bg-[#F9F6F0]/80 p-3 sm:p-4 rounded-2xl border border-[#EBE5DE] space-y-2.5">
-              <div class="flex items-center justify-between text-xs gap-2">
+            <div data-rapunzel-group="2" class="bg-[#F9F6F0]/80 p-3 sm:p-4 rounded-2xl border border-[#EBE5DE] space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between text-xs gap-2">
                 <span class="font-bold text-[#4A3C31] flex items-center gap-1.5">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 text-[#B87352]">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 text-[#B87352] shrink-0">
                     <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/>
                   </svg>
                   <span>2. Taza con Detalles</span>
                   <span class="text-[#8C7A6B] font-normal text-[11px]">(Con Líneas)</span>
                 </span>
-                <span class="font-bold text-[#B87352] bg-white px-2 py-0.5 rounded-md border border-[#D5C9BD] text-xs whitespace-nowrap">S/ 69.90</span>
+                <span class="font-bold text-[#B87352] bg-white px-2.5 py-0.5 rounded-md border border-[#D5C9BD] text-xs whitespace-nowrap">S/ 69.90</span>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button type="button" data-variant="taza-rapunzel-morada-lineas"
-                  class="btn-rapunzel-variant p-2.5 sm:p-3 rounded-2xl border text-left transition-all text-xs flex items-center gap-3 border-[#D5C9BD] bg-white hover:border-[#B87352] active:scale-[0.98] cursor-pointer group shadow-2xs">
-                  <div class="w-14 h-14 sm:w-12 sm:h-12 rounded-xl overflow-hidden bg-[#F9F6F0] shrink-0 border border-[#EBE5DE] relative">
+                  class="btn-rapunzel-variant p-3 rounded-2xl border text-left transition-all flex items-center gap-3.5 border-[#D5C9BD] bg-white hover:border-[#B87352] active:scale-[0.99] cursor-pointer group shadow-2xs">
+                  <div class="w-16 h-16 rounded-xl overflow-hidden bg-[#F9F6F0] shrink-0 border border-[#EBE5DE] relative">
                     <img src="/imagenes/Artesanitas/Fotos/taza_Rapunzel_Morada_con_lineas_1.jpeg" alt="Taza Morada con líneas" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200">
                   </div>
                   <div class="flex-1 min-w-0">
-                    <div class="flex items-center gap-1.5">
-                      <span class="w-2.5 h-2.5 rounded-full bg-[#8E44AD] shrink-0"></span>
-                      <span class="font-bold text-[#4A3C31] text-xs sm:text-sm truncate">Morada con líneas</span>
+                    <div class="flex items-start gap-1.5">
+                      <span class="w-2.5 h-2.5 rounded-full bg-[#8E44AD] shrink-0 mt-1"></span>
+                      <span class="font-bold text-[#4A3C31] text-sm leading-snug break-words">Morada con líneas</span>
                     </div>
-                    <span class="text-[11px] sm:text-[10px] text-[#8C7A6B] block">Líneas en relieve</span>
-                    <span class="text-[#B87352] font-bold text-xs mt-0.5 block">S/ 69.90</span>
+                    <span class="text-xs text-[#8C7A6B] block mt-0.5">Líneas en relieve</span>
+                    <span class="text-[#B87352] font-extrabold text-sm mt-0.5 block">S/ 69.90</span>
                   </div>
+                  <span class="variant-check-badge w-6 h-6 rounded-full border-2 border-[#D5C9BD] flex items-center justify-center shrink-0 text-white transition-colors">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="w-3.5 h-3.5 hidden"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
                 </button>
 
                 <button type="button" data-variant="taza-rapunzel-palo-rosa-lineas"
-                  class="btn-rapunzel-variant p-2.5 sm:p-3 rounded-2xl border text-left transition-all text-xs flex items-center gap-3 border-[#D5C9BD] bg-white hover:border-[#B87352] active:scale-[0.98] cursor-pointer group shadow-2xs">
-                  <div class="w-14 h-14 sm:w-12 sm:h-12 rounded-xl overflow-hidden bg-[#F9F6F0] shrink-0 border border-[#EBE5DE] relative">
+                  class="btn-rapunzel-variant p-3 rounded-2xl border text-left transition-all flex items-center gap-3.5 border-[#D5C9BD] bg-white hover:border-[#B87352] active:scale-[0.99] cursor-pointer group shadow-2xs">
+                  <div class="w-16 h-16 rounded-xl overflow-hidden bg-[#F9F6F0] shrink-0 border border-[#EBE5DE] relative">
                     <img src="/imagenes/Artesanitas/Fotos/Taza_Rapunzel_PaloRosa_con-lineas_1.jpeg" alt="Taza Palo Rosa con líneas" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200">
                   </div>
                   <div class="flex-1 min-w-0">
-                    <div class="flex items-center gap-1.5">
-                      <span class="w-2.5 h-2.5 rounded-full bg-[#E8A598] shrink-0"></span>
-                      <span class="font-bold text-[#4A3C31] text-xs sm:text-sm truncate">Palo Rosa con líneas</span>
+                    <div class="flex items-start gap-1.5">
+                      <span class="w-2.5 h-2.5 rounded-full bg-[#E8A598] shrink-0 mt-1"></span>
+                      <span class="font-bold text-[#4A3C31] text-sm leading-snug break-words">Palo Rosa con líneas</span>
                     </div>
-                    <span class="text-[11px] sm:text-[10px] text-[#8C7A6B] block">Líneas en relieve</span>
-                    <span class="text-[#B87352] font-bold text-xs mt-0.5 block">S/ 69.90</span>
+                    <span class="text-xs text-[#8C7A6B] block mt-0.5">Líneas en relieve</span>
+                    <span class="text-[#B87352] font-extrabold text-sm mt-0.5 block">S/ 69.90</span>
                   </div>
+                  <span class="variant-check-badge w-6 h-6 rounded-full border-2 border-[#D5C9BD] flex items-center justify-center shrink-0 text-white transition-colors">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="w-3.5 h-3.5 hidden"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
                 </button>
               </div>
             </div>
 
             <!-- Grupo 3: Taza + Platito Artesanal (S/ 89.90 y S/ 99.00) -->
-            <div class="bg-[#F9F6F0]/80 p-3 sm:p-4 rounded-2xl border border-[#EBE5DE] space-y-2.5">
-              <div class="flex items-center justify-between text-xs gap-2">
+            <div data-rapunzel-group="3" class="bg-[#F9F6F0]/80 p-3 sm:p-4 rounded-2xl border border-[#EBE5DE] space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between text-xs gap-2">
                 <span class="font-bold text-[#4A3C31] flex items-center gap-1.5">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 text-[#B87352]">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 text-[#B87352] shrink-0">
                     <path d="M18 8h1a4 4 0 0 1 0 8h-1"/>
                     <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/>
                     <line x1="6" y1="1" x2="6" y2="4"/>
@@ -275,67 +290,79 @@
                   <span>3. Set Completo</span>
                   <span class="text-[#8C7A6B] font-normal text-[11px]">(Taza + Platito)</span>
                 </span>
-                <span class="font-bold text-[#B87352] bg-white px-2 py-0.5 rounded-md border border-[#D5C9BD] text-xs whitespace-nowrap">Desde S/ 89.90</span>
+                <span class="font-bold text-[#B87352] bg-white px-2.5 py-0.5 rounded-md border border-[#D5C9BD] text-xs whitespace-nowrap">Desde S/ 89.90</span>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button type="button" data-variant="taza-rapunzel-morada-plato"
-                  class="btn-rapunzel-variant p-2.5 sm:p-3 rounded-2xl border text-left transition-all text-xs flex items-center gap-3 border-[#D5C9BD] bg-white hover:border-[#B87352] active:scale-[0.98] cursor-pointer group shadow-2xs">
-                  <div class="w-14 h-14 sm:w-12 sm:h-12 rounded-xl overflow-hidden bg-[#F9F6F0] shrink-0 border border-[#EBE5DE] relative">
+                  class="btn-rapunzel-variant p-3 rounded-2xl border text-left transition-all flex items-center gap-3.5 border-[#D5C9BD] bg-white hover:border-[#B87352] active:scale-[0.99] cursor-pointer group shadow-2xs">
+                  <div class="w-16 h-16 rounded-xl overflow-hidden bg-[#F9F6F0] shrink-0 border border-[#EBE5DE] relative">
                     <img src="/imagenes/Artesanitas/Fotos/Taza_Rapunzel_Morada_con_plato_1.jpeg" alt="Taza Morada + Plato" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200">
                   </div>
                   <div class="flex-1 min-w-0">
-                    <div class="flex items-center gap-1.5">
-                      <span class="w-2.5 h-2.5 rounded-full bg-[#8E44AD] shrink-0"></span>
-                      <span class="font-bold text-[#4A3C31] text-xs sm:text-sm truncate">Morada + Plato</span>
+                    <div class="flex items-start gap-1.5">
+                      <span class="w-2.5 h-2.5 rounded-full bg-[#8E44AD] shrink-0 mt-1"></span>
+                      <span class="font-bold text-[#4A3C31] text-sm leading-snug break-words">Morada + Plato</span>
                     </div>
-                    <span class="text-[11px] sm:text-[10px] text-[#8C7A6B] block">Set con platito</span>
-                    <span class="text-[#B87352] font-bold text-xs mt-0.5 block">S/ 89.90</span>
+                    <span class="text-xs text-[#8C7A6B] block mt-0.5">Set con platito</span>
+                    <span class="text-[#B87352] font-extrabold text-sm mt-0.5 block">S/ 89.90</span>
                   </div>
+                  <span class="variant-check-badge w-6 h-6 rounded-full border-2 border-[#D5C9BD] flex items-center justify-center shrink-0 text-white transition-colors">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="w-3.5 h-3.5 hidden"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
                 </button>
 
                 <button type="button" data-variant="taza-rapunzel-palo-rosa-plato"
-                  class="btn-rapunzel-variant p-2.5 sm:p-3 rounded-2xl border text-left transition-all text-xs flex items-center gap-3 border-[#D5C9BD] bg-white hover:border-[#B87352] active:scale-[0.98] cursor-pointer group shadow-2xs">
-                  <div class="w-14 h-14 sm:w-12 sm:h-12 rounded-xl overflow-hidden bg-[#F9F6F0] shrink-0 border border-[#EBE5DE] relative">
+                  class="btn-rapunzel-variant p-3 rounded-2xl border text-left transition-all flex items-center gap-3.5 border-[#D5C9BD] bg-white hover:border-[#B87352] active:scale-[0.99] cursor-pointer group shadow-2xs">
+                  <div class="w-16 h-16 rounded-xl overflow-hidden bg-[#F9F6F0] shrink-0 border border-[#EBE5DE] relative">
                     <img src="/imagenes/Artesanitas/Fotos/Taza_Rapunzel_PaloRosa_Con-Plato_1.jpeg" alt="Taza Palo Rosa + Plato" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200">
                   </div>
                   <div class="flex-1 min-w-0">
-                    <div class="flex items-center gap-1.5">
-                      <span class="w-2.5 h-2.5 rounded-full bg-[#E8A598] shrink-0"></span>
-                      <span class="font-bold text-[#4A3C31] text-xs sm:text-sm truncate">Palo Rosa + Plato</span>
+                    <div class="flex items-start gap-1.5">
+                      <span class="w-2.5 h-2.5 rounded-full bg-[#E8A598] shrink-0 mt-1"></span>
+                      <span class="font-bold text-[#4A3C31] text-sm leading-snug break-words">Palo Rosa + Plato</span>
                     </div>
-                    <span class="text-[11px] sm:text-[10px] text-[#8C7A6B] block">Set con platito</span>
-                    <span class="text-[#B87352] font-bold text-xs mt-0.5 block">S/ 89.90</span>
+                    <span class="text-xs text-[#8C7A6B] block mt-0.5">Set con platito</span>
+                    <span class="text-[#B87352] font-extrabold text-sm mt-0.5 block">S/ 89.90</span>
                   </div>
+                  <span class="variant-check-badge w-6 h-6 rounded-full border-2 border-[#D5C9BD] flex items-center justify-center shrink-0 text-white transition-colors">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="w-3.5 h-3.5 hidden"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
                 </button>
 
                 <button type="button" data-variant="taza-rapunzel-morada-lineas-plato"
-                  class="btn-rapunzel-variant p-2.5 sm:p-3 rounded-2xl border text-left transition-all text-xs flex items-center gap-3 border-[#D5C9BD] bg-white hover:border-[#B87352] active:scale-[0.98] cursor-pointer group shadow-2xs">
-                  <div class="w-14 h-14 sm:w-12 sm:h-12 rounded-xl overflow-hidden bg-[#F9F6F0] shrink-0 border border-[#EBE5DE] relative">
+                  class="btn-rapunzel-variant p-3 rounded-2xl border text-left transition-all flex items-center gap-3.5 border-[#D5C9BD] bg-white hover:border-[#B87352] active:scale-[0.99] cursor-pointer group shadow-2xs">
+                  <div class="w-16 h-16 rounded-xl overflow-hidden bg-[#F9F6F0] shrink-0 border border-[#EBE5DE] relative">
                     <img src="/imagenes/Artesanitas/Fotos/Taza_Rapunzel_Morada_con_lineas_y_plato_1.jpeg" alt="Taza Morada líneas + plato" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200">
                   </div>
                   <div class="flex-1 min-w-0">
-                    <div class="flex items-center gap-1.5">
-                      <span class="w-2.5 h-2.5 rounded-full bg-[#8E44AD] shrink-0"></span>
-                      <span class="font-bold text-[#4A3C31] text-xs sm:text-sm truncate">Morada líneas + Plato</span>
+                    <div class="flex items-start gap-1.5">
+                      <span class="w-2.5 h-2.5 rounded-full bg-[#8E44AD] shrink-0 mt-1"></span>
+                      <span class="font-bold text-[#4A3C31] text-sm leading-snug break-words">Morada líneas + Plato</span>
                     </div>
-                    <span class="text-[11px] sm:text-[10px] text-[#8C7A6B] block">Relieve + platito</span>
-                    <span class="text-[#B87352] font-bold text-xs mt-0.5 block">S/ 99.00</span>
+                    <span class="text-xs text-[#8C7A6B] block mt-0.5">Relieve + platito</span>
+                    <span class="text-[#B87352] font-extrabold text-sm mt-0.5 block">S/ 99.00</span>
                   </div>
+                  <span class="variant-check-badge w-6 h-6 rounded-full border-2 border-[#D5C9BD] flex items-center justify-center shrink-0 text-white transition-colors">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="w-3.5 h-3.5 hidden"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
                 </button>
 
                 <button type="button" data-variant="taza-rapunzel-palo-rosa-lineas-plato"
-                  class="btn-rapunzel-variant p-2.5 sm:p-3 rounded-2xl border text-left transition-all text-xs flex items-center gap-3 border-[#D5C9BD] bg-white hover:border-[#B87352] active:scale-[0.98] cursor-pointer group shadow-2xs">
-                  <div class="w-14 h-14 sm:w-12 sm:h-12 rounded-xl overflow-hidden bg-[#F9F6F0] shrink-0 border border-[#EBE5DE] relative">
+                  class="btn-rapunzel-variant p-3 rounded-2xl border text-left transition-all flex items-center gap-3.5 border-[#D5C9BD] bg-white hover:border-[#B87352] active:scale-[0.99] cursor-pointer group shadow-2xs">
+                  <div class="w-16 h-16 rounded-xl overflow-hidden bg-[#F9F6F0] shrink-0 border border-[#EBE5DE] relative">
                     <img src="/imagenes/Artesanitas/Fotos/Taza_Rapunzel_PaloRosa_con_lineas_y_plato_1.jpeg" alt="Taza Palo Rosa líneas + plato" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200">
                   </div>
                   <div class="flex-1 min-w-0">
-                    <div class="flex items-center gap-1.5">
-                      <span class="w-2.5 h-2.5 rounded-full bg-[#E8A598] shrink-0"></span>
-                      <span class="font-bold text-[#4A3C31] text-xs sm:text-sm truncate">Palo Rosa líneas + Plato</span>
+                    <div class="flex items-start gap-1.5">
+                      <span class="w-2.5 h-2.5 rounded-full bg-[#E8A598] shrink-0 mt-1"></span>
+                      <span class="font-bold text-[#4A3C31] text-sm leading-snug break-words">Palo Rosa líneas + Plato</span>
                     </div>
-                    <span class="text-[11px] sm:text-[10px] text-[#8C7A6B] block">Relieve + platito</span>
-                    <span class="text-[#B87352] font-bold text-xs mt-0.5 block">S/ 99.00</span>
+                    <span class="text-xs text-[#8C7A6B] block mt-0.5">Relieve + platito</span>
+                    <span class="text-[#B87352] font-extrabold text-sm mt-0.5 block">S/ 99.00</span>
                   </div>
+                  <span class="variant-check-badge w-6 h-6 rounded-full border-2 border-[#D5C9BD] flex items-center justify-center shrink-0 text-white transition-colors">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="w-3.5 h-3.5 hidden"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
                 </button>
               </div>
             </div>
@@ -353,7 +380,7 @@
             </svg>
           </div>
           <p class="text-sm font-bold text-[#4A3C31]">Selecciona tu modelo favorito arriba</p>
-          <p class="text-xs text-[#8C7A6B] mt-0.5">Podrás ver la foto real en primer plano, ajustar cantidad y agregarlo a tu reserva.</p>
+          <p class="text-xs text-[#8C7A6B] mt-0.5">Podrás ver la foto real en primer plano, ajustar cantidad y agregarlo a tu pedido.</p>
         </div>
 
         <!-- Estado Seleccionado (Con producto - Hero Preview Primer Plano) -->
@@ -362,39 +389,39 @@
           <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-5">
             
             <!-- Foto en Primer Plano con Zoom / Lightbox Trigger -->
-            <div class="relative w-full sm:w-44 h-56 sm:h-44 rounded-2xl overflow-hidden bg-white shrink-0 border border-[#EBE5DE] shadow-sm group cursor-pointer" id="btn-open-lightbox">
+            <div class="relative w-full sm:w-48 h-60 sm:h-48 rounded-2xl overflow-hidden bg-white shrink-0 border border-[#EBE5DE] shadow-sm group cursor-pointer" id="btn-open-lightbox">
               <img id="preview-product-img" src="" alt="Producto Artesanitas"
-                class="w-full h-full object-cover group-hover:scale-108 transition-transform duration-300">
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
               
-              <!-- Badge flotante de ampliación -->
-              <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                <span class="bg-black/60 text-white text-[11px] font-semibold px-3 py-1.5 rounded-full backdrop-blur-xs flex items-center gap-1.5">
+              <!-- Badge visible en móvil y hover en desktop -->
+              <div class="absolute top-2.5 right-2.5 sm:inset-0 sm:bg-black/20 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                <span class="bg-black/65 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full backdrop-blur-xs flex items-center gap-1.5 shadow-sm">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
-                  Ver foto HD
+                  Ampliar foto
                 </span>
               </div>
-              <span id="preview-tag-badge" class="absolute bottom-2 left-2 text-[10px] font-bold bg-[#4A3C31]/80 text-white px-2 py-0.5 rounded-md backdrop-blur-xs">
+              <span id="preview-tag-badge" class="absolute bottom-2 left-2 text-[10px] font-bold bg-[#4A3C31]/85 text-white px-2.5 py-0.5 rounded-md backdrop-blur-xs">
                 Primer Plano
               </span>
             </div>
 
-            <div class="flex-1 w-full space-y-2">
-              <div class="flex items-start justify-between gap-2">
-                <div>
+            <div class="flex-1 w-full space-y-2.5">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
                   <span id="preview-product-category" class="text-[10px] font-bold text-[#B87352] uppercase tracking-wider block">Cerámica Artesanal</span>
-                  <h2 id="preview-product-title" class="text-base sm:text-lg font-serif font-bold text-[#4A3C31] leading-snug">--</h2>
+                  <h2 id="preview-product-title" class="text-lg sm:text-xl font-serif font-bold text-[#4A3C31] leading-snug">--</h2>
                 </div>
                 <div class="text-right shrink-0">
-                  <span id="preview-product-price" class="text-xl sm:text-2xl font-bold text-[#B87352]">S/ --</span>
-                  <span class="text-[10px] text-[#8C7A6B] block -mt-0.5 font-medium">precio por unidad</span>
+                  <span id="preview-product-price" class="text-xl sm:text-2xl font-extrabold text-[#B87352]">S/ --</span>
+                  <span class="text-[10px] text-[#8C7A6B] block -mt-0.5 font-medium">precio unitario</span>
                 </div>
               </div>
 
-              <p id="preview-product-desc" class="text-xs text-[#8C7A6B] leading-relaxed bg-white/70 p-2.5 rounded-xl border border-[#EBE5DE]/70">--</p>
+              <p id="preview-product-desc" class="text-xs sm:text-sm text-[#6B5D50] leading-relaxed bg-white/80 p-3 rounded-xl border border-[#EBE5DE]/80">--</p>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs text-[#8C7A6B]">
-                <div class="flex items-center gap-1.5 bg-white p-2 rounded-xl border border-[#EBE5DE]/80 shadow-2xs">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5 text-[#B87352] shrink-0">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5 text-xs text-[#6B5D50]">
+                <div class="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-[#EBE5DE]/80 shadow-2xs">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 text-[#B87352] shrink-0">
                     <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
                     <line x1="16" y1="2" x2="16" y2="6"></line>
                     <line x1="8" y1="2" x2="8" y2="6"></line>
@@ -402,51 +429,51 @@
                   </svg>
                   <span><strong>Entrega:</strong> Miércoles 16 de Diciembre 2026</span>
                 </div>
-                <div class="flex items-center gap-1.5 bg-white p-2 rounded-xl border border-[#EBE5DE]/80 shadow-2xs">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5 text-[#007A78] shrink-0">
+                <div class="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-[#EBE5DE]/80 shadow-2xs">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 text-[#007A78] shrink-0">
                     <path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"/>
                     <circle cx="12" cy="10" r="3"/>
                   </svg>
-                  <span id="preview-entrega-txt"><strong>Entrega:</strong> Shalom o Taller</span>
+                  <span id="preview-entrega-txt"><strong>Envío:</strong> Shalom (2 días hábiles post-pago)</span>
                 </div>
               </div>
             </div>
           </div>
 
           <!-- Selector de Cantidad para este modelo y Botón Agregar -->
-          <div class="pt-3 border-t border-[#EBE5DE] flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 w-full sm:w-auto">
-              <span class="text-xs font-semibold text-[#4A3C31] shrink-0">Cantidad de este modelo:</span>
+          <div class="pt-3 border-t border-[#EBE5DE] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <div class="flex items-center justify-between sm:justify-start gap-3">
+              <span class="text-xs font-semibold text-[#4A3C31] shrink-0">Cantidad:</span>
               <div class="flex items-center bg-white rounded-xl border-2 border-[#D5C9BD] p-0.5 shadow-2xs">
                 <button type="button" id="btn-cantidad-menos"
-                  class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#F9F6F0] hover:bg-[#B87352] hover:text-white text-[#4A3C31] font-bold text-sm flex items-center justify-center transition-all cursor-pointer select-none"
+                  class="w-9 h-9 rounded-lg bg-[#F9F6F0] hover:bg-[#B87352] hover:text-white text-[#4A3C31] font-bold text-base flex items-center justify-center transition-all cursor-pointer select-none"
                   aria-label="Disminuir cantidad">
                   −
                 </button>
                 <input type="number" id="cantidad-input" name="cantidad_seleccionada" min="1" max="50" value="1" readonly
-                  class="w-8 sm:w-10 text-center font-bold text-xs sm:text-sm text-[#4A3C31] bg-transparent focus:outline-none select-none">
+                  class="w-10 text-center font-bold text-sm text-[#4A3C31] bg-transparent focus:outline-none select-none">
                 <button type="button" id="btn-cantidad-mas"
-                  class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#F9F6F0] hover:bg-[#B87352] hover:text-white text-[#4A3C31] font-bold text-sm flex items-center justify-center transition-all cursor-pointer select-none"
+                  class="w-9 h-9 rounded-lg bg-[#F9F6F0] hover:bg-[#B87352] hover:text-white text-[#4A3C31] font-bold text-base flex items-center justify-center transition-all cursor-pointer select-none"
                   aria-label="Aumentar cantidad">
                   +
                 </button>
               </div>
             </div>
 
-            <!-- Botón Agregar a mi Reserva -->
+            <!-- Botón Agregar a mi Pedido -->
             <button type="button" id="btn-agregar-item"
-              class="w-full sm:w-auto flex-1 py-2.5 px-4 rounded-xl bg-[#B87352] hover:bg-[#a36344] active:scale-[0.98] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer">
+              class="w-full sm:w-auto flex-1 py-3 px-5 rounded-xl bg-[#B87352] hover:bg-[#a36344] active:scale-[0.98] text-white text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="w-4 h-4">
                 <path d="M12 5v14M5 12h14"/>
               </svg>
-              <span id="btn-agregar-text">Agregar a mi Reserva</span>
+              <span id="btn-agregar-text">Agregar a mi Pedido</span>
             </button>
           </div>
         </div>
 
-        <!-- Carrito / Resumen de Piezas en tu Reserva -->
+        <!-- Carrito / Resumen de Piezas Seleccionadas -->
         <div id="items-reserva-container" class="hidden rounded-3xl border border-[#D5C9BD] bg-[#F9F6F0]/80 p-4 sm:p-5 space-y-3 shadow-2xs">
-          <div class="flex items-center justify-between pb-2 border-b border-[#EBE5DE]">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#EBE5DE]">
             <div class="flex items-center gap-2">
               <div class="w-2.5 h-2.5 rounded-full bg-[#007A78]"></div>
               <h4 class="text-xs sm:text-sm font-bold text-[#4A3C31]">
@@ -467,11 +494,11 @@
             <!-- Renderizado dinámico desde pedido.js -->
           </div>
 
-          <!-- Subtotal de Reserva acumulada -->
+          <!-- Subtotal acumulado -->
           <div class="pt-3 border-t border-[#EBE5DE] flex items-center justify-between text-xs sm:text-sm">
             <span class="text-[#8C7A6B] font-medium">Total de piezas: <strong id="cart-total-piezas-txt" class="text-[#4A3C31]">0</strong></span>
             <div class="text-right">
-              <span class="text-xs text-[#8C7A6B] block">Reserva Plin acumulada:</span>
+              <span id="cart-total-label-txt" class="text-xs text-[#8C7A6B] block">Reserva Plin acumulada:</span>
               <span id="cart-total-reserva-txt" class="text-sm sm:text-base font-bold text-[#007A78]">S/ 0.00</span>
             </div>
           </div>
@@ -482,15 +509,15 @@
       <div class="space-y-4 pt-2 border-t border-[#EBE5DE]">
         <div class="flex items-center justify-between pb-2 border-b border-[#EBE5DE]">
           <h3 class="text-sm font-bold text-[#4A3C31] uppercase tracking-wider flex items-center gap-2">
-            <span class="w-5 h-5 rounded-full bg-[#B87352] text-white text-xs flex items-center justify-center font-sans">2</span>
-            Tus Datos Personales
+            <span class="w-5 h-5 rounded-full bg-[#B87352] text-white text-xs flex items-center justify-center font-sans shrink-0">2</span>
+            Tus Datos Personales y Entrega
           </h3>
         </div>
 
         <div>
           <label for="nombre-input" class="block text-sm font-medium text-[#4A3C31] mb-1.5">Nombres completos <span class="text-red-500">*</span></label>
           <input type="text" id="nombre-input" required maxlength="100" placeholder="Ej: María Rodríguez"
-            class="w-full px-4 py-3 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] text-[#4A3C31] placeholder:text-[#8C7A6B]/60 focus:outline-none focus:border-[#B87352] transition-colors text-sm sm:text-base">
+            class="w-full px-4 py-3 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] text-[#4A3C31] placeholder:text-[#8C7A6B]/60 focus:outline-none focus:border-[#B87352] transition-colors text-base sm:text-sm">
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -498,18 +525,38 @@
             <label for="dni-input" class="block text-sm font-medium text-[#4A3C31] mb-1.5">
               DNI <span class="text-xs text-[#8C7A6B] font-normal">(8 dígitos)</span> <span class="text-red-500">*</span>
             </label>
-            <input type="tel" id="dni-input" required maxlength="8" placeholder="Ej: 71234567"
-              class="w-full px-4 py-3 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] text-[#4A3C31] placeholder:text-[#8C7A6B]/60 focus:outline-none focus:border-[#B87352] transition-colors text-sm sm:text-base">
+            <input type="tel" id="dni-input" required maxlength="8" inputmode="numeric" placeholder="Ej: 71234567"
+              class="w-full px-4 py-3 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] text-[#4A3C31] placeholder:text-[#8C7A6B]/60 focus:outline-none focus:border-[#B87352] transition-colors text-base sm:text-sm">
           </div>
           <div>
             <label for="whatsapp-input" class="block text-sm font-medium text-[#4A3C31] mb-1.5">WhatsApp <span class="text-red-500">*</span></label>
-            <input type="tel" id="whatsapp-input" required maxlength="15" placeholder="Ej: 987654321"
-              class="w-full px-4 py-3 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] text-[#4A3C31] placeholder:text-[#8C7A6B]/60 focus:outline-none focus:border-[#B87352] transition-colors text-sm sm:text-base">
+            <input type="tel" id="whatsapp-input" required maxlength="15" inputmode="tel" placeholder="Ej: 987654321"
+              class="w-full px-4 py-3 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] text-[#4A3C31] placeholder:text-[#8C7A6B]/60 focus:outline-none focus:border-[#B87352] transition-colors text-base sm:text-sm">
+          </div>
+        </div>
+
+        <!-- Bloque de Horarios y Tiempos Oficiales de Entrega -->
+        <div class="bg-[#FAF4EE] border border-[#D5C9BD] rounded-2xl p-3.5 sm:p-4 space-y-2 text-xs text-[#4A3C31]">
+          <div class="font-bold uppercase tracking-wider text-[11px] text-[#B87352] flex items-center gap-1.5">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 shrink-0">
+              <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+            </svg>
+            <span>Horarios y Plazos de Entrega</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="bg-white rounded-xl p-2.5 border border-[#EBE5DE]">
+              <span class="font-bold text-[#007A78] block">Recojos en Trujillo (Gratis):</span>
+              <span class="text-[#4A3C31] block mt-0.5">9:30 a. m. a 1:00 p. m. y tarde de 3:00 p. m. a 7:00 p. m.</span>
+            </div>
+            <div class="bg-white rounded-xl p-2.5 border border-[#EBE5DE]">
+              <span class="font-bold text-[#742284] block">Envíos a Provincia (Shalom):</span>
+              <span class="text-[#4A3C31] block mt-0.5">Llega en 2 días hábiles después de realizado el pago.</span>
+            </div>
           </div>
         </div>
 
         <!-- Tipo de Entrega -->
-        <div class="space-y-3 pt-2">
+        <div class="space-y-3 pt-1">
           <label class="block text-sm font-semibold text-[#4A3C31]">Método de entrega <span class="text-red-500">*</span></label>
           
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -523,7 +570,7 @@
                 <input type="radio" name="tipo_entrega" value="provincia" checked class="text-[#B87352] focus:ring-[#B87352]">
               </div>
               <span class="font-bold text-sm text-[#4A3C31]">Envío a Provincia</span>
-              <span class="text-xs text-[#8C7A6B] mt-0.5">Recojo en agencia Shalom de tu ciudad</span>
+              <span class="text-xs text-[#6B5D50] mt-0.5">Llega en <strong>2 días hábiles</strong> después de realizado el pago.</span>
               <span class="text-xs font-semibold text-[#B87352] mt-2">+ S/ 10.00 (Flete de envío)</span>
             </label>
 
@@ -537,7 +584,7 @@
                 <input type="radio" name="tipo_entrega" value="local" class="text-[#B87352] focus:ring-[#B87352]">
               </div>
               <span class="font-bold text-sm text-[#4A3C31]">Recojo en Taller Trujillo</span>
-              <span class="text-xs text-[#8C7A6B] mt-0.5">Sin costo adicional · Coordinar fecha</span>
+              <span class="text-xs text-[#6B5D50] mt-0.5">Horario: <strong>9:30am a 1pm</strong> y tarde de <strong>3pm a 7pm</strong>.</span>
               <span class="text-xs font-semibold text-[#007A78] mt-2">Gratis (S/ 0.00)</span>
             </label>
           </div>
@@ -550,8 +597,8 @@
               Agencia Shalom de destino <span class="text-red-500">*</span>
             </label>
             <input type="text" id="sede-shalom-input" placeholder="Ej: Shalom Chiclayo - Av. Bolognesi o Shalom Lima - La Victoria"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-[#D5C9BD] bg-white text-[#4A3C31] placeholder:text-[#8C7A6B]/60 focus:outline-none focus:border-[#B87352] transition-colors text-xs sm:text-sm">
-            <p class="text-[11px] text-[#8C7A6B] mt-1">Indícanos la ciudad y sede donde retirarás tu encomienda.</p>
+              class="w-full px-3.5 py-2.5 rounded-xl border border-[#D5C9BD] bg-white text-[#4A3C31] placeholder:text-[#8C7A6B]/60 focus:outline-none focus:border-[#B87352] transition-colors text-base sm:text-sm">
+            <p class="text-[11px] text-[#6B5D50] mt-1">Indícanos la ciudad y sede donde retirarás tu encomienda. Tu pedido <strong>llega en 2 días hábiles después de realizado el pago</strong>.</p>
           </div>
 
           <div>
@@ -559,33 +606,66 @@
               Dirección o referencia adicional <span class="text-xs text-[#8C7A6B] font-normal">(opcional)</span>
             </label>
             <input type="text" id="direccion-input" placeholder="Ej: Frente al parque central / Dpto 301"
-              class="w-full px-3.5 py-2 rounded-xl border border-[#D5C9BD] bg-white text-[#4A3C31] placeholder:text-[#8C7A6B]/60 focus:outline-none focus:border-[#B87352] transition-colors text-xs">
+              class="w-full px-3.5 py-2.5 rounded-xl border border-[#D5C9BD] bg-white text-[#4A3C31] placeholder:text-[#8C7A6B]/60 focus:outline-none focus:border-[#B87352] transition-colors text-base sm:text-xs">
           </div>
         </div>
 
         <!-- Información Taller Trujillo -->
-        <div id="taller-info-container" class="hidden bg-[#007A78]/5 p-4 rounded-2xl border border-[#007A78]/20 space-y-1">
+        <div id="taller-info-container" class="hidden bg-[#007A78]/5 p-4 rounded-2xl border border-[#007A78]/20 space-y-1.5">
           <p class="text-xs font-bold text-[#007A78] flex items-center gap-1.5">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-            Taller Artesanitas en Trujillo
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 shrink-0"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            Recojos en Trujillo · Horario de Atención
           </p>
           <p class="text-xs text-[#4A3C31] leading-relaxed">
-            Te contactaremos vía WhatsApp cuando tus piezas estén listas para coordinar el horario de recojo en nuestro taller.
+            Atención para recojos en nuestro taller de Trujillo: <strong>9:30 a. m. a 1:00 p. m.</strong> y en la tarde de <strong>3:00 p. m. a 7:00 p. m.</strong> Te avisaremos vía WhatsApp apenas tus piezas estén listas.
           </p>
         </div>
       </div>
 
-      <!-- Paso 3: Reserva con Plin & Comprobante -->
+      <!-- Paso 3: Modalidad de Pago (Reserva S/ 30 o Monto Completo) + Plin -->
       <div class="space-y-4 pt-2 border-t border-[#EBE5DE]">
-        <div class="flex items-center justify-between pb-2 border-b border-[#EBE5DE]">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#EBE5DE]">
           <h3 class="text-sm font-bold text-[#4A3C31] uppercase tracking-wider flex items-center gap-2">
-            <span class="w-5 h-5 rounded-full bg-[#007A78] text-white text-xs flex items-center justify-center font-sans">3</span>
-            Reserva con Plin
+            <span class="w-5 h-5 rounded-full bg-[#007A78] text-white text-xs flex items-center justify-center font-sans shrink-0">3</span>
+            Elige tu Modalidad de Pago (Plin)
           </h3>
           <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-[#007A78]/10 text-[#007A78] border border-[#007A78]/20">
             <span class="w-1.5 h-1.5 rounded-full bg-[#007A78] animate-pulse"></span>
             Solo Plin
           </span>
+        </div>
+
+        <!-- Selector Reserva S/ 30 vs Pago Completo 100% -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label id="opt-pago-reserva"
+            class="relative flex flex-col justify-between p-4 rounded-2xl border-2 border-[#007A78] bg-[#007A78]/5 cursor-pointer transition-all shadow-2xs">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-[#007A78] bg-white px-2 py-0.5 rounded-full border border-[#007A78]/25 mb-1">
+                  Reserva Preventa
+                </span>
+                <span class="font-bold text-sm text-[#4A3C31] block">Reservar con S/ 30.00</span>
+              </div>
+              <input type="radio" name="modalidad_pago" value="reserva" checked class="mt-1 accent-[#007A78]">
+            </div>
+            <p class="text-xs text-[#6B5D50] mt-1.5 leading-relaxed">Asegura tu pedido hoy (S/ 30 por pieza) y paga el saldo restante antes de la entrega.</p>
+            <span id="card-monto-reserva" class="text-sm font-extrabold text-[#007A78] mt-2 block">Hoy: S/ 30.00</span>
+          </label>
+
+          <label id="opt-pago-completo"
+            class="relative flex flex-col justify-between p-4 rounded-2xl border-2 border-[#EBE5DE] bg-white cursor-pointer transition-all shadow-2xs hover:border-[#D5C9BD]">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-[#B87352] bg-[#B87352]/10 px-2 py-0.5 rounded-full mb-1">
+                  Pago Total · 100%
+                </span>
+                <span class="font-bold text-sm text-[#4A3C31] block">Pagar Monto Completo</span>
+              </div>
+              <input type="radio" name="modalidad_pago" value="completo" class="mt-1 accent-[#B87352]">
+            </div>
+            <p id="card-detalle-completo" class="text-xs text-[#6B5D50] mt-1.5 leading-relaxed">Cancela el 100% de tu pedido hoy (incluye flete si eliges provincia).</p>
+            <span id="card-monto-completo" class="text-sm font-extrabold text-[#B87352] mt-2 block">Hoy: S/ 0.00</span>
+          </label>
         </div>
 
         <!-- Desglose transparente de todas las piezas -->
@@ -601,23 +681,23 @@
           </div>
 
           <div class="pt-2 border-t border-[#EBE5DE] space-y-1.5 text-xs text-[#8C7A6B]">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <span>Subtotal productos:</span>
               <span id="desglose-subtotal-txt" class="font-semibold text-[#4A3C31]">S/ 0.00</span>
             </div>
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <span>Costo de envío:</span>
-              <span id="desglose-envio-txt" class="font-semibold text-[#4A3C31]">S/ 10.00 (Delivery Shalom)</span>
+              <span id="desglose-envio-txt" class="font-semibold text-[#4A3C31] text-right">S/ 10.00 (Delivery Shalom)</span>
             </div>
-            <div class="flex items-center justify-between">
-              <span>Saldo restante (al entregar):</span>
-              <span id="desglose-saldo-txt" class="font-semibold text-[#4A3C31]">S/ 0.00</span>
+            <div id="row-desglose-saldo" class="flex items-center justify-between gap-2">
+              <span>Saldo restante:</span>
+              <span id="desglose-saldo-txt" class="font-semibold text-[#4A3C31] text-right">S/ 0.00</span>
             </div>
           </div>
 
-          <div class="flex items-center justify-between pt-2.5 border-t-2 border-[#EBE5DE] text-sm font-medium">
-            <span class="text-[#4A3C31] font-bold">Monto de Reserva (Pagas hoy con Plin):</span>
-            <span id="desglose-reserva-txt" class="text-base font-bold text-[#007A78]">S/ 0.00</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t-2 border-[#EBE5DE] text-sm font-medium">
+            <span id="label-monto-hoy" class="text-[#4A3C31] font-bold">Monto de Reserva (Pagas hoy con Plin):</span>
+            <span id="desglose-reserva-txt" class="text-base sm:text-lg font-extrabold text-[#007A78]">S/ 0.00</span>
           </div>
         </div>
 
@@ -730,14 +810,14 @@
 
       <div id="form-error" class="hidden bg-red-50 border border-red-200 text-red-600 text-xs sm:text-sm rounded-xl px-4 py-3"></div>
 
-      <!-- Botón Confirmar Reserva -->
+      <!-- Botón Confirmar Pedido -->
       <button type="submit" id="submit-btn"
         class="w-full bg-[#B87352] hover:bg-[#A36244] active:scale-[0.99] text-white py-3.5 sm:py-4 rounded-2xl font-semibold transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 text-sm sm:text-base cursor-pointer">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5 shrink-0">
           <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
           <polyline points="22 4 12 14.01 9 11.01"></polyline>
         </svg>
-        <span>Confirmar Reserva de Pedido</span>
+        <span id="submit-btn-text">Confirmar Reserva de Pedido</span>
       </button>
     </form>
 
@@ -749,7 +829,7 @@
         </svg>
       </div>
       <div class="space-y-1">
-        <h2 class="text-xl sm:text-2xl font-serif font-bold text-[#4A3C31]">¡Reserva registrada con éxito!</h2>
+        <h2 id="success-title" class="text-xl sm:text-2xl font-serif font-bold text-[#4A3C31]">¡Pedido registrado con éxito!</h2>
         <p class="text-xs sm:text-sm text-[#8C7A6B] max-w-md mx-auto" id="success-message">
           Hemos registrado tu reserva. Te contactaremos por WhatsApp para coordinar los detalles de entrega.
         </p>
@@ -830,7 +910,7 @@
 
   <!-- Script modular externo con Cache-Buster -->
   <script src="/js/lps-modal.js?v=20261126_s1"></script>
-  <script src="/js/pedido.js?v=20261212_s1"></script>
+  <script src="/js/pedido.js?v=20261215_s1"></script>
 </body>
 
 </html>

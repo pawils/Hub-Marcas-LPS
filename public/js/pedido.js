@@ -341,6 +341,9 @@
   const radioEntregas = document.querySelectorAll('input[name="tipo_entrega"]');
   const optProvincia = document.getElementById('opt-provincia');
   const optLocal = document.getElementById('opt-local');
+  const radioModalidadesPago = document.querySelectorAll('input[name="modalidad_pago"]');
+  const optPagoReserva = document.getElementById('opt-pago-reserva');
+  const optPagoCompleto = document.getElementById('opt-pago-completo');
   const shalomFieldsContainer = document.getElementById('shalom-fields-container');
   const tallerInfoContainer = document.getElementById('taller-info-container');
   const sedeShalomInput = document.getElementById('sede-shalom-input');
@@ -466,17 +469,29 @@
     }
   }
 
+  function getModalidadPago() {
+    const val = document.querySelector('input[name="modalidad_pago"]:checked')?.value;
+    return val === 'completo' ? 'completo' : 'reserva';
+  }
+
+  function getTipoEntregaActual() {
+    const val = document.querySelector('input[name="tipo_entrega"]:checked')?.value;
+    return val === 'local' ? 'local' : 'provincia';
+  }
+
   function guardarDatosClienteLocalStorage() {
     try {
       const nombreEl = document.getElementById('nombre-input');
       const whatsappEl = document.getElementById('whatsapp-input');
       const direccionEl = document.getElementById('direccion-input');
-      const tipoEntrega = document.querySelector('input[name="tipo_entrega"]:checked')?.value || 'provincia';
+      const tipoEntrega = getTipoEntregaActual();
+      const modalidadPago = getModalidadPago();
       const payload = {
         nombre: nombreEl ? nombreEl.value : '',
         dni: dniInput ? dniInput.value : '',
         whatsapp: whatsappEl ? whatsappEl.value : '',
         tipo_entrega: tipoEntrega,
+        modalidad_pago: modalidadPago,
         sede_shalom: sedeShalomInput ? sedeShalomInput.value : '',
         direccion_adicional: direccionEl ? direccionEl.value : ''
       };
@@ -503,6 +518,13 @@
         if (targetRadio && !targetRadio.checked) {
           targetRadio.checked = true;
           targetRadio.dispatchEvent(new Event('change'));
+        }
+      }
+      if (data.modalidad_pago === 'reserva' || data.modalidad_pago === 'completo') {
+        const targetMod = document.querySelector(`input[name="modalidad_pago"][value="${data.modalidad_pago}"]`);
+        if (targetMod && !targetMod.checked) {
+          targetMod.checked = true;
+          targetMod.dispatchEvent(new Event('change'));
         }
       }
     } catch (e) {}
@@ -591,48 +613,50 @@
     if (cartTotalPiezasTxt) cartTotalPiezasTxt.textContent = totalPiezas;
     if (desgloseTotalPiezasTxt) desgloseTotalPiezasTxt.textContent = `${totalPiezas} ${totalPiezas === 1 ? 'pieza' : 'piezas'}`;
 
-    // 1. Render en Paso 1 (Lista interactiva de piezas agregadas)
+    const esCompleto = getModalidadPago() === 'completo';
+
+    // 1. Render en Paso 1 (Lista interactiva mobile-first sin cortes)
     listaItemsReserva.innerHTML = itemsReserva.map(item => `
-      <div class="flex items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-[#EBE5DE] shadow-2xs hover:border-[#D5C9BD] transition-all">
-        <div class="flex items-center gap-3 min-w-0">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-[#EBE5DE] shadow-2xs hover:border-[#D5C9BD] transition-all">
+        <div class="flex items-start sm:items-center gap-3 min-w-0">
           <img src="${escapeHtml(item.imagen)}" alt="${escapeHtml(item.nombre)}"
-            class="w-12 h-12 rounded-xl object-cover border border-[#EBE5DE] shrink-0 bg-[#F9F6F0]">
+            class="w-14 h-14 rounded-xl object-cover border border-[#EBE5DE] shrink-0 bg-[#F9F6F0]">
           <div class="min-w-0">
-            <h5 class="text-xs sm:text-sm font-bold text-[#4A3C31] leading-snug truncate" title="${escapeHtml(item.nombre)}">
+            <h5 class="text-sm font-bold text-[#4A3C31] leading-snug break-words">
               ${escapeHtml(item.nombre)}
             </h5>
-            <span class="text-[11px] text-[#8C7A6B] block">S/ ${item.precio.toFixed(2)} c/u</span>
+            <span class="text-xs text-[#8C7A6B] block mt-0.5">S/ ${item.precio.toFixed(2)} c/u</span>
           </div>
         </div>
 
-        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-          <!-- Mini Stepper (- 1 +) -->
+        <div class="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#F1EDE7] shrink-0">
+          <!-- Stepper táctil (- 1 +) -->
           <div class="flex items-center bg-[#F9F6F0] rounded-xl border border-[#D5C9BD] p-0.5 shadow-2xs">
-            <button type="button" class="btn-item-menos w-6 h-6 rounded-lg bg-white hover:bg-[#B87352] hover:text-white text-[#4A3C31] font-bold text-xs flex items-center justify-center transition-all cursor-pointer select-none"
+            <button type="button" class="btn-item-menos w-8 h-8 rounded-lg bg-white hover:bg-[#B87352] hover:text-white text-[#4A3C31] font-bold text-sm flex items-center justify-center transition-all cursor-pointer select-none"
               data-slug="${escapeHtml(item.slug)}" aria-label="Disminuir">
               −
             </button>
-            <span class="w-6 sm:w-7 text-center font-bold text-xs text-[#4A3C31] select-none">
+            <span class="w-8 text-center font-bold text-xs text-[#4A3C31] select-none">
               ${item.cantidad}
             </span>
-            <button type="button" class="btn-item-mas w-6 h-6 rounded-lg bg-white hover:bg-[#B87352] hover:text-white text-[#4A3C31] font-bold text-xs flex items-center justify-center transition-all cursor-pointer select-none"
+            <button type="button" class="btn-item-mas w-8 h-8 rounded-lg bg-white hover:bg-[#B87352] hover:text-white text-[#4A3C31] font-bold text-sm flex items-center justify-center transition-all cursor-pointer select-none"
               data-slug="${escapeHtml(item.slug)}" aria-label="Aumentar">
               +
             </button>
           </div>
 
-          <div class="text-right min-w-[62px]">
-            <span class="text-xs font-bold text-[#B87352] block">
+          <div class="text-right min-w-[82px]">
+            <span class="text-sm font-bold text-[#B87352] block">
               S/ ${(item.precio * item.cantidad).toFixed(2)}
             </span>
-            <span class="text-[10px] text-[#007A78] font-medium block">
-              Res: S/ ${(item.reserva * item.cantidad).toFixed(2)}
+            <span class="text-[11px] text-[#007A78] font-medium block">
+              ${esCompleto ? 'Pago 100%' : `Res: S/ ${(item.reserva * item.cantidad).toFixed(2)}`}
             </span>
           </div>
 
           <!-- Botón Eliminar -->
-          <button type="button" class="btn-item-eliminar p-1.5 rounded-lg text-[#8C7A6B] hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-            data-slug="${escapeHtml(item.slug)}" title="Quitar pieza">
+          <button type="button" class="btn-item-eliminar p-2 rounded-lg text-[#8C7A6B] hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+            data-slug="${escapeHtml(item.slug)}" title="Quitar pieza" aria-label="Quitar pieza">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4">
               <path d="M3 6h18m-2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
             </svg>
@@ -652,17 +676,17 @@
       btn.addEventListener('click', () => eliminarItem(btn.dataset.slug));
     });
 
-    // 2. Render en Paso 3 (Desglose final transparente)
+    // 2. Render en Paso 3 (Desglose final transparente sin cortes)
     if (desgloseItemsLista) {
       desgloseItemsLista.innerHTML = itemsReserva.map(item => `
-        <div class="flex items-center justify-between text-xs text-[#4A3C31] bg-white p-2.5 rounded-xl border border-[#EBE5DE]">
-          <div class="flex items-center gap-2 min-w-0">
-            <img src="${escapeHtml(item.imagen)}" alt="${escapeHtml(item.nombre)}" class="w-7 h-7 rounded-lg object-cover border border-[#EBE5DE] shrink-0 bg-[#F9F6F0]">
-            <span class="font-medium truncate">
+        <div class="flex items-center justify-between gap-2 text-xs text-[#4A3C31] bg-white p-2.5 rounded-xl border border-[#EBE5DE]">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img src="${escapeHtml(item.imagen)}" alt="${escapeHtml(item.nombre)}" class="w-8 h-8 rounded-lg object-cover border border-[#EBE5DE] shrink-0 bg-[#F9F6F0]">
+            <span class="font-medium leading-snug break-words">
               <strong>${item.cantidad}x</strong> ${escapeHtml(item.nombre)}
             </span>
           </div>
-          <span class="font-bold text-[#B87352] shrink-0 ml-2">
+          <span class="font-bold text-[#B87352] shrink-0">
             S/ ${(item.precio * item.cantidad).toFixed(2)}
           </span>
         </div>
@@ -670,43 +694,86 @@
     }
   }
 
-  // ── Cálculo Global y Reactivo de Totales ──
+  // ── Cálculo Global y Reactivo de Totales (Reserva vs Monto Completo) ──
   function actualizarTotales() {
     const totalPiezas = itemsReserva.reduce((sum, item) => sum + item.cantidad, 0);
     const subtotal = itemsReserva.reduce((sum, item) => sum + (item.precio * item.cantidad), 0);
-    const totalReserva = itemsReserva.reduce((sum, item) => sum + (item.reserva * item.cantidad), 0);
-    const saldoTotal = Math.max(0, subtotal - totalReserva);
+    const totalReservaBase = itemsReserva.reduce((sum, item) => sum + (item.reserva * item.cantidad), 0);
+    const isProvincia = getTipoEntregaActual() === 'provincia';
+    const costoEnvio = (totalPiezas > 0 && isProvincia) ? 10.00 : 0.00;
+    const montoCompletoHoy = subtotal + costoEnvio;
+    const esCompleto = getModalidadPago() === 'completo';
+    const montoPagarHoy = esCompleto ? montoCompletoHoy : totalReservaBase;
+    const saldoPiezas = Math.max(0, subtotal - totalReservaBase);
+
+    const cardMontoRes = document.getElementById('card-monto-reserva');
+    const cardMontoCom = document.getElementById('card-monto-completo');
+    const cardDetCom = document.getElementById('card-detalle-completo');
+    if (cardMontoRes) {
+      cardMontoRes.textContent = `Hoy: S/ ${(totalPiezas > 0 ? totalReservaBase : 30).toFixed(2)}`;
+    }
+    if (cardMontoCom) {
+      cardMontoCom.textContent = totalPiezas > 0 ? `Hoy: S/ ${montoCompletoHoy.toFixed(2)}` : '100% del total';
+    }
+    if (cardDetCom) {
+      cardDetCom.textContent = isProvincia
+        ? 'Incluye piezas + envío Shalom (S/ 10.00) sin saldo pendiente.'
+        : 'Pago total con recojo gratis en Trujillo sin saldo pendiente.';
+    }
 
     // Badges en cabecera de Paso 1 y Resumen
     const badgeReserva = document.getElementById('badge-reserva-plin');
     if (badgeReserva) {
       if (totalPiezas > 0) {
-        badgeReserva.textContent = `Reserva con S/ ${totalReserva.toFixed(2)} por Plin`;
+        badgeReserva.textContent = esCompleto
+          ? `Pago completo S/ ${montoPagarHoy.toFixed(2)}`
+          : `Reserva con S/ ${montoPagarHoy.toFixed(2)} por Plin`;
       } else {
-        badgeReserva.textContent = 'Reserva desde S/ 30 por Plin';
+        badgeReserva.textContent = 'Reserva S/ 30 o Pago 100%';
       }
     }
 
+    const cartTotalLabelTxt = document.getElementById('cart-total-label-txt');
+    if (cartTotalLabelTxt) {
+      cartTotalLabelTxt.textContent = esCompleto ? 'Subtotal piezas (Pago 100%):' : 'Reserva Plin acumulada:';
+    }
     if (cartTotalReservaTxt) {
-      cartTotalReservaTxt.textContent = `S/ ${totalReserva.toFixed(2)}`;
+      cartTotalReservaTxt.textContent = esCompleto
+        ? `S/ ${subtotal.toFixed(2)}`
+        : `S/ ${totalReservaBase.toFixed(2)}`;
     }
 
     // Desglose de Paso 3
     if (desgloseSubtotalTxt) {
       desgloseSubtotalTxt.textContent = `S/ ${subtotal.toFixed(2)}`;
     }
+    if (desgloseEnvioTxt) {
+      desgloseEnvioTxt.textContent = isProvincia ? 'S/ 10.00 (Shalom · 2 días hábiles)' : 'S/ 0.00 (Recojo en Taller Trujillo)';
+    }
     if (desgloseSaldoTxt) {
-      desgloseSaldoTxt.textContent = `S/ ${saldoTotal.toFixed(2)} (al entregar)`;
+      if (esCompleto) {
+        desgloseSaldoTxt.textContent = 'S/ 0.00 (Pagado al 100%)';
+      } else if (isProvincia && totalPiezas > 0) {
+        desgloseSaldoTxt.textContent = `S/ ${saldoPiezas.toFixed(2)} (+ S/ 10.00 envío Shalom)`;
+      } else {
+        desgloseSaldoTxt.textContent = `S/ ${saldoPiezas.toFixed(2)} (al recoger)`;
+      }
+    }
+    const labelMontoHoy = document.getElementById('label-monto-hoy');
+    if (labelMontoHoy) {
+      labelMontoHoy.textContent = esCompleto
+        ? 'Monto Completo (Pagas hoy con Plin):'
+        : 'Monto de Reserva (Pagas hoy con Plin):';
     }
     if (desgloseReservaTxt) {
-      desgloseReservaTxt.textContent = `S/ ${totalReserva.toFixed(2)}`;
+      desgloseReservaTxt.textContent = `S/ ${montoPagarHoy.toFixed(2)}`;
     }
 
     // Labels de Plin y QR
     const labelComprobante = document.getElementById('label-comprobante-plin');
     if (labelComprobante) {
-      if (totalReserva > 0) {
-        labelComprobante.innerHTML = `Adjunta tu Comprobante de Plin (S/ ${totalReserva.toFixed(2)}) <span class="text-red-500">*</span>`;
+      if (montoPagarHoy > 0) {
+        labelComprobante.innerHTML = `Adjunta tu Comprobante de Plin (S/ ${montoPagarHoy.toFixed(2)}) <span class="text-red-500">*</span>`;
       } else {
         labelComprobante.innerHTML = `Adjunta tu Comprobante de Plin <span class="text-red-500">*</span>`;
       }
@@ -714,14 +781,26 @@
 
     const qrMontoTxt = document.getElementById('qr-monto-reserva-txt');
     if (qrMontoTxt) {
-      qrMontoTxt.textContent = totalReserva > 0 ? `S/ ${totalReserva.toFixed(2)}` : 'S/ 30.00';
+      qrMontoTxt.textContent = montoPagarHoy > 0 ? `S/ ${montoPagarHoy.toFixed(2)}` : 'S/ 30.00';
     }
 
     const dropzoneHint = document.getElementById('dropzone-hint-txt');
     if (dropzoneHint) {
-      dropzoneHint.textContent = totalReserva > 0 
-        ? `Captura de Plin por S/ ${totalReserva.toFixed(2)} (JPG, PNG hasta 5MB)`
-        : `Captura de Plin (JPG, PNG hasta 5MB)`;
+      const prefijo = esCompleto ? 'Captura del pago completo por Plin' : 'Captura de reserva por Plin';
+      dropzoneHint.textContent = montoPagarHoy > 0
+        ? `${prefijo} por S/ ${montoPagarHoy.toFixed(2)} (JPG, PNG hasta 5MB)`
+        : `${prefijo} (JPG, PNG hasta 5MB)`;
+    }
+
+    const submitTxt = document.getElementById('submit-btn-text');
+    if (submitTxt) {
+      if (montoPagarHoy > 0) {
+        submitTxt.textContent = esCompleto
+          ? `Confirmar Pago Completo (S/ ${montoPagarHoy.toFixed(2)})`
+          : `Confirmar Reserva (S/ ${montoPagarHoy.toFixed(2)})`;
+      } else {
+        submitTxt.textContent = esCompleto ? 'Confirmar Pago Completo' : 'Confirmar Reserva de Pedido';
+      }
     }
   }
 
@@ -832,7 +911,8 @@
       if (rapunzelVariantsContainer) rapunzelVariantsContainer.classList.remove('hidden');
       const allVariantBtns = document.querySelectorAll('.btn-rapunzel-variant');
       allVariantBtns.forEach(btn => {
-        const isMatch = btn.dataset.variant === prod.slug;
+        const isMatch = btn.dataset.variant === prod.slug ||
+          (prod.slug === 'taza-rapunzel-moradito' && btn.dataset.variant === 'taza-rapunzel-morada-plato');
         btn.classList.toggle('border-[#B87352]', isMatch);
         btn.classList.toggle('bg-[#B87352]/10', isMatch);
         btn.classList.toggle('ring-2', isMatch);
@@ -840,6 +920,14 @@
         btn.classList.toggle('shadow-sm', isMatch);
         btn.classList.toggle('border-[#D5C9BD]', !isMatch);
         btn.classList.toggle('bg-white', !isMatch);
+        const chk = btn.querySelector('.variant-check-badge');
+        if (chk) {
+          chk.classList.toggle('bg-[#B87352]', isMatch);
+          chk.classList.toggle('border-[#B87352]', isMatch);
+          chk.classList.toggle('border-[#D5C9BD]', !isMatch);
+          const svg = chk.querySelector('svg');
+          if (svg) svg.classList.toggle('hidden', !isMatch);
+        }
       });
     } else {
       if (rapunzelVariantsContainer) rapunzelVariantsContainer.classList.add('hidden');
@@ -964,8 +1052,33 @@
         desgloseEnvioTxt.textContent = isProvincia ? 'S/ 10.00 (Delivery Shalom)' : 'S/ 0.00 (Recojo en Taller Trujillo)';
       }
       if (previewEntregaTxt) {
-        previewEntregaTxt.innerHTML = isProvincia ? '<strong>Envío:</strong> Shalom Provincia' : '<strong>Recojo:</strong> Taller Trujillo (Gratis)';
+        previewEntregaTxt.innerHTML = isProvincia
+          ? '<strong>Envío:</strong> Shalom (2 días hábiles post-pago)'
+          : '<strong>Recojo Trujillo:</strong> 9:30am-1pm / 3pm-7pm';
       }
+      actualizarTotales();
+    });
+  });
+
+  // ── Selección de Modalidad de Pago (Reserva S/ 30 vs Monto Completo) ──
+  radioModalidadesPago.forEach(radio => {
+    radio.addEventListener('change', () => {
+      const esCompleto = getModalidadPago() === 'completo';
+      if (optPagoReserva) {
+        optPagoReserva.classList.toggle('border-[#007A78]', !esCompleto);
+        optPagoReserva.classList.toggle('bg-[#007A78]/5', !esCompleto);
+        optPagoReserva.classList.toggle('border-[#EBE5DE]', esCompleto);
+        optPagoReserva.classList.toggle('bg-white', esCompleto);
+      }
+      if (optPagoCompleto) {
+        optPagoCompleto.classList.toggle('border-[#B87352]', esCompleto);
+        optPagoCompleto.classList.toggle('bg-[#FAF4EE]', esCompleto);
+        optPagoCompleto.classList.toggle('border-[#EBE5DE]', !esCompleto);
+        optPagoCompleto.classList.toggle('bg-white', !esCompleto);
+      }
+      renderItemsReserva();
+      actualizarTotales();
+      guardarDatosClienteLocalStorage();
     });
   });
 
@@ -1129,7 +1242,10 @@
     win.document.write('</div>');
     win.document.write('<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;background:#F9F6F0;padding:16px;border-radius:14px;margin-top:18px;font-size:12px;">');
     win.document.write('<div><strong style="color:#8C7A6B;text-transform:uppercase;font-size:10px;">Datos del Cliente:</strong><p style="margin:4px 0 2px;font-weight:bold;font-size:14px;">' + escapeHtml(pedido.nombre || '') + '</p><p style="margin:0;color:#8C7A6B;">DNI: ' + escapeHtml(pedido.dni || '') + ' · Tel: ' + escapeHtml(pedido.whatsapp || '') + '</p></div>');
-    win.document.write('<div><strong style="color:#8C7A6B;text-transform:uppercase;font-size:10px;">Modalidad de Entrega:</strong><p style="margin:4px 0 2px;font-weight:bold;">' + (pedido.tipo_entrega === 'provincia' ? 'Envío Nacional por Agencia Shalom' : 'Recojo en Taller Trujillo') + '</p><p style="margin:0;color:#8C7A6B;">Destino: ' + escapeHtml(pedido.sede_shalom || 'Taller Trujillo') + '</p></div>');
+    const detalleEntregaLogistica = pedido.tipo_entrega === 'provincia'
+      ? 'Llega en 2 días hábiles después de realizado el pago.'
+      : 'Horario recojo Trujillo: 9:30am a 1:00pm y tarde de 3:00pm a 7:00pm.';
+    win.document.write('<div><strong style="color:#8C7A6B;text-transform:uppercase;font-size:10px;">Modalidad de Entrega:</strong><p style="margin:4px 0 2px;font-weight:bold;">' + (pedido.tipo_entrega === 'provincia' ? 'Envío Nacional por Agencia Shalom' : 'Recojo en Taller Trujillo') + '</p><p style="margin:0;color:#8C7A6B;">Destino: ' + escapeHtml(pedido.sede_shalom || 'Taller Trujillo') + '</p><p style="margin:3px 0 0;font-size:11px;color:#4A3C31;">' + escapeHtml(detalleEntregaLogistica) + '</p></div>');
     win.document.write('</div>');
     win.document.write('<table><thead><tr><th>Descripción de Pieza / SKU</th><th style="text-align:center;">Cant.</th><th style="text-align:right;">P. Unit</th><th style="text-align:right;">Subtotal</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>');
     win.document.write('<div style="margin-top:20px;border-top:2px solid #EBE5DE;padding-top:16px;display:flex;justify-content:space-between;align-items:flex-start;">');
@@ -1184,12 +1300,28 @@
       }
       if (!file) return showError('Por favor, adjunta la captura de tu pago de reserva por Plin.', dropzoneArea);
 
+      const modalidadPago = getModalidadPago();
+      const esCompleto = modalidadPago === 'completo';
       const totalPiezas = itemsReserva.reduce((sum, item) => sum + item.cantidad, 0);
+      const subtotalVal = itemsReserva.reduce((sum, item) => sum + (item.precio * item.cantidad), 0);
       const totalReservaVal = itemsReserva.reduce((sum, item) => sum + (item.reserva * item.cantidad), 0);
+      const montoPagoEvento = esCompleto ? (subtotalVal + (tipoEntrega === 'provincia' ? 10.00 : 0.00)) : totalReservaVal;
+
+      const itemsPayload = itemsReserva.map(item => ({
+        slug: item.slug,
+        nombre: item.nombre,
+        precio: Number(item.precio),
+        reserva: esCompleto ? Number(item.precio) : Number(item.reserva),
+        modalidad: esCompleto ? 'compra_directa' : 'reserva',
+        cantidad: Number(item.cantidad || 1),
+        imagen: item.imagen || '',
+        descripcion: item.descripcion || ''
+      }));
 
       const formData = new FormData();
-      formData.append('items', JSON.stringify(itemsReserva));
-      formData.append('producto_slug', itemsReserva[0].slug);
+      formData.append('modalidad_pago', modalidadPago);
+      formData.append('items', JSON.stringify(itemsPayload));
+      formData.append('producto_slug', itemsPayload[0].slug);
       formData.append('cantidad', totalPiezas);
       formData.append('tipo_entrega', tipoEntrega);
       formData.append('nombre', nombre);
@@ -1210,7 +1342,7 @@
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
           </svg>
-          <span>Registrando reserva...</span>
+          <span>${esCompleto ? 'Registrando pago completo...' : 'Registrando reserva...'}</span>
         `;
       }
 
@@ -1229,9 +1361,13 @@
               'trackSingle',
               '851775257895823',
               'Purchase',
-              { value: totalReservaVal, currency: 'PEN', content_ids: itemsReserva.map(i => i.slug), content_type: 'product' },
+              { value: montoPagoEvento, currency: 'PEN', content_ids: itemsReserva.map(i => i.slug), content_type: 'product' },
               { eventID: metaEventId }
             );
+          }
+          const sucTitle = document.getElementById('success-title');
+          if (sucTitle) {
+            sucTitle.textContent = esCompleto ? '¡Pago completo registrado con éxito!' : '¡Reserva registrada con éxito!';
           }
           if (data.message && successMessage) successMessage.textContent = data.message;
           const trackingBox = document.getElementById('success-tracking-box');
@@ -1246,7 +1382,8 @@
           const itemsSummary = itemsReserva.map(i => `${i.cantidad > 1 ? `${i.cantidad}x ` : ''}${i.nombre}`).join(', ');
           if (btnSuccessWhatsapp) {
             const codTxt = codPedido ? ` (Código: ${codPedido})` : '';
-            btnSuccessWhatsapp.href = `https://wa.me/51929938466?text=${encodeURIComponent(`Hola! Acabo de reservar en preventa desde la web${codTxt}: ${itemsSummary}. Mi nombre es ${nombre}.`)}`;
+            const accionTxt = esCompleto ? 'pagar el monto completo desde la web' : 'reservar en preventa desde la web';
+            btnSuccessWhatsapp.href = `https://wa.me/51929938466?text=${encodeURIComponent(`Hola! Acabo de ${accionTxt}${codTxt}: ${itemsSummary}. Mi nombre es ${nombre}.`)}`;
           }
 
           ultimoPedidoRegistrado = data.pedido;
@@ -1271,12 +1408,13 @@
           if (submitBtn) {
             submitBtn.disabled = false;
             submitBtn.innerHTML = `
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5 shrink-0">
                 <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
                 <polyline points="22 4 12 14.01 9 11.01"></polyline>
               </svg>
-              <span>Confirmar Reserva de Pedido</span>
+              <span id="submit-btn-text">Confirmar Reserva de Pedido</span>
             `;
+            actualizarTotales();
           }
         }
       } catch (err) {
@@ -1284,12 +1422,13 @@
         if (submitBtn) {
           submitBtn.disabled = false;
           submitBtn.innerHTML = `
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5 shrink-0">
               <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
               <polyline points="22 4 12 14.01 9 11.01"></polyline>
             </svg>
-            <span>Confirmar Reserva de Pedido</span>
+            <span id="submit-btn-text">Confirmar Reserva de Pedido</span>
           `;
+          actualizarTotales();
         }
       }
     });
@@ -1341,10 +1480,14 @@
           };
         }
 
-        // 2. Si es una de las 9 variantes de Rapunzel, actualizar su tarjeta interactiva (precio y visibilidad según Vender sin stock)
+        // 2. Si es una de las variantes de Rapunzel, actualizar su tarjeta interactiva (precio y visibilidad según Vender sin stock)
         if (esVarianteRapunzel) {
-          const varBtn = document.querySelector(`.btn-rapunzel-variant[data-variant="${p.slug}"]`);
+          const cardVariantSlug = p.slug === 'taza-rapunzel-moradito' ? 'taza-rapunzel-morada-plato' : p.slug;
+          const varBtn = document.querySelector(`.btn-rapunzel-variant[data-variant="${cardVariantSlug}"]`);
           if (varBtn) {
+            if (p.slug === 'taza-rapunzel-moradito') {
+              varBtn.dataset.variant = 'taza-rapunzel-moradito';
+            }
             const priceSpans = varBtn.querySelectorAll('span');
             priceSpans.forEach(sp => {
               if (/^S\/\s*\d/.test(sp.textContent.trim())) {
@@ -1379,6 +1522,18 @@
           }
         }
       });
+
+      // Actualizar visibilidad de grupos y badge real de opciones visibles en Rapunzel
+      let rapVisibles = 0;
+      document.querySelectorAll('[data-rapunzel-group]').forEach(grp => {
+        const btns = grp.querySelectorAll('.btn-rapunzel-variant:not(.hidden)');
+        grp.classList.toggle('hidden', btns.length === 0);
+        rapVisibles += btns.length;
+      });
+      const rapBadge = document.getElementById('rapunzel-count-badge');
+      if (rapBadge && rapVisibles > 0) {
+        rapBadge.textContent = `${rapVisibles} ${rapVisibles === 1 ? 'opción' : 'opciones'}`;
+      }
 
       // Si todas las variantes de Rapunzel tienen desactivado "Vender sin stock", ocultar la opción agrupadora
       const optRapunzelMaster = productoSelect?.querySelector('option[value="taza-rapunzel"]');

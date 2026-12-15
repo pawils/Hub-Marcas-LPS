@@ -633,7 +633,7 @@ router.get('/:negocioSlug/pedidos/seguimiento', trackingLimiter, async (req, res
                       tipo_entrega, fecha_entrega, sede_shalom, ciudad_destino, estado_pago, monto_pagado, estado_pedido,
                       COALESCE(etapa_artesano, 'recibido') AS etapa_artesano, COALESCE(qa_estado, 'pendiente') AS qa_estado,
                       guia_envio, COALESCE(empresa_envio, 'Shalom') AS empresa_envio, created_at, updated_at,
-                      (producto_precio - monto_pagado) AS saldo_pendiente
+                      GREATEST(0, producto_precio - monto_pagado) AS saldo_pendiente
                FROM negocio_pedidos
                WHERE negocio_id = $1 AND dni = $2
                ORDER BY created_at DESC
@@ -643,7 +643,7 @@ router.get('/:negocioSlug/pedidos/seguimiento', trackingLimiter, async (req, res
                       tipo_entrega, fecha_entrega, sede_shalom, ciudad_destino, estado_pago, monto_pagado, estado_pedido,
                       COALESCE(etapa_artesano, 'recibido') AS etapa_artesano, COALESCE(qa_estado, 'pendiente') AS qa_estado,
                       guia_envio, COALESCE(empresa_envio, 'Shalom') AS empresa_envio, created_at, updated_at,
-                      (producto_precio - monto_pagado) AS saldo_pendiente
+                      GREATEST(0, producto_precio - monto_pagado) AS saldo_pendiente
                FROM negocio_pedidos
                WHERE negocio_id = $1 AND UPPER(codigo_pedido) = UPPER($2)
                ORDER BY created_at DESC
@@ -718,7 +718,9 @@ async function resolverItemsPedidoNegocio(negocioId, rawItemsInput, productoSlug
             precio: precioBase,
             reserva: montoAdelantoUnitario,
             modalidad: esSoloReserva ? 'reserva' : 'compra_directa',
+            es_preventa: Boolean(esPreventaOriginal),
             fecha_entrega: fechaEstDb || (esPreventaOriginal ? FECHA_ENTREGA_OFICIAL : 'Despacho inmediato (24-48h)'),
+            fecha_entrega_iso: (fechaEstDb && /^\d{4}-\d{2}-\d{2}$/.test(fechaEstDb)) ? fechaEstDb : FECHA_ENTREGA_OFICIAL,
             imagen: (dbProd && Array.isArray(dbProd.imagenes) && dbProd.imagenes[0])
                 || (prevProd && prevProd.imagen)
                 || (catProd && Array.isArray(catProd.imagenes) && catProd.imagenes[0])
@@ -743,6 +745,8 @@ async function resolverItemsPedidoNegocio(negocioId, rawItemsInput, productoSlug
             precio: Number(pInfo.precio),
             reserva: esCompraDirectaItem ? Number(pInfo.precio) : Number(pInfo.reserva || 30.00),
             modalidad: esCompraDirectaItem ? 'compra_directa' : 'reserva',
+            es_preventa: Boolean(pInfo.es_preventa),
+            fecha_entrega_iso: pInfo.fecha_entrega_iso,
             cantidad: cant,
             imagen: pInfo.imagen || ''
         });
@@ -761,6 +765,8 @@ async function resolverItemsPedidoNegocio(negocioId, rawItemsInput, productoSlug
                 precio: Number(prodInfo.precio),
                 reserva: Number(prodInfo.reserva),
                 modalidad: prodInfo.modalidad,
+                es_preventa: Boolean(prodInfo.es_preventa),
+                fecha_entrega_iso: prodInfo.fecha_entrega_iso,
                 cantidad: cleanCantidad,
                 imagen: prodInfo.imagen || ''
             });
@@ -885,8 +891,10 @@ router.post('/:negocioSlug/pedidos', pedidoLimiter, uploadComprobante, async (re
         const pReservaSubTotal = itemsValidados.reduce((sum, i) => sum + (i.reserva * i.cantidad), 0);
         const pNombreResumen = itemsValidados.map(i => `${i.cantidad > 1 ? `${i.cantidad}x ` : ''}${i.nombre}`).join(' + ');
         const pSlugPrincipal = itemsValidados[0].slug;
-        const tienePreventa = itemsValidados.some(i => i.modalidad === 'reserva');
-        const pFechaEntrega = tienePreventa ? FECHA_ENTREGA_OFICIAL : 'Despacho Inmediato (24-48h)';
+        const tienePreventa = itemsValidados.some(i => i.es_preventa === true || i.modalidad === 'reserva');
+        const limaHoyYmd = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+        const fechaItemIso = itemsValidados.find(i => /^\d{4}-\d{2}-\d{2}$/.test(String(i.fecha_entrega_iso || '')))?.fecha_entrega_iso;
+        const pFechaEntrega = tienePreventa ? (fechaItemIso || FECHA_ENTREGA_OFICIAL) : limaHoyYmd;
         let pEnvio = 0.00;
 
         if (cleanTipoEntrega === 'provincia') {
@@ -971,12 +979,12 @@ router.post('/:negocioSlug/pedidos', pedidoLimiter, uploadComprobante, async (re
             montoEvento: pReservaTotal
         }).catch(err => logger.error('Negocios: error en Meta CAPI', { error: err.message }));
 
-        // Sprint 6: Notificación Web Push al Administrador por nueva reserva
+        // Sprint 6: Notificación Web Push al Administrador por nueva reserva o pago completo
         notifyPushSubscribers({
             negocioId: req.negocio.id,
             rol: 'admin',
-            title: `Nueva Reserva ${pedido.codigo_pedido}`,
-            body: `${cleanNombre} reservó ${pNombreResumen} (Abono: S/ ${pReservaTotal.toFixed(2)})`,
+            title: `${esPagoTotal ? 'Nuevo Pedido Pagado 100%' : 'Nueva Reserva'} ${pedido.codigo_pedido}`,
+            body: `${cleanNombre} ${esPagoTotal ? 'pagó' : 'reservó'} ${pNombreResumen} (Abono: S/ ${pReservaTotal.toFixed(2)})`,
             url: '/registros'
         }).catch(() => {});
 
@@ -1097,7 +1105,7 @@ router.post('/:negocioSlug/checkout/mercadopago', pedidoLimiter, async (req, res
                 estado_pago, monto_pagado, estado_pedido, metodo_pago, origen, meta_event_id
              ) VALUES (
                 $1, $2, $3, $4, $5, $6, $7,
-                $8, $9, $10, 'Despacho Inmediato (24-48h)',
+                $8, $9, $10, (CURRENT_TIMESTAMP AT TIME ZONE 'America/Lima')::date,
                 $11, $12, $13, $14, $15,
                 'pendiente', 0, 'cotizado', 'mercadopago', 'checkout_mp', $16
              )
@@ -1624,7 +1632,7 @@ router.get('/:negocioSlug/pedidos', requireNegocioAuth, async (req, res) => {
                    (comprobante_data IS NOT NULL) AS tiene_comprobante,
                    (SELECT COUNT(*)::int FROM negocio_pedido_pagos pg WHERE pg.pedido_id = negocio_pedidos.id) AS pagos_adicionales_count,
                    origen, notas, created_at, updated_at,
-                   (producto_precio - monto_pagado) AS saldo_pendiente
+                   GREATEST(0, producto_precio - monto_pagado) AS saldo_pendiente
             FROM negocio_pedidos
             WHERE ${conditions.join(' AND ')}
             ORDER BY created_at DESC
@@ -1772,7 +1780,7 @@ router.post('/:negocioSlug/pedidos/:id/pagos', requireNegocioAuth, uploadComprob
                  notas = $3,
                  updated_at = NOW()
              WHERE id = $4 AND negocio_id = $5
-             RETURNING id, codigo_pedido, monto_pagado, estado_pago, notas, (producto_precio - monto_pagado) AS saldo_pendiente`,
+             RETURNING id, codigo_pedido, monto_pagado, estado_pago, notas, GREATEST(0, producto_precio - monto_pagado) AS saldo_pendiente`,
             [nuevoPagado, nuevoEstadoPago, notasFinal || null, pedId, req.negocio.id]
         );
 
@@ -2040,7 +2048,7 @@ router.patch('/:negocioSlug/pedidos/:id', requireNegocioAuth, async (req, res) =
                       guia_envio, empresa_envio, artesano_id, artesano_nombre, costo_artesano_total, fecha_compromiso_artesano, fecha_recepcion_taller,
                       voucher_nro_operacion, voucher_monto_detectado, voucher_entidad_detectada, voucher_verificacion_ia,
                       notas, sede_shalom,
-                      (producto_precio - monto_pagado) AS saldo_pendiente
+                      GREATEST(0, producto_precio - monto_pagado) AS saldo_pendiente
         `;
 
         const { rows } = await pool.query(query, params);
@@ -2494,7 +2502,7 @@ async function fetchPedidosParaExport(req) {
         `SELECT id, codigo_pedido, producto_nombre, COALESCE(cantidad, 1) AS cantidad, COALESCE(items, '[]'::jsonb) AS items, producto_precio, monto_reserva, costo_envio, tipo_entrega, fecha_entrega,
                 nombre, dni, whatsapp, sede_shalom, direccion_adicional,
                 estado_pago, monto_pagado, estado_pedido, guia_envio, origen, notas, created_at,
-                (producto_precio - monto_pagado) AS saldo_pendiente
+                GREATEST(0, producto_precio - monto_pagado) AS saldo_pendiente
          FROM negocio_pedidos
          WHERE ${conditions.join(' AND ')}
          ORDER BY created_at DESC`,
