@@ -683,8 +683,24 @@
       </div>
 
     <!-- Tab: Talleres -->
-    <div id="tab-talleres" class="hidden">
-      <div class="flex flex-wrap justify-between items-end gap-3 mb-4">
+    <div id="tab-talleres" class="hidden space-y-lg">
+      <header class="flex flex-wrap items-center justify-between gap-md">
+        <div class="flex flex-col gap-xs">
+          <h2 class="font-headline text-headline-lg text-light-on-surface">Talleres Presenciales &amp; Magic Links</h2>
+          <p class="font-body text-body-sm text-light-on-surface-variant">Agenda de talleres de cerámica y acceso al portal privado de artesanos aliados.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-sm">
+          <button type="button" data-go-module="pedidos"
+            class="inline-flex items-center gap-xs px-md py-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-primary hover:bg-light-surface-container-low font-label text-label-md cursor-pointer">
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">link</span>
+            <span>Magic Links en Pedidos</span>
+          </button>
+          <button id="btn-nuevo-taller" class="bg-light-primary text-light-on-primary px-5 py-2.5 rounded font-label text-label-lg hover:bg-light-primary-container transition-colors whitespace-nowrap cursor-pointer">
+            + Nuevo Taller
+          </button>
+        </div>
+      </header>
+      <div class="flex flex-wrap justify-between items-end gap-3 mb-4 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-md">
         <div class="flex flex-wrap gap-3 items-end">
           <div>
             <label class="block text-xs font-medium text-[#8C7A6B] mb-1">Estado</label>
@@ -714,9 +730,6 @@
             Limpiar filtros
           </button>
         </div>
-        <button id="btn-nuevo-taller" class="bg-[#4A3C31] text-white px-5 py-2.5 rounded-xl text-sm font-medium hover:bg-[#322821] transition-colors whitespace-nowrap cursor-pointer">
-          + Nuevo Taller
-        </button>
       </div>
 
       <!-- Form nuevo taller / editar taller -->
@@ -790,8 +803,14 @@
     </div>
 
     <!-- Tab: Registros -->
-    <div id="tab-registros" class="hidden">
-      <div class="flex flex-wrap justify-between items-end gap-3 mb-4">
+    <div id="tab-registros" class="hidden space-y-lg">
+      <header class="flex flex-wrap items-center justify-between gap-md">
+        <div class="flex flex-col gap-xs">
+          <h2 class="font-headline text-headline-lg text-light-on-surface">Inscripciones a Talleres</h2>
+          <p class="font-body text-body-sm text-light-on-surface-variant">Control de cupos, abonos, canales de registro y exportación de asistentes.</p>
+        </div>
+      </header>
+      <div class="flex flex-wrap justify-between items-end gap-3 mb-4 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-md">
         <div class="flex flex-wrap gap-3 items-end">
           <div>
             <label class="block text-xs font-medium text-[#8C7A6B] mb-1">Taller</label>

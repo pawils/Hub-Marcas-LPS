@@ -2031,6 +2031,7 @@ router.patch('/:negocioSlug/pedidos/:id', requireNegocioAuth, async (req, res) =
             updates.push('fecha_despacho_courier = COALESCE(fecha_despacho_courier, NOW())');
         }
         if (estado_pedido === 'entregado') {
+            updates.push('fecha_despacho_courier = COALESCE(fecha_despacho_courier, NOW())');
             updates.push('fecha_entrega_final = COALESCE(fecha_entrega_final, NOW())');
         }
 
@@ -2499,15 +2500,52 @@ async function fetchPedidosParaExport(req) {
     }
 
     const { rows } = await pool.query(
-        `SELECT id, codigo_pedido, producto_nombre, COALESCE(cantidad, 1) AS cantidad, COALESCE(items, '[]'::jsonb) AS items, producto_precio, monto_reserva, costo_envio, tipo_entrega, fecha_entrega,
+        `SELECT id, codigo_pedido, producto_slug, producto_nombre, COALESCE(cantidad, 1) AS cantidad, COALESCE(items, '[]'::jsonb) AS items, producto_precio, monto_reserva, costo_envio, tipo_entrega, fecha_entrega,
                 nombre, dni, whatsapp, sede_shalom, direccion_adicional,
-                estado_pago, monto_pagado, estado_pedido, guia_envio, origen, notas, created_at,
+                estado_pago, monto_pagado, estado_pedido, guia_envio, origen, notas,
+                fecha_despacho_courier, fecha_entrega_final, created_at,
                 GREATEST(0, producto_precio - monto_pagado) AS saldo_pendiente
          FROM negocio_pedidos
          WHERE ${conditions.join(' AND ')}
          ORDER BY created_at DESC`,
         params
     );
+
+    const { rows: prodRows } = await pool.query(
+        'SELECT id, slug, sku, nombre FROM negocio_productos WHERE negocio_id = $1',
+        [req.negocio.id]
+    );
+    const skuById = new Map();
+    const skuBySlug = new Map();
+    const skuByNombre = new Map();
+    for (const pr of prodRows) {
+        const skuVal = String(pr.sku || '').trim();
+        if (!skuVal) continue;
+        if (pr.id) skuById.set(String(pr.id), skuVal);
+        if (pr.slug) skuBySlug.set(String(pr.slug).trim().toLowerCase(), skuVal);
+        if (pr.nombre) skuByNombre.set(String(pr.nombre).trim().toLowerCase(), skuVal);
+    }
+
+    for (const r of rows) {
+        const skus = [];
+        if (Array.isArray(r.items) && r.items.length > 0) {
+            for (const it of r.items) {
+                const s = String(it?.sku || '').trim()
+                    || skuById.get(String(it?.producto_id || it?.id || ''))
+                    || skuBySlug.get(String(it?.slug || it?.producto_slug || '').trim().toLowerCase())
+                    || skuByNombre.get(String(it?.nombre || '').trim().toLowerCase())
+                    || '';
+                if (s && !skus.includes(s)) skus.push(s);
+            }
+        }
+        if (skus.length === 0) {
+            const fallbackSku = skuBySlug.get(String(r.producto_slug || '').trim().toLowerCase())
+                || skuByNombre.get(String(r.producto_nombre || '').trim().toLowerCase())
+                || '';
+            if (fallbackSku) skus.push(fallbackSku);
+        }
+        r.sku_resuelto = skus.length > 0 ? skus.join(', ') : '—';
+    }
     return rows;
 }
 
@@ -2519,18 +2557,22 @@ router.get('/:negocioSlug/pedidos/export', requireNegocioAuth, async (req, res) 
             return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
         };
 
-        const header = ['Código Pedido', 'Nombre', 'DNI', 'WhatsApp', 'Tipo Entrega', 'Sede Shalom / Local', 'Guía Shalom', 'Dirección Ref', 'Producto', 'Cant.', 'Fecha Entrega', 'Precio Total', 'Reserva Pagada', 'Saldo Pendiente', 'Costo Envío', 'Estado Pago', 'Estado Pedido', 'Fecha Registro', 'Notas'];
+        const header = ['Código Pedido', 'Nombre', 'DNI', 'WhatsApp', 'Tipo Entrega', 'Sede Shalom / Local', 'Guía Shalom', 'Dirección Ref', 'SKU', 'Producto', 'Cant.', 'Fecha Entrega', 'Precio Total', 'Reserva Pagada', 'Saldo Pendiente', 'Costo Envío', 'Estado Pago', 'Estado Pedido', 'Fecha Compra', 'Fecha Despacho', 'Notas'];
         const lines = [header.join(',')];
 
         for (const r of rows) {
+            const fechaDespacho = r.fecha_despacho_courier || r.fecha_entrega_final;
             lines.push([
                 escapeCsv(r.codigo_pedido || `ART-${r.id}`),
                 escapeCsv(r.nombre), escapeCsv(r.dni), escapeCsv(r.whatsapp),
                 escapeCsv(r.tipo_entrega === 'recojo_local' ? 'Recojo en Local (Trujillo)' : 'Envío a Provincia (Shalom)'),
                 escapeCsv(r.sede_shalom), escapeCsv(r.guia_envio || ''), escapeCsv(r.direccion_adicional || ''),
-                escapeCsv(r.producto_nombre), escapeCsv(r.cantidad || 1), escapeCsv(fmtFecha(r.fecha_entrega)), escapeCsv(r.producto_precio),
+                escapeCsv(r.sku_resuelto || '—'), escapeCsv(r.producto_nombre), escapeCsv(r.cantidad || 1), escapeCsv(fmtFecha(r.fecha_entrega)), escapeCsv(r.producto_precio),
                 escapeCsv(r.monto_pagado), escapeCsv(r.saldo_pendiente), escapeCsv(r.costo_envio),
-                escapeCsv(r.estado_pago), escapeCsv(r.estado_pedido), escapeCsv(fmtFechaHora(r.created_at)), escapeCsv(r.notas || '')
+                escapeCsv(r.estado_pago), escapeCsv(r.estado_pedido),
+                escapeCsv(fmtFechaHora(r.created_at)),
+                escapeCsv(fechaDespacho ? fmtFechaHora(fechaDespacho) : 'Pendiente'),
+                escapeCsv(r.notas || '')
             ].join(','));
         }
 
@@ -2558,7 +2600,8 @@ router.get('/:negocioSlug/pedidos/export.xlsx', requireNegocioAuth, async (req, 
             { header: 'Sede Shalom / Local', key: 'sedeShalom', width: 28 },
             { header: 'Guía Shalom', key: 'guiaEnvio', width: 18 },
             { header: 'Dirección / Ref', key: 'direccion', width: 20 },
-            { header: 'Producto', key: 'producto', width: 24 },
+            { header: 'SKU', key: 'sku', width: 18 },
+            { header: 'Producto', key: 'producto', width: 26 },
             { header: 'Cant.', key: 'cantidad', width: 10 },
             { header: 'Fecha Entrega', key: 'fechaEntrega', width: 16 },
             { header: 'Precio Total', key: 'precioTotal', width: 14 },
@@ -2567,12 +2610,14 @@ router.get('/:negocioSlug/pedidos/export.xlsx', requireNegocioAuth, async (req, 
             { header: 'Costo Envío', key: 'costoEnvio', width: 14 },
             { header: 'Estado Pago', key: 'estadoPago', width: 14 },
             { header: 'Estado Pedido', key: 'estadoPedido', width: 16 },
-            { header: 'Fecha Registro', key: 'fechaRegistro', width: 20 },
+            { header: 'Fecha Compra', key: 'fechaCompra', width: 20 },
+            { header: 'Fecha Despacho', key: 'fechaDespacho', width: 20 },
             { header: 'Notas', key: 'notas', width: 24 }
         ];
         sheet.getRow(1).font = { bold: true };
 
         for (const r of rows) {
+            const fechaDespacho = r.fecha_despacho_courier || r.fecha_entrega_final;
             sheet.addRow({
                 codigoPedido: neutralizeFormula(r.codigo_pedido || `ART-${r.id}`),
                 nombre: neutralizeFormula(r.nombre),
@@ -2582,6 +2627,7 @@ router.get('/:negocioSlug/pedidos/export.xlsx', requireNegocioAuth, async (req, 
                 sedeShalom: neutralizeFormula(r.sede_shalom),
                 guiaEnvio: neutralizeFormula(r.guia_envio || ''),
                 direccion: neutralizeFormula(r.direccion_adicional || ''),
+                sku: neutralizeFormula(r.sku_resuelto || '—'),
                 producto: neutralizeFormula(r.producto_nombre),
                 cantidad: Number(r.cantidad || 1),
                 fechaEntrega: fmtFecha(r.fecha_entrega),
@@ -2591,7 +2637,8 @@ router.get('/:negocioSlug/pedidos/export.xlsx', requireNegocioAuth, async (req, 
                 costoEnvio: Number(r.costo_envio),
                 estadoPago: r.estado_pago,
                 estadoPedido: r.estado_pedido,
-                fechaRegistro: fmtFechaHora(r.created_at),
+                fechaCompra: fmtFechaHora(r.created_at),
+                fechaDespacho: fechaDespacho ? fmtFechaHora(fechaDespacho) : 'Pendiente',
                 notas: neutralizeFormula(r.notas || '')
             });
         }
