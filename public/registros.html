@@ -127,6 +127,30 @@
       direction: ltr;
       vertical-align: middle;
     }
+    @keyframes erpSheetSlideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @media (max-width: 1023px) {
+      .erp-mobile-inspector {
+        display: none !important;
+      }
+      .erp-mobile-inspector.mobile-drawer-open {
+        display: flex !important;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        top: 3.25rem;
+        z-index: 60;
+        border-radius: 1rem 1rem 0 0;
+        border-bottom: none;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        box-shadow: 0 -12px 40px rgba(11, 28, 48, 0.25);
+        animation: erpSheetSlideUp 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+    }
     /* Armonización visual Minimal para los 5 tabs secundarios (Talleres, Inscripciones, BI, PIM, Reclamaciones) */
     #tab-talleres .bg-\[\#F9F6F0\], #tab-registros .bg-\[\#F9F6F0\], #tab-bi .bg-\[\#F9F6F0\], #tab-productos .bg-\[\#F9F6F0\], #tab-reclamaciones .bg-\[\#F9F6F0\] { background-color: #F8FAFC; }
     #tab-talleres .border-\[\#EBE5DE\], #tab-talleres .border-\[\#D5C9BD\], #tab-registros .border-\[\#EBE5DE\], #tab-registros .border-\[\#D5C9BD\], #tab-bi .border-\[\#EBE5DE\], #tab-bi .border-\[\#D5C9BD\], #tab-productos .border-\[\#EBE5DE\], #tab-productos .border-\[\#D5C9BD\], #tab-reclamaciones .border-\[\#EBE5DE\], #tab-reclamaciones .border-\[\#D5C9BD\] { border-color: #CBD5E1; }
@@ -219,6 +243,8 @@
 
     <!-- Backdrop móvil del sidebar -->
     <div id="erp-sidebar-backdrop" class="hidden fixed inset-0 z-40 bg-black/40 lg:hidden"></div>
+    <!-- Backdrop móvil del inspector (Pedidos / Inventario) -->
+    <div id="erp-mobile-insp-backdrop" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] lg:hidden" aria-hidden="true"></div>
 
     <!-- Minimal Left ERP Sidebar (Shared Shell) -->
     <aside id="erp-sidebar" class="fixed inset-y-0 left-0 z-50 w-64 -translate-x-full lg:translate-x-0 lg:static lg:w-60 shrink-0 lg:min-h-screen bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between transition-transform duration-200">
@@ -1046,13 +1072,16 @@
         </section>
 
         <!-- Tabbed Order Inspector (Resumen & Tracking | Finanzas & IA | Post-Venta) -->
-        <aside id="oms-inspector" class="lg:col-span-5 lg:sticky lg:top-6 bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col">
+        <aside id="oms-inspector" class="erp-mobile-inspector lg:col-span-5 lg:sticky lg:top-6 bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col">
           <div id="oms-inspector-empty" class="p-2xl text-center text-body-sm text-light-on-surface-variant">
             Selecciona una orden de la lista para inspeccionar su seguimiento, finanzas IA y despacho.
           </div>
           <div id="oms-inspector-content" class="hidden">
+            <div class="lg:hidden flex justify-center pt-2 pb-1 bg-light-surface-container-lowest shrink-0" aria-hidden="true">
+              <span class="w-10 h-1 rounded-full bg-light-outline-variant"></span>
+            </div>
             <!-- Header -->
-            <div class="p-lg border-b border-light-outline-variant flex items-start justify-between gap-md">
+            <div class="p-lg border-b border-light-outline-variant flex items-start justify-between gap-md max-lg:sticky max-lg:top-0 max-lg:z-10 max-lg:bg-light-surface-container-lowest">
               <div class="flex flex-col gap-xs min-w-0">
                 <div class="flex items-center gap-sm">
                   <span id="oms-insp-code" class="font-mono text-mono-md text-light-primary tabular-nums">--</span>
@@ -1062,8 +1091,10 @@
                 <span id="oms-insp-dni" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">DNI: --</span>
               </div>
               <div class="flex items-center gap-xs shrink-0">
-                <button type="button" id="oms-insp-back-list" class="lg:hidden px-sm py-xs rounded border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface">
-                  ↑ Lista
+                <button type="button" id="oms-insp-back-list" aria-label="Volver a la lista de pedidos"
+                  class="lg:hidden inline-flex items-center gap-1 px-sm py-xs rounded-md border border-light-outline-variant bg-light-surface-container-low hover:bg-light-surface-container font-label text-label-sm text-light-on-surface cursor-pointer">
+                  <span class="material-symbols-outlined text-body-sm" aria-hidden="true">arrow_back</span>
+                  <span>Volver</span>
                 </button>
                 <a id="oms-insp-wa" href="#" target="_blank" rel="noreferrer"
                   class="shrink-0 inline-flex items-center gap-xs px-md py-xs rounded-full bg-success-container text-on-success-container hover:opacity-90">
@@ -1491,13 +1522,16 @@
         </section>
 
         <!-- Tabbed SKU Inspector (Stock & Costos | Kardex & Lotes | Ajuste & Web) -->
-        <aside id="wms-inspector" class="lg:col-span-5 lg:sticky lg:top-6 bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col">
+        <aside id="wms-inspector" class="erp-mobile-inspector lg:col-span-5 lg:sticky lg:top-6 bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col">
           <div id="wms-inspector-empty" class="p-2xl text-center text-body-sm text-light-on-surface-variant">
             Selecciona un SKU de la tabla para ver sus costos, kardex, ajustes físicos y configuración web.
           </div>
           <div id="wms-inspector-content" class="hidden">
+            <div class="lg:hidden flex justify-center pt-2 pb-1 bg-light-surface-container-lowest shrink-0" aria-hidden="true">
+              <span class="w-10 h-1 rounded-full bg-light-outline-variant"></span>
+            </div>
             <!-- Header -->
-            <div class="p-lg border-b border-light-outline-variant flex items-start justify-between gap-md">
+            <div class="p-lg border-b border-light-outline-variant flex items-start justify-between gap-md max-lg:sticky max-lg:top-0 max-lg:z-10 max-lg:bg-light-surface-container-lowest">
               <div class="flex items-start gap-md min-w-0">
                 <img id="wms-insp-img" src="/imagenes/Artesanitas/logo_artesanitas.peru.jpg" alt="Producto"
                   class="w-12 h-12 rounded object-cover border border-light-outline-variant shrink-0 bg-light-surface-container-low">
@@ -1511,8 +1545,10 @@
                 </div>
               </div>
               <div class="flex items-center gap-xs shrink-0">
-                <button type="button" id="wms-insp-back-list" class="lg:hidden px-sm py-xs rounded border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface">
-                  ↑ Lista
+                <button type="button" id="wms-insp-back-list" aria-label="Volver a la lista de inventario"
+                  class="lg:hidden inline-flex items-center gap-1 px-sm py-xs rounded-md border border-light-outline-variant bg-light-surface-container-low hover:bg-light-surface-container font-label text-label-sm text-light-on-surface cursor-pointer">
+                  <span class="material-symbols-outlined text-body-sm" aria-hidden="true">arrow_back</span>
+                  <span>Volver</span>
                 </button>
                 <span id="wms-insp-status" class="shrink-0 inline-flex items-center px-sm py-0.5 rounded-full font-label text-label-sm">--</span>
               </div>
@@ -2839,7 +2875,7 @@
   <script src="/js/erp/wms-scanner.module.js?v=20261126_s1"></script>
   <script src="/js/erp/pim-ai.module.js?v=20261202_s1"></script>
   <script src="/js/erp/reclamaciones.module.js?v=20261208_s1"></script>
-  <script src="/js/registros.js?v=20261215_m2"></script>
+  <script src="/js/registros.js?v=20261215_m3"></script>
 </body>
 
 </html>

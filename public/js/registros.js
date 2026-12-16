@@ -171,6 +171,34 @@
   if (btnErpMobileSidebar) btnErpMobileSidebar.addEventListener('click', () => toggleMobileSidebar(true));
   if (erpSidebarBackdrop) erpSidebarBackdrop.addEventListener('click', () => toggleMobileSidebar(false));
 
+  const erpMobileInspBackdrop = document.getElementById('erp-mobile-insp-backdrop');
+  function closeMobileInspector() {
+    document.querySelectorAll('.erp-mobile-inspector.mobile-drawer-open').forEach(el => {
+      el.classList.remove('mobile-drawer-open');
+    });
+    if (erpMobileInspBackdrop) erpMobileInspBackdrop.classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+  function openMobileInspector(inspectorId) {
+    if (window.innerWidth >= 1024) return;
+    const insp = document.getElementById(inspectorId);
+    if (!insp) return;
+    closeMobileInspector();
+    insp.classList.add('mobile-drawer-open');
+    insp.scrollTop = 0;
+    if (erpMobileInspBackdrop) erpMobileInspBackdrop.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+  if (erpMobileInspBackdrop) erpMobileInspBackdrop.addEventListener('click', closeMobileInspector);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.querySelector('.erp-mobile-inspector.mobile-drawer-open')) {
+      closeMobileInspector();
+    }
+  });
+  window.addEventListener('resize', () => {
+    if (window.innerWidth >= 1024) closeMobileInspector();
+  });
+
   function loadReclamacionesAdmin() {
     var mod = window.LpsErp && window.LpsErp.getModule ? window.LpsErp.getModule('reclamaciones') : null;
     if (mod && typeof mod.load === 'function') {
@@ -193,6 +221,7 @@
       if (b) activeTabClass(b, b === btn);
     });
     toggleMobileSidebar(false);
+    closeMobileInspector();
     const modBadge = document.getElementById('erp-active-module-badge');
     const modBadgeMob = document.getElementById('erp-active-module-badge-mobile');
     const mapLabel = new Map([
@@ -1942,23 +1971,18 @@
     }).join('');
 
     tbody.querySelectorAll('tr[data-oms-row]').forEach(row => {
-      row.addEventListener('click', () => {
+      row.addEventListener('click', (e) => {
+        if (e.target && e.target.closest('button, a, input, select, textarea, label')) return;
         selectedPedidoId = row.getAttribute('data-oms-row');
         renderPedidosTable();
-        if (window.innerWidth < 1024) {
-          const insp = document.getElementById('oms-inspector');
-          if (insp) insp.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
+        openMobileInspector('oms-inspector');
       });
     });
 
     const btnOmsBackList = document.getElementById('oms-insp-back-list');
     if (btnOmsBackList && !btnOmsBackList.dataset.boundBack) {
       btnOmsBackList.dataset.boundBack = '1';
-      btnOmsBackList.addEventListener('click', () => {
-        const tbl = document.getElementById('pedidos-table');
-        if (tbl) tbl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
+      btnOmsBackList.addEventListener('click', closeMobileInspector);
     }
 
     const selectedPed = listaMostrar.find(x => String(x.id) === String(selectedPedidoId)) || null;
@@ -3070,23 +3094,18 @@
     }).join('');
 
     tbody.querySelectorAll('tr[data-inv-row-id]').forEach(row => {
-      row.addEventListener('click', () => {
+      row.addEventListener('click', (e) => {
+        if (e.target && e.target.closest('button, a, input, select, textarea, label')) return;
         selectedInvProdId = row.getAttribute('data-inv-row-id');
         renderInventarioTable();
-        if (window.innerWidth < 1024) {
-          const insp = document.getElementById('wms-inspector');
-          if (insp) insp.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
+        openMobileInspector('wms-inspector');
       });
     });
 
     const btnWmsBackList = document.getElementById('wms-insp-back-list');
     if (btnWmsBackList && !btnWmsBackList.dataset.boundBack) {
       btnWmsBackList.dataset.boundBack = '1';
-      btnWmsBackList.addEventListener('click', () => {
-        const tbl = document.getElementById('inventario-tbody');
-        if (tbl) tbl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
+      btnWmsBackList.addEventListener('click', closeMobileInspector);
     }
 
     const selectedProd = lista.find(x => String(x.id) === String(selectedInvProdId)) || null;
