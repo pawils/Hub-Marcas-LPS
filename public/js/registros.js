@@ -527,6 +527,7 @@
       const tbody = document.getElementById('registros-tbody');
       const empty = document.getElementById('registros-empty');
       if (empty) empty.classList.toggle('hidden', registros.length > 0);
+      if (typeof renderOverviewDashboard === 'function') renderOverviewDashboard();
       if (!tbody) return;
 
       tbody.innerHTML = registros.map(r => {
@@ -1558,6 +1559,22 @@
           loadPedidos();
         });
       }
+      const inpArtesano = document.getElementById('oms-insp-artesano-inp');
+      if (inpArtesano) {
+        inpArtesano.addEventListener('change', async () => {
+          const val = inpArtesano.value.trim();
+          const res = await apiFetch(`/pedidos/${p.id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ artesano_nombre: val })
+          });
+          if (res.ok) {
+            window.LpsModal.toast(val ? `Taller asignado: ${val}` : 'Taller desasignado.', 'success');
+            loadPedidos();
+            loadArtesanos();
+          }
+        });
+      }
       const btnSaveOt = document.getElementById('oms-insp-save-ot');
       if (btnSaveOt) {
         btnSaveOt.addEventListener('click', async () => {
@@ -1928,8 +1945,21 @@
       row.addEventListener('click', () => {
         selectedPedidoId = row.getAttribute('data-oms-row');
         renderPedidosTable();
+        if (window.innerWidth < 1024) {
+          const insp = document.getElementById('oms-inspector');
+          if (insp) insp.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
       });
     });
+
+    const btnOmsBackList = document.getElementById('oms-insp-back-list');
+    if (btnOmsBackList && !btnOmsBackList.dataset.boundBack) {
+      btnOmsBackList.dataset.boundBack = '1';
+      btnOmsBackList.addEventListener('click', () => {
+        const tbl = document.getElementById('pedidos-table');
+        if (tbl) tbl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
 
     const selectedPed = listaMostrar.find(x => String(x.id) === String(selectedPedidoId)) || null;
     renderOmsInspector(selectedPed);
@@ -2210,11 +2240,11 @@
 
   // Eventos filtros de pedidos
   const filtroPedidoVoucherEl = document.getElementById('filtro-pedido-voucher');
-  if (filtroPedidoSearch) filtroPedidoSearch.addEventListener('input', () => loadPedidos());
-  if (filtroPedidoEntrega) filtroPedidoEntrega.addEventListener('change', () => loadPedidos());
-  if (filtroPedidoPago) filtroPedidoPago.addEventListener('change', () => loadPedidos());
-  if (filtroPedidoVoucherEl) filtroPedidoVoucherEl.addEventListener('change', () => loadPedidos());
-  if (filtroPedidoEstado) filtroPedidoEstado.addEventListener('change', () => loadPedidos());
+  if (filtroPedidoSearch) filtroPedidoSearch.addEventListener('input', () => { pedidosPage = 1; loadPedidos(); });
+  if (filtroPedidoEntrega) filtroPedidoEntrega.addEventListener('change', () => { pedidosPage = 1; loadPedidos(); });
+  if (filtroPedidoPago) filtroPedidoPago.addEventListener('change', () => { pedidosPage = 1; loadPedidos(); });
+  if (filtroPedidoVoucherEl) filtroPedidoVoucherEl.addEventListener('change', () => { pedidosPage = 1; loadPedidos(); });
+  if (filtroPedidoEstado) filtroPedidoEstado.addEventListener('change', () => { pedidosPage = 1; loadPedidos(); });
   if (btnLimpiarFiltrosPedidos) {
     btnLimpiarFiltrosPedidos.addEventListener('click', () => {
       if (filtroPedidoSearch) filtroPedidoSearch.value = '';
@@ -2222,6 +2252,7 @@
       if (filtroPedidoPago) filtroPedidoPago.value = '';
       if (filtroPedidoVoucherEl) filtroPedidoVoucherEl.value = '';
       if (filtroPedidoEstado) filtroPedidoEstado.value = '';
+      pedidosPage = 1;
       loadPedidos();
     });
   }
@@ -2250,7 +2281,8 @@
 
   async function loadBiResumen() {
     if (window.LpsErp && window.LpsErp.bi) {
-      return window.LpsErp.bi.loadBiResumen(apiFetch);
+      await window.LpsErp.bi.loadBiResumen(apiFetch);
+      if (typeof renderOverviewDashboard === 'function') renderOverviewDashboard();
     }
   }
 
@@ -2999,6 +3031,7 @@
         .replace(/\s+/g, ' ')
         .trim();
 
+      const foto = (Array.isArray(p.imagenes) && p.imagenes[0]) || '/imagenes/Artesanitas/logo_artesanitas.peru.jpg';
       const isSelected = String(p.id) === String(selectedInvProdId);
       const isRecentlyUpdated = lastUpdatedInvProdId !== null && String(p.id) === String(lastUpdatedInvProdId);
       const badge = getWmsEstadoBadge(p);
@@ -3007,9 +3040,14 @@
         <tr data-inv-row-id="${p.id}" aria-selected="${isSelected}"
           class="${isRecentlyUpdated ? 'bg-success-container/60 ring-1 ring-inset ring-success' : (isSelected ? 'bg-light-surface-container hover:bg-light-surface-container-high' : 'hover:bg-light-surface-container-low')} cursor-pointer transition-colors duration-state-change">
           <td class="px-lg py-md">
-            <div class="flex flex-col gap-xs">
-              <span class="font-mono text-mono-md text-light-primary tabular-nums">${escapeHtml(p.sku || '----')}</span>
-              <span class="font-title text-title-sm text-light-on-surface leading-snug">${escapeHtml(cleanNombre)}</span>
+            <div class="flex items-center gap-md">
+              <img src="${escapeHtml(foto)}" alt="${escapeHtml(cleanNombre)}" loading="lazy"
+                onerror="this.onerror=null;this.src='/imagenes/Artesanitas/logo_artesanitas.peru.jpg';"
+                class="w-9 h-9 rounded object-cover border border-light-outline-variant shrink-0 bg-light-surface-container-low">
+              <div class="flex flex-col gap-xs min-w-0">
+                <span class="font-mono text-mono-md text-light-primary tabular-nums">${escapeHtml(p.sku || '----')}</span>
+                <span class="font-title text-title-sm text-light-on-surface leading-snug">${escapeHtml(cleanNombre)}</span>
+              </div>
             </div>
           </td>
           <td class="px-md py-md">
@@ -3035,8 +3073,21 @@
       row.addEventListener('click', () => {
         selectedInvProdId = row.getAttribute('data-inv-row-id');
         renderInventarioTable();
+        if (window.innerWidth < 1024) {
+          const insp = document.getElementById('wms-inspector');
+          if (insp) insp.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
       });
     });
+
+    const btnWmsBackList = document.getElementById('wms-insp-back-list');
+    if (btnWmsBackList && !btnWmsBackList.dataset.boundBack) {
+      btnWmsBackList.dataset.boundBack = '1';
+      btnWmsBackList.addEventListener('click', () => {
+        const tbl = document.getElementById('inventario-tbody');
+        if (tbl) tbl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
 
     const selectedProd = lista.find(x => String(x.id) === String(selectedInvProdId)) || null;
     renderWmsInspector(selectedProd);
@@ -3078,8 +3129,15 @@
   ['filtro-inv-search', 'filtro-inv-linea', 'filtro-inv-coleccion', 'filtro-inv-stock'].forEach(id => {
     const el = document.getElementById(id);
     if (el) {
-      el.addEventListener('input', renderInventarioTable);
-      el.addEventListener('change', renderInventarioTable);
+      const handler = () => {
+        if (id === 'filtro-inv-stock') {
+          wmsChipFiltro = el.value || '';
+        }
+        wmsPage = 1;
+        renderInventarioTable();
+      };
+      el.addEventListener('input', handler);
+      el.addEventListener('change', handler);
     }
   });
 
@@ -3090,6 +3148,8 @@
         const el = document.getElementById(id);
         if (el) el.value = '';
       });
+      wmsChipFiltro = '';
+      wmsPage = 1;
       renderInventarioTable();
     });
   }
@@ -3114,46 +3174,6 @@
       } finally {
         btnInvMatricularMasivo.disabled = false;
         btnInvMatricularMasivo.textContent = orig;
-      }
-    });
-  }
-
-  // Guardar Hoja de Conteo Físico Masivo
-  const btnInvConteoMasivo = document.getElementById('btn-inv-guardar-conteo-masivo');
-  if (btnInvConteoMasivo) {
-    btnInvConteoMasivo.addEventListener('click', async () => {
-      const inputs = [...document.querySelectorAll('.input-inv-conteo-fisico')];
-      const conteos = inputs
-        .map(inp => ({
-          producto_id: parseInt(inp.dataset.conteoProdId, 10),
-          stock_fisico: parseInt(inp.value, 10),
-          stock_orig: parseInt(inp.dataset.stockOrig, 10)
-        }))
-        .filter(c => !Number.isNaN(c.stock_fisico) && c.stock_fisico !== c.stock_orig);
-
-      if (conteos.length === 0) {
-        await window.LpsModal.alert('Modifica primero las cantidades físicas contadas en una o más filas para guardar diferencias.', 'warning');
-        return;
-      }
-
-      const motivo = document.getElementById('inv-motivo-masivo')?.value.trim() || 'Conteo físico general de almacén';
-      btnInvConteoMasivo.disabled = true;
-      const orig = btnInvConteoMasivo.textContent;
-      btnInvConteoMasivo.textContent = 'Guardando conteos...';
-      try {
-        const res = await apiFetch('/inventario/conteo-masivo', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ conteos, motivo })
-        });
-        const data = await res.json();
-        if (res.ok && data.success) {
-          await loadInventario();
-          await loadProductos();
-        }
-      } finally {
-        btnInvConteoMasivo.disabled = false;
-        btnInvConteoMasivo.textContent = orig;
       }
     });
   }
@@ -4522,23 +4542,32 @@
     });
   }
   const erpGlobalSearch = document.getElementById('erp-global-search');
+  const erpGlobalSearchBtn = document.getElementById('erp-global-search-btn');
+  function runGlobalErpSearch() {
+    if (!erpGlobalSearch) return;
+    const val = erpGlobalSearch.value.trim();
+    if (!val) return;
+    const isSku = /^\d{4,13}$/.test(val) || /^art-/i.test(val);
+    if (isSku && tabBtnInventario) {
+      tabBtnInventario.click();
+      const invSearch = document.getElementById('filtro-inv-search');
+      if (invSearch) { invSearch.value = val; invSearch.dispatchEvent(new Event('input')); }
+    } else if (tabBtnPedidos) {
+      tabBtnPedidos.click();
+      const pedSearch = document.getElementById('filtro-pedido-search');
+      if (pedSearch) { pedSearch.value = val; pedSearch.dispatchEvent(new Event('input')); }
+    }
+  }
   if (erpGlobalSearch) {
     erpGlobalSearch.addEventListener('keydown', (ev) => {
-      if (ev.key !== 'Enter') return;
-      const val = erpGlobalSearch.value.trim();
-      if (!val) return;
-      ev.preventDefault();
-      const isSku = /^\d{4,13}$/.test(val) || /^art-/i.test(val);
-      if (isSku && tabBtnInventario) {
-        tabBtnInventario.click();
-        const invSearch = document.getElementById('filtro-inv-search');
-        if (invSearch) { invSearch.value = val; invSearch.dispatchEvent(new Event('input')); }
-      } else if (tabBtnPedidos) {
-        tabBtnPedidos.click();
-        const pedSearch = document.getElementById('filtro-pedido-search');
-        if (pedSearch) { pedSearch.value = val; pedSearch.dispatchEvent(new Event('input')); }
+      if (ev.key === 'Enter') {
+        ev.preventDefault();
+        runGlobalErpSearch();
       }
     });
+  }
+  if (erpGlobalSearchBtn) {
+    erpGlobalSearchBtn.addEventListener('click', runGlobalErpSearch);
   }
 
   initFichaProducto360();

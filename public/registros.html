@@ -127,6 +127,12 @@
       direction: ltr;
       vertical-align: middle;
     }
+    /* Armonización visual Minimal para los 5 tabs secundarios (Talleres, Inscripciones, BI, PIM, Reclamaciones) */
+    #tab-talleres .bg-\[\#F9F6F0\], #tab-registros .bg-\[\#F9F6F0\], #tab-bi .bg-\[\#F9F6F0\], #tab-productos .bg-\[\#F9F6F0\], #tab-reclamaciones .bg-\[\#F9F6F0\] { background-color: #F8FAFC; }
+    #tab-talleres .border-\[\#EBE5DE\], #tab-talleres .border-\[\#D5C9BD\], #tab-registros .border-\[\#EBE5DE\], #tab-registros .border-\[\#D5C9BD\], #tab-bi .border-\[\#EBE5DE\], #tab-bi .border-\[\#D5C9BD\], #tab-productos .border-\[\#EBE5DE\], #tab-productos .border-\[\#D5C9BD\], #tab-reclamaciones .border-\[\#EBE5DE\], #tab-reclamaciones .border-\[\#D5C9BD\] { border-color: #CBD5E1; }
+    #tab-talleres .text-\[\#4A3C31\], #tab-registros .text-\[\#4A3C31\], #tab-bi .text-\[\#4A3C31\], #tab-productos .text-\[\#4A3C31\], #tab-reclamaciones .text-\[\#4A3C31\] { color: #0B1C30; }
+    #tab-talleres .text-\[\#8C7A6B\], #tab-registros .text-\[\#8C7A6B\], #tab-bi .text-\[\#8C7A6B\], #tab-productos .text-\[\#8C7A6B\], #tab-reclamaciones .text-\[\#8C7A6B\] { color: #42474F; }
+    #tab-talleres .bg-\[\#B87352\], #tab-registros .bg-\[\#B87352\], #tab-bi .bg-\[\#4A3C31\], #tab-productos .bg-\[\#B87352\], #tab-reclamaciones .bg-\[\#4A3C31\] { background-color: #00355F; }
     /* Tabla -> tarjetas en mobile (solo para tablas heredadas con .artesanitas-table) */
     @media (max-width: 768px) {
       .artesanitas-table-wrap { background: transparent; border: none; overflow-x: visible; }
@@ -358,10 +364,14 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-sm">
-            <div class="relative w-64 sm:w-72">
-              <span class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-md top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <div class="relative w-full sm:w-72 flex items-center">
+              <span class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-md pointer-events-none" aria-hidden="true">search</span>
               <input id="erp-global-search" type="search" placeholder="Buscar orden, SKU, cliente o taller..."
-                class="w-full pl-2xl pr-lg py-sm rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                class="w-full pl-2xl pr-12 py-sm rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              <button type="button" id="erp-global-search-btn"
+                class="absolute right-1.5 px-sm py-xs rounded-full bg-light-surface-container text-light-primary font-label text-label-sm hover:bg-light-surface-container-high cursor-pointer">
+                Ir
+              </button>
             </div>
 
             <button id="ov-btn-auditar-ia" type="button"
@@ -380,41 +390,41 @@
 
         <!-- Glanceable 4-Column Executive KPI Strip -->
         <section aria-label="Indicadores clave del día" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md items-stretch">
-          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-lg flex flex-col justify-between gap-sm">
-            <div class="flex items-center justify-between gap-sm">
+          <button type="button" data-go-module="pedidos" class="text-left bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary rounded-md p-lg flex flex-col justify-between gap-sm transition-colors duration-state-change cursor-pointer">
+            <div class="flex items-center justify-between gap-sm w-full">
               <span class="font-label text-label-md text-light-on-surface-variant">Cola Por Entregar</span>
               <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">local_shipping</span>
             </div>
             <span id="ov-kpi-por-entregar" class="font-headline text-headline-lg text-light-on-surface tabular-nums">0 órdenes</span>
             <span id="ov-kpi-por-entregar-sub" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">0 totales · 0 despachadas</span>
-          </div>
+          </button>
 
-          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-lg flex flex-col justify-between gap-sm">
-            <div class="flex items-center justify-between gap-sm">
+          <button type="button" data-go-module="inventario" class="text-left bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary rounded-md p-lg flex flex-col justify-between gap-sm transition-colors duration-state-change cursor-pointer">
+            <div class="flex items-center justify-between gap-sm w-full">
               <span class="font-label text-label-md text-light-on-surface-variant">Alertas Stock WMS</span>
               <span class="material-symbols-outlined text-title-md text-light-error" aria-hidden="true">warning</span>
             </div>
             <span id="ov-kpi-stock-alertas" class="font-headline text-headline-lg text-light-on-surface tabular-nums">0 SKUs</span>
             <span id="ov-kpi-stock-sub" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">0 agotados · 0 bajo mínimo</span>
-          </div>
+          </button>
 
-          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-lg flex flex-col justify-between gap-sm">
-            <div class="flex items-center justify-between gap-sm">
+          <button type="button" data-go-module="pedidos" class="text-left bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary rounded-md p-lg flex flex-col justify-between gap-sm transition-colors duration-state-change cursor-pointer">
+            <div class="flex items-center justify-between gap-sm w-full">
               <span class="font-label text-label-md text-light-on-surface-variant">Auditoría IA Vouchers</span>
               <span class="material-symbols-outlined text-title-md text-light-secondary" aria-hidden="true">verified</span>
             </div>
             <span id="ov-kpi-ia-pct" class="font-headline text-headline-lg text-light-on-surface tabular-nums">100% OK</span>
             <span id="ov-kpi-ia-sub" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">0 validados · 0 por revisar</span>
-          </div>
+          </button>
 
-          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-lg flex flex-col justify-between gap-sm">
-            <div class="flex items-center justify-between gap-sm">
+          <button type="button" data-go-module="bi" class="text-left bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary rounded-md p-lg flex flex-col justify-between gap-sm transition-colors duration-state-change cursor-pointer">
+            <div class="flex items-center justify-between gap-sm w-full">
               <span class="font-label text-label-md text-light-on-surface-variant">Rentabilidad &amp; Talleres</span>
               <span class="material-symbols-outlined text-title-md text-success" aria-hidden="true">trending_up</span>
             </div>
             <span id="ov-kpi-ventas" class="font-headline text-headline-lg text-light-on-surface tabular-nums">S/ 0.00</span>
             <span id="ov-kpi-rentabilidad-sub" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Margen 0% · 0 talleres</span>
-          </div>
+          </button>
         </section>
 
         <!-- All 7 Modules Directory Grid -->
@@ -1051,11 +1061,16 @@
                 <h3 id="oms-insp-client" class="font-headline text-headline-md text-light-on-surface truncate">--</h3>
                 <span id="oms-insp-dni" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">DNI: --</span>
               </div>
-              <a id="oms-insp-wa" href="#" target="_blank" rel="noreferrer"
-                class="shrink-0 inline-flex items-center gap-xs px-md py-xs rounded-full bg-success-container text-on-success-container hover:opacity-90">
-                <span class="material-symbols-outlined text-body-sm" aria-hidden="true">chat</span>
-                <span class="font-label text-label-sm">WhatsApp</span>
-              </a>
+              <div class="flex items-center gap-xs shrink-0">
+                <button type="button" id="oms-insp-back-list" class="lg:hidden px-sm py-xs rounded border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface">
+                  ↑ Lista
+                </button>
+                <a id="oms-insp-wa" href="#" target="_blank" rel="noreferrer"
+                  class="shrink-0 inline-flex items-center gap-xs px-md py-xs rounded-full bg-success-container text-on-success-container hover:opacity-90">
+                  <span class="material-symbols-outlined text-body-sm" aria-hidden="true">chat</span>
+                  <span class="font-label text-label-sm">WhatsApp</span>
+                </a>
+              </div>
             </div>
 
             <!-- Inspector Sub-Tabs -->
@@ -1433,17 +1448,6 @@
             </select>
           </div>
         </div>
-        <div class="pt-md border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-sm">
-          <span class="font-body text-body-sm text-light-on-surface-variant">Conteo masivo rápido (si editas varios ítems):</span>
-          <div class="flex flex-wrap items-center gap-sm">
-            <input type="text" id="inv-motivo-masivo" placeholder="Nota conteo (ej. Inventario Mensual)"
-              class="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-low text-body-sm w-56 focus:bg-white focus:outline-none focus:border-light-primary">
-            <button type="button" id="btn-inv-guardar-conteo-masivo"
-              class="bg-light-secondary hover:opacity-90 text-light-on-secondary px-md py-xs rounded font-label text-label-md cursor-pointer">
-              Guardar Conteo Masivo
-            </button>
-          </div>
-        </div>
       </section>
 
       <!-- Minimalist Master-Detail Workspace -->
@@ -1506,7 +1510,12 @@
                   <span id="wms-insp-loc" class="font-mono text-mono-sm text-light-on-surface-variant">--</span>
                 </div>
               </div>
-              <span id="wms-insp-status" class="shrink-0 inline-flex items-center px-sm py-0.5 rounded-full font-label text-label-sm">--</span>
+              <div class="flex items-center gap-xs shrink-0">
+                <button type="button" id="wms-insp-back-list" class="lg:hidden px-sm py-xs rounded border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface">
+                  ↑ Lista
+                </button>
+                <span id="wms-insp-status" class="shrink-0 inline-flex items-center px-sm py-0.5 rounded-full font-label text-label-sm">--</span>
+              </div>
             </div>
 
             <!-- Inspector Sub-Tabs -->
@@ -2830,7 +2839,7 @@
   <script src="/js/erp/wms-scanner.module.js?v=20261126_s1"></script>
   <script src="/js/erp/pim-ai.module.js?v=20261202_s1"></script>
   <script src="/js/erp/reclamaciones.module.js?v=20261208_s1"></script>
-  <script src="/js/registros.js?v=20261215_m1"></script>
+  <script src="/js/registros.js?v=20261215_m2"></script>
 </body>
 
 </html>
