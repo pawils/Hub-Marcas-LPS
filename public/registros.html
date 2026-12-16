@@ -254,10 +254,17 @@
           <span id="erp-active-module-badge-mobile" class="font-mono text-mono-sm text-light-on-surface-variant">HUB MARCAS LPS</span>
         </div>
       </div>
-      <button type="button" id="btn-erp-mobile-sidebar" aria-label="Abrir menú ERP"
-        class="p-2 rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface">
-        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">menu</span>
-      </button>
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="/pedido" target="_blank" rel="noreferrer"
+          class="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-primary-container transition-colors">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">add</span>
+          <span>Pedido</span>
+        </a>
+        <button type="button" id="btn-erp-mobile-sidebar" aria-label="Abrir menú ERP"
+          class="p-2 rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">menu</span>
+        </button>
+      </div>
     </div>
 
     <!-- Backdrop móvil del sidebar -->
@@ -654,6 +661,17 @@
             </div>
           </aside>
         </div>
+
+        <section id="ov-magic-links-card" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-lg flex flex-col gap-md">
+          <div class="flex items-center justify-between gap-sm">
+            <div>
+              <h3 class="font-title text-title-md text-light-on-surface">Magic Links Rápidos de Talleres</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Copia con un toque el enlace privado para tus artesanos aliados (sin DNI ni precios).</p>
+            </div>
+            <button type="button" data-go-module="talleres" class="shrink-0 font-label text-label-md text-light-primary hover:underline cursor-pointer">Ver todos →</button>
+          </div>
+          <div id="ov-magic-links-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-sm"></div>
+        </section>
       </div>
 
     <!-- Tab: Talleres -->
@@ -1197,95 +1215,94 @@
       </div>
     </div>
 
-    <!-- Tab: Dashboard BI & Rentabilidad (Sprint 2) -->
-    <div id="tab-bi" class="hidden space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-5 rounded-3xl border border-[#EBE5DE] shadow-2xs">
-        <div>
-          <span class="inline-flex items-center gap-1.5 bg-[#B87352]/10 text-[#B87352] text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-1">
-            Inteligencia de Negocios en Tiempo Real
-          </span>
-          <h2 class="text-lg sm:text-xl font-serif font-bold text-[#4A3C31] flex items-center gap-2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 text-[#007A78]"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> Dashboard BI & Rentabilidad por Línea y Artesano</h2>
-          <p class="text-xs text-[#8C7A6B]">Visibilidad financiera consolidada: Ventas, Abonos Plin, Saldos por Cobrar, Costo de Artesanos y Margen Bruto Real.</p>
+    <!-- Tab: Dashboard BI & Rentabilidad -->
+    <div id="tab-bi" class="hidden space-y-lg">
+      <header class="flex flex-wrap items-center justify-between gap-md">
+        <div class="flex flex-col gap-xs">
+          <span class="font-mono text-mono-sm text-light-secondary uppercase">Inteligencia de Negocios en Tiempo Real</span>
+          <h2 class="font-headline text-headline-lg text-light-on-surface">BI &amp; Rentabilidad por Línea y Artesano</h2>
+          <p class="font-body text-body-sm text-light-on-surface-variant">Ventas, abonos, saldos por cobrar, costo de talleres y margen bruto real.</p>
         </div>
         <button type="button" id="btn-refresh-bi"
-          class="self-start sm:self-auto bg-[#4A3C31] hover:bg-[#322821] text-white px-4 py-2.5 rounded-xl text-xs font-semibold transition-colors flex items-center gap-2 cursor-pointer shrink-0">
-          <span>↻ Actualizar Métricas</span>
+          class="inline-flex items-center gap-sm px-md py-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change cursor-pointer shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">refresh</span>
+          <span class="font-label text-label-lg">Actualizar Métricas</span>
         </button>
-      </div>
+      </header>
 
-      <!-- 5 Tarjetas Financieras Principales -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#EBE5DE] shadow-2xs">
-          <p class="text-[11px] font-bold text-[#8C7A6B] uppercase tracking-wider">Ventas Totales</p>
-          <p id="bi-kpi-ventas" class="text-2xl font-extrabold text-[#4A3C31] mt-1">S/ 0.00</p>
-          <span id="bi-kpi-pedidos-sub" class="text-[11px] text-[#8C7A6B] block mt-0.5">0 pedidos · 0 piezas</span>
+      <!-- 5 Tarjetas Financieras Principales (2x2 + destacada en móvil, 5 cols en desktop) -->
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-md">
+        <div class="bg-light-surface-container-lowest p-md sm:p-lg rounded-md border border-light-outline-variant">
+          <p class="font-label text-label-sm text-light-on-surface-variant uppercase">Ventas Totales</p>
+          <p id="bi-kpi-ventas" class="font-headline text-headline-md sm:text-headline-lg text-light-on-surface mt-1 tabular-nums">S/ 0.00</p>
+          <span id="bi-kpi-pedidos-sub" class="font-body text-body-sm text-light-on-surface-variant block mt-0.5 tabular-nums">0 pedidos · 0 piezas</span>
         </div>
 
-        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#EBE5DE] shadow-2xs">
-          <p class="text-[11px] font-bold text-[#008f6b] uppercase tracking-wider">Total Abonado</p>
-          <p id="bi-kpi-abonado" class="text-2xl font-extrabold text-[#008f6b] mt-1">S/ 0.00</p>
-          <span id="bi-kpi-abonado-sub" class="text-[11px] text-[#8C7A6B] block mt-0.5">Liquidez en caja (Plin/MP)</span>
+        <div class="bg-light-surface-container-lowest p-md sm:p-lg rounded-md border border-light-outline-variant">
+          <p class="font-label text-label-sm text-on-success-container uppercase">Total Abonado</p>
+          <p id="bi-kpi-abonado" class="font-headline text-headline-md sm:text-headline-lg text-on-success-container mt-1 tabular-nums">S/ 0.00</p>
+          <span id="bi-kpi-abonado-sub" class="font-body text-body-sm text-light-on-surface-variant block mt-0.5">Liquidez en caja</span>
         </div>
 
-        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#EBE5DE] shadow-2xs">
-          <p class="text-[11px] font-bold text-[#B87352] uppercase tracking-wider">Saldos por Cobrar</p>
-          <p id="bi-kpi-saldos" class="text-2xl font-extrabold text-[#B87352] mt-1">S/ 0.00</p>
-          <span class="text-[11px] text-[#8C7A6B] block mt-0.5">Contra entrega / envío</span>
+        <div class="bg-light-surface-container-lowest p-md sm:p-lg rounded-md border border-light-outline-variant">
+          <p class="font-label text-label-sm text-on-warning-container uppercase">Saldos por Cobrar</p>
+          <p id="bi-kpi-saldos" class="font-headline text-headline-md sm:text-headline-lg text-on-warning-container mt-1 tabular-nums">S/ 0.00</p>
+          <span class="font-body text-body-sm text-light-on-surface-variant block mt-0.5">Contra entrega / envío</span>
         </div>
 
-        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#EBE5DE] shadow-2xs">
-          <p class="text-[11px] font-bold text-[#742284] uppercase tracking-wider">Costo Mercadería</p>
-          <p id="bi-kpi-costo-art" class="text-2xl font-extrabold text-[#742284] mt-1">S/ 0.00</p>
-          <span class="text-[11px] text-[#8C7A6B] block mt-0.5">Producción tercerizada</span>
+        <div class="bg-light-surface-container-lowest p-md sm:p-lg rounded-md border border-light-outline-variant">
+          <p class="font-label text-label-sm text-light-primary uppercase">Costo Mercadería</p>
+          <p id="bi-kpi-costo-art" class="font-headline text-headline-md sm:text-headline-lg text-light-on-surface mt-1 tabular-nums">S/ 0.00</p>
+          <span class="font-body text-body-sm text-light-on-surface-variant block mt-0.5">Producción tercerizada</span>
         </div>
 
-        <div class="bg-gradient-to-br from-[#4A3C31] to-[#2E241D] text-white p-4 sm:p-5 rounded-2xl border border-[#B87352]/40 shadow-sm">
-          <div class="flex items-center justify-between">
-            <p class="text-[11px] font-bold text-[#D5C9BD] uppercase tracking-wider">Margen Bruto Real</p>
-            <span id="bi-kpi-margen-pct" class="bg-[#008f6b] text-white text-[11px] font-extrabold px-2 py-0.5 rounded-full">0%</span>
+        <div class="col-span-2 lg:col-span-1 bg-light-primary text-light-on-primary p-md sm:p-lg rounded-md border border-light-primary">
+          <div class="flex items-center justify-between gap-sm">
+            <p class="font-label text-label-sm opacity-85 uppercase">Margen Bruto Real</p>
+            <span id="bi-kpi-margen-pct" class="bg-success text-white font-mono text-mono-sm px-sm py-0.5 rounded-full tabular-nums">0%</span>
           </div>
-          <p id="bi-kpi-margen-soles" class="text-2xl font-extrabold text-[#F9F6F0] mt-1">S/ 0.00</p>
-          <span class="text-[11px] text-[#D5C9BD] block mt-0.5">Ventas − Costo</span>
+          <p id="bi-kpi-margen-soles" class="font-headline text-headline-md sm:text-headline-lg text-white mt-1 tabular-nums">S/ 0.00</p>
+          <span class="font-body text-body-sm opacity-80 block mt-0.5">Ventas − Costo</span>
         </div>
       </div>
 
       <!-- Grid Central: Ranking por Jerarquía Retail & Colección + Rendimiento de Artesanos -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Ranking Ventas por Jerarquía Retail (Línea / Sub-línea / Colección) -->
-        <div class="lg:col-span-6 bg-white rounded-3xl border border-[#EBE5DE] p-5 sm:p-6 shadow-2xs space-y-4">
-          <div class="flex items-center justify-between border-b border-[#EBE5DE] pb-3">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-lg">
+        <!-- Ranking Ventas por Jerarquía Retail -->
+        <div class="lg:col-span-6 bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-lg space-y-md">
+          <div class="flex items-center justify-between border-b border-light-outline-variant pb-md">
             <div>
-              <h3 class="text-base font-serif font-bold text-[#4A3C31]">Ventas y Margen por Colección & Línea Retail</h3>
-              <p class="text-xs text-[#8C7A6B]">Agrupación por <code class="text-[#B87352]">linea</code> → <code class="text-[#B87352]">sublinea</code> → <code class="text-[#B87352]">coleccion</code></p>
+              <h3 class="font-title text-title-md text-light-on-surface">Ventas y Margen por Colección &amp; Línea</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Agrupación por <code class="font-mono text-light-primary">linea</code> → <code class="font-mono text-light-primary">sublinea</code> → <code class="font-mono text-light-primary">coleccion</code></p>
             </div>
           </div>
-          <div id="bi-colecciones-bars" class="space-y-4">
+          <div id="bi-colecciones-bars" class="space-y-md">
             <!-- Renderizado dinámico por registros.js -->
           </div>
-          <p id="bi-colecciones-empty" class="hidden text-center text-xs text-[#8C7A6B] py-8">Aún no hay pedidos activos para agrupar por colección.</p>
+          <p id="bi-colecciones-empty" class="hidden text-center font-body text-body-sm text-light-on-surface-variant py-8">Aún no hay pedidos activos para agrupar por colección.</p>
         </div>
 
         <!-- Tabla KPI de Rendimiento y Puntualidad de Artesanos -->
-        <div class="lg:col-span-6 bg-white rounded-3xl border border-[#EBE5DE] p-5 sm:p-6 shadow-2xs space-y-4">
-          <div class="flex items-center justify-between border-b border-[#EBE5DE] pb-3">
+        <div class="lg:col-span-6 bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-lg space-y-md">
+          <div class="flex items-center justify-between border-b border-light-outline-variant pb-md">
             <div>
-              <h3 class="text-base font-serif font-bold text-[#4A3C31]">KPI de Artesanos & Puntualidad de Taller</h3>
-              <p class="text-xs text-[#8C7A6B]">Pedidos asignados, entregados a tiempo vs. atrasados y pago acumulado</p>
+              <h3 class="font-title text-title-md text-light-on-surface">KPI de Artesanos &amp; Puntualidad de Taller</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Pedidos asignados, entregados a tiempo vs. atrasados y pago acumulado</p>
             </div>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-xs sm:text-sm">
               <thead>
-                <tr class="border-b border-[#EBE5DE] text-left text-[#8C7A6B] text-xs">
+                <tr class="border-b border-light-outline-variant text-left text-light-on-surface-variant font-label text-label-sm uppercase">
                   <th class="py-2.5 pr-3 font-semibold">Artesano</th>
                   <th class="py-2.5 px-2 font-semibold text-center">Pedidos (Piezas)</th>
                   <th class="py-2.5 px-2 font-semibold text-center">A Tiempo / Atrasados</th>
                   <th class="py-2.5 pl-2 font-semibold text-right">Costo / Ventas</th>
                 </tr>
               </thead>
-              <tbody id="bi-artesanos-tbody" class="divide-y divide-[#F1EDE7]"></tbody>
+              <tbody id="bi-artesanos-tbody" class="divide-y divide-light-outline-variant"></tbody>
             </table>
-            <p id="bi-artesanos-empty" class="hidden text-center text-xs text-[#8C7A6B] py-8">Sin asignaciones de artesanos registradas.</p>
+            <p id="bi-artesanos-empty" class="hidden text-center font-body text-body-sm text-light-on-surface-variant py-8">Sin asignaciones de artesanos registradas.</p>
           </div>
         </div>
       </div>
@@ -2070,24 +2087,31 @@
       </div>
     </div>
 
-    <!-- Tab: Productos -->
-    <div id="tab-productos" class="hidden">
-      <div class="flex flex-wrap justify-between items-end gap-3 mb-4">
-        <div class="flex flex-wrap gap-3 items-end">
-          <div>
-            <label class="block text-xs font-medium text-[#8C7A6B] mb-1">Estado</label>
-            <select id="filtro-producto-estado" class="px-3 py-2 rounded-lg border border-[#D5C9BD] bg-white text-sm focus:outline-none focus:border-[#B87352]">
-              <option value="">Todos</option>
-              <option value="activo">Activo</option>
-              <option value="inactivo">Inactivo</option>
-            </select>
-          </div>
-          <button id="btn-limpiar-filtros-productos" class="px-3 py-2 rounded-lg text-sm font-medium text-[#B87352] hover:underline cursor-pointer">
-            Limpiar filtros
-          </button>
+    <!-- Tab: Catálogo PIM & Ficha Técnica -->
+    <div id="tab-productos" class="hidden space-y-lg">
+      <header class="flex flex-wrap items-center justify-between gap-md">
+        <div class="flex flex-col gap-xs">
+          <h2 class="font-headline text-headline-lg text-light-on-surface">Catálogo PIM &amp; Ficha Técnica</h2>
+          <p class="font-body text-body-sm text-light-on-surface-variant">Productos dinámicos, variantes, precios, fotos WebP y redacción con IA.</p>
         </div>
-        <button id="btn-nuevo-producto" class="bg-[#4A3C31] text-white px-5 py-2.5 rounded-xl text-sm font-medium hover:bg-[#322821] transition-colors whitespace-nowrap cursor-pointer">
-          + Nuevo Producto
+        <button id="btn-nuevo-producto" type="button"
+          class="inline-flex items-center gap-sm px-lg py-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change whitespace-nowrap cursor-pointer">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+          <span class="font-label text-label-lg">Nuevo Producto</span>
+        </button>
+      </header>
+
+      <div class="flex flex-wrap items-center justify-between gap-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-md">
+        <div class="flex flex-wrap gap-sm items-center">
+          <label for="filtro-producto-estado" class="font-label text-label-md text-light-on-surface-variant">Estado:</label>
+          <select id="filtro-producto-estado" class="px-3 py-1.5 rounded border border-light-outline-variant bg-white font-body text-body-md text-light-on-surface focus:outline-none focus:border-light-primary">
+            <option value="">Todos</option>
+            <option value="activo">Activo</option>
+            <option value="inactivo">Inactivo</option>
+          </select>
+        </div>
+        <button id="btn-limpiar-filtros-productos" type="button" class="font-label text-label-md text-light-primary hover:underline cursor-pointer">
+          Limpiar filtros
         </button>
       </div>
 
@@ -2908,7 +2932,7 @@
   <script src="/js/erp/wms-scanner.module.js?v=20261126_s1"></script>
   <script src="/js/erp/pim-ai.module.js?v=20261202_s1"></script>
   <script src="/js/erp/reclamaciones.module.js?v=20261208_s1"></script>
-  <script src="/js/registros.js?v=20261215_m5"></script>
+  <script src="/js/registros.js?v=20261215_m6"></script>
 </body>
 
 </html>

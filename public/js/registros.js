@@ -948,40 +948,45 @@
 
     grid.innerHTML = productos.map(p => {
       const foto = Array.isArray(p.imagenes) && p.imagenes[0] ? p.imagenes[0] : '';
+      const hasStock = Number(p.stock_actual || 0) > 0;
       return `
-        <div class="bg-white rounded-2xl border border-[#EBE5DE] overflow-hidden shadow-xs hover:shadow-md transition-shadow">
-          <div class="aspect-square bg-[#F1EDE7] relative overflow-hidden">
-            ${foto ? `<img src="${escapeHtml(foto)}" alt="${escapeHtml(p.nombre)}" onerror="this.onerror=null; this.src='/imagenes/Artesanitas/logo_artesanitas.peru.jpg';" class="w-full h-full object-cover">` : `<div class="w-full h-full flex items-center justify-center text-xs text-[#8C7A6B]">Sin foto</div>`}
-          </div>
-          <div class="p-4 space-y-1.5">
-            <div class="flex items-start justify-between gap-2">
-              <h4 class="font-medium text-sm leading-snug">${escapeHtml(p.nombre)}</h4>
-              <span class="shrink-0 text-[10px] font-medium px-2 py-1 rounded-full ${p.activo ? 'bg-green-50 text-green-700' : 'bg-[#F1EDE7] text-[#8C7A6B]'}">
-                ${p.activo ? 'Activo' : 'Inactivo'}
-              </span>
+        <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant overflow-hidden hover:border-light-primary transition-colors flex flex-col">
+          <div class="flex sm:flex-col gap-3 sm:gap-0 p-3 sm:p-0">
+            <div class="w-20 h-20 sm:w-full sm:h-auto sm:aspect-square rounded sm:rounded-none bg-light-surface-container relative overflow-hidden shrink-0">
+              ${foto ? `<img src="${escapeHtml(foto)}" alt="${escapeHtml(p.nombre)}" onerror="this.onerror=null; this.src='/imagenes/Artesanitas/logo_artesanitas.peru.jpg';" class="w-full h-full object-cover">` : `<div class="w-full h-full flex items-center justify-center text-xs text-light-on-surface-variant">Sin foto</div>`}
             </div>
-            <div class="flex items-baseline gap-2">
-              ${p.precio_oferta && Number(p.precio_oferta) > 0
-                ? `<span class="text-[#B87352] font-bold text-base">S/ ${Number(p.precio_oferta).toFixed(2)}</span>
-                   <span class="text-xs text-[#8C7A6B] line-through">S/ ${Number(p.precio).toFixed(2)}</span>`
-                : `<span class="text-[#B87352] font-bold text-base">S/ ${Number(p.precio).toFixed(2)}</span>`}
-              ${p.etiqueta_promo ? `<span class="text-[10px] bg-[#B87352]/15 text-[#B87352] font-bold px-2 py-0.5 rounded-full">${escapeHtml(p.etiqueta_promo)}</span>` : ''}
-            </div>
-            <div class="text-[11px] text-[#8C7A6B] space-y-0.5 pt-1">
-              <div class="font-mono text-[10px] text-[#4A3C31]">SKU: ${escapeHtml(p.sku || '—')}${p.ean ? ' · EAN: ' + escapeHtml(p.ean) : ''}</div>
-              <div>${escapeHtml(p.linea || 'Vajilla')} → ${escapeHtml(p.sublinea || 'Tazas')}${p.coleccion ? ' (' + escapeHtml(p.coleccion) + ')' : ''}</div>
-              <div class="flex items-center justify-between pt-1">
-                <span class="font-semibold ${Number(p.stock_actual) > 0 ? 'text-green-700' : 'text-amber-700'}">
-                  Stock: ${Number(p.stock_actual || 0)} und. (${Number(p.stock_actual) > 0 ? 'Entrega inmediata' : (p.politica_sin_stock === 'agotado' ? 'Agotado' : 'En Preventa')})
+            <div class="sm:p-md flex-1 min-w-0 space-y-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <h4 class="font-title text-title-sm text-light-on-surface leading-snug line-clamp-2">${escapeHtml(p.nombre)}</h4>
+                <span class="shrink-0 font-label text-label-sm px-2 py-0.5 rounded-full ${p.activo ? 'bg-success-container text-on-success-container' : 'bg-light-surface-container text-light-on-surface-variant'}">
+                  ${p.activo ? 'Activo' : 'Inactivo'}
                 </span>
               </div>
+              <div class="flex items-baseline flex-wrap gap-2">
+                ${p.precio_oferta && Number(p.precio_oferta) > 0
+                  ? `<span class="font-mono text-title-md font-bold text-light-primary tabular-nums">S/ ${Number(p.precio_oferta).toFixed(2)}</span>
+                     <span class="font-mono text-mono-sm text-light-on-surface-variant line-through tabular-nums">S/ ${Number(p.precio).toFixed(2)}</span>`
+                  : `<span class="font-mono text-title-md font-bold text-light-primary tabular-nums">S/ ${Number(p.precio).toFixed(2)}</span>`}
+                ${p.etiqueta_promo ? `<span class="font-label text-label-sm bg-light-surface-container text-light-primary px-2 py-0.5 rounded-full">${escapeHtml(p.etiqueta_promo)}</span>` : ''}
+              </div>
+              <div class="font-body text-body-sm text-light-on-surface-variant space-y-0.5 pt-0.5">
+                <div class="font-mono text-mono-sm text-light-on-surface truncate">SKU: ${escapeHtml(p.sku || '—')}${p.ean ? ' · EAN: ' + escapeHtml(p.ean) : ''}</div>
+                <div class="truncate">${escapeHtml(p.linea || 'Vajilla')} → ${escapeHtml(p.sublinea || 'Tazas')}${p.coleccion ? ' (' + escapeHtml(p.coleccion) + ')' : ''}</div>
+                <div class="flex items-center justify-between pt-0.5">
+                  <span class="font-mono text-mono-sm font-semibold ${hasStock ? 'text-on-success-container' : 'text-on-warning-container'}">
+                    Stock: ${Number(p.stock_actual || 0)} und. (${hasStock ? 'Inmediata' : (p.politica_sin_stock === 'agotado' ? 'Agotado' : 'Preventa')})
+                  </span>
+                </div>
+              </div>
             </div>
-            <div class="flex gap-3 pt-1.5">
-              <button data-id="${p.id}" class="btn-editar-producto text-xs font-medium text-[#B87352] hover:underline cursor-pointer">Editar / Cambiar Fotos</button>
-              <button data-id="${p.id}" data-activo="${p.activo}" class="btn-toggle-producto text-xs font-medium text-[#8C7A6B] hover:underline cursor-pointer">
+          </div>
+          <div class="px-3 sm:px-md py-2 bg-light-surface-container-low border-t border-light-outline-variant flex items-center justify-between gap-2 mt-auto">
+            <button data-id="${p.id}" class="btn-editar-producto font-label text-label-sm text-light-primary hover:underline cursor-pointer">Editar / Fotos</button>
+            <div class="flex items-center gap-3">
+              <button data-id="${p.id}" data-activo="${p.activo}" class="btn-toggle-producto font-label text-label-sm text-light-on-surface-variant hover:underline cursor-pointer">
                 ${p.activo ? 'Desactivar' : 'Activar'}
               </button>
-              <button data-id="${p.id}" data-nombre="${escapeHtml(p.nombre)}" class="btn-eliminar-producto text-xs font-medium text-red-600 hover:underline cursor-pointer">Eliminar</button>
+              <button data-id="${p.id}" data-nombre="${escapeHtml(p.nombre)}" class="btn-eliminar-producto font-label text-label-sm text-light-error hover:underline cursor-pointer">Eliminar</button>
             </div>
           </div>
         </div>`;
@@ -1580,12 +1585,46 @@
 
       const selEstado = document.getElementById('oms-insp-estado-sel');
       if (selEstado) {
+        const prevEstado = String(p.estado_pedido || 'reservado');
         selEstado.addEventListener('change', async () => {
-          await apiFetch(`/pedidos/${p.id}`, {
+          const nextEstado = selEstado.value;
+          if (nextEstado === prevEstado) return;
+          const prevLabel = ESTADO_PEDIDO_LABELS[prevEstado] || prevEstado;
+          const nextLabel = ESTADO_PEDIDO_LABELS[nextEstado] || selEstado.options[selEstado.selectedIndex]?.textContent || nextEstado;
+          let archiveNotice = '';
+          if (nextEstado === 'enviado') {
+            archiveNotice = '\n\nEste cambio moverá la orden fuera de "Por Entregar" hacia la cola "En Tránsito" (Shalom / Courier).';
+          } else if (nextEstado === 'entregado') {
+            archiveNotice = '\n\nEste cambio marcará la orden como entregada y la moverá a "Entregados".';
+          } else if (nextEstado === 'post_venta') {
+            archiveNotice = '\n\nEste cambio moverá la orden a la cola de "Post-Venta".';
+          } else if (nextEstado === 'cancelado') {
+            archiveNotice = '\n\nEsta acción anulará la orden y la moverá a "Entregados / Cerrados".';
+          }
+          const ok = await window.LpsModal.confirm(
+            `¿Confirmas cambiar el estado de ${codOrden} de "${prevLabel}" a "${nextLabel}"?${archiveNotice}`,
+            {
+              title: 'Confirmar cambio de estado',
+              confirmText: 'Sí, cambiar estado',
+              cancelText: 'Cancelar',
+              danger: nextEstado === 'cancelado'
+            }
+          );
+          if (!ok) {
+            selEstado.value = prevEstado;
+            return;
+          }
+          const res = await apiFetch(`/pedidos/${p.id}`, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ estado_pedido: selEstado.value })
+            body: JSON.stringify({ estado_pedido: nextEstado })
           });
+          if (!res.ok) {
+            selEstado.value = prevEstado;
+            window.LpsModal.toast('No se pudo actualizar el estado del pedido.', 'error');
+            return;
+          }
+          window.LpsModal.toast(`Estado actualizado a "${nextLabel}".`, 'success');
           loadPedidos();
         });
       }
@@ -4608,6 +4647,41 @@
           }
         });
       });
+    }
+
+    const magicLinksEl = document.getElementById('ov-magic-links-list');
+    if (magicLinksEl) {
+      const activosArt = artesanosAdminCache.filter(a => a.activo !== false).slice(0, 6);
+      if (activosArt.length === 0) {
+        magicLinksEl.innerHTML = '<div class="col-span-full text-body-sm text-light-on-surface-variant py-sm">Aún no hay talleres activos registrados.</div>';
+      } else {
+        magicLinksEl.innerHTML = activosArt.map(a => {
+          const magicUrl = `${window.location.origin}/taller-artesano?token=${encodeURIComponent(a.access_token)}`;
+          return `
+            <div class="p-md rounded-md border border-light-outline-variant bg-light-surface flex items-center justify-between gap-sm">
+              <div class="min-w-0">
+                <div class="font-mono text-mono-sm text-light-primary">TALLER ALIADO</div>
+                <div class="font-title text-title-sm text-light-on-surface truncate">${escapeHtml(a.nombre)}</div>
+                <div class="font-body text-body-sm text-light-on-surface-variant">${Number(a.pedidos_activos || 0)} OTs activas · Magic Link</div>
+              </div>
+              <button type="button" data-ov-quick-copy="${escapeHtml(magicUrl)}"
+                class="shrink-0 inline-flex items-center gap-1 px-sm py-xs rounded border border-light-outline-variant bg-white hover:bg-light-surface-container font-label text-label-sm text-light-on-surface cursor-pointer">
+                <span class="material-symbols-outlined text-body-sm" aria-hidden="true">content_copy</span>
+                <span>Copiar</span>
+              </button>
+            </div>
+          `;
+        }).join('');
+        magicLinksEl.querySelectorAll('[data-ov-quick-copy]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const url = btn.getAttribute('data-ov-quick-copy');
+            if (navigator.clipboard && url) {
+              await navigator.clipboard.writeText(url);
+              window.LpsModal.toast('Magic Link copiado al portapapeles.', 'success');
+            }
+          });
+        });
+      }
     }
   }
 
