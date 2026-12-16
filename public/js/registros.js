@@ -3550,13 +3550,34 @@
     }
 
     grid.innerHTML = items.map(function (item, pos) {
-      var badge = pos === 0 ? '<span class="absolute bottom-1 left-1 bg-[#4A3C31]/85 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">Principal</span>' : '';
+      var badge = pos === 0
+        ? '<span class="absolute bottom-1 left-1 bg-[#4A3C31]/85 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">Principal</span>'
+        : '<button type="button" data-gal-kind="' + item.kind + '" data-gal-idx="' + item.idx + '" title="Hacer foto principal" class="btn-ficha-gal-main absolute bottom-1 left-1 bg-[#00355F]/85 hover:bg-[#00355F] text-white text-[9px] font-bold px-1.5 py-0.5 rounded cursor-pointer">★ Principal</button>';
       return '<div class="relative w-16 h-16 rounded-xl overflow-hidden border border-[#D5C9BD] bg-white shrink-0 group">' +
         '<img src="' + escapeHtml(item.src) + '" alt="Foto ' + (pos + 1) + '" class="w-full h-full object-cover">' +
         badge +
         '<button type="button" data-gal-kind="' + item.kind + '" data-gal-idx="' + item.idx + '" title="Quitar imagen" class="btn-ficha-gal-remove absolute top-1 right-1 w-5 h-5 rounded-full bg-red-600/90 text-white text-[11px] font-bold flex items-center justify-center opacity-90 hover:bg-red-700 cursor-pointer">&times;</button>' +
         '</div>';
     }).join('');
+
+    grid.querySelectorAll('.btn-ficha-gal-main').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var kind = btn.dataset.galKind;
+        var idx = parseInt(btn.dataset.galIdx, 10);
+        if (kind === 'url' && idx > 0) {
+          var chosenUrl = fichaImagenesExistentes.splice(idx, 1)[0];
+          fichaImagenesExistentes.unshift(chosenUrl);
+        } else if (kind === 'file') {
+          var chosenFile = fichaNuevosArchivos.splice(idx, 1)[0];
+          fichaNuevosArchivos.unshift(chosenFile);
+          // Para que el archivo nuevo quede en posición 0 en el backend, lo mostramos primero si no hay URLs o limpiamos si solo había 1
+          if (fichaImagenesExistentes.length > 0) {
+            fichaImagenesExistentes = [];
+          }
+        }
+        renderFichaGaleria();
+      });
+    });
 
     grid.querySelectorAll('.btn-ficha-gal-remove').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -3888,12 +3909,13 @@
             method: 'PATCH',
             body: fd
           });
-          var data = await res.json();
+          var data = await res.json().catch(function () { return {}; });
           if (res.ok && data.success) {
             if (msgEl) {
               msgEl.classList.remove('hidden');
               setTimeout(function () { msgEl.classList.add('hidden'); }, 2500);
             }
+            window.LpsModal.toast('Ficha técnica e imágenes actualizadas.', 'success');
             document.getElementById('ficha-badge-sku').textContent = 'SKU: ' + (data.producto.sku || '');
             document.getElementById('ficha-badge-ean').textContent = 'EAN: ' + (data.producto.ean || '');
             fichaImagenesExistentes = Array.isArray(data.producto.imagenes) ? data.producto.imagenes.slice() : [];
@@ -3902,8 +3924,11 @@
             await loadInventario();
             await loadProductos();
           } else {
-            await window.LpsModal.alert(data.message || 'Error al actualizar la ficha del producto.', 'error');
+            await window.LpsModal.alert(data.message || 'Error al actualizar la ficha del producto (' + res.status + ').', 'error');
           }
+        } catch (err) {
+          console.error('Error guardando Ficha 360:', err);
+          await window.LpsModal.alert((err && err.message) || 'Error inesperado al guardar la ficha técnica.', 'error');
         } finally {
           btnSave.disabled = false;
           btnSave.textContent = orig;
