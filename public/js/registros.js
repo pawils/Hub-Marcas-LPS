@@ -1273,8 +1273,8 @@
       { id: 'archivados', countId: 'count-pedidos-archivados', val: archivados },
       { id: 'todos', countId: 'count-pedidos-todos', val: total }
     ];
-    const activeCls = 'inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-primary text-light-on-primary transition-colors duration-state-change cursor-pointer';
-    const idleCls = 'inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change cursor-pointer';
+    const activeCls = 'inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-primary text-light-on-primary transition-colors duration-state-change cursor-pointer shrink-0 whitespace-nowrap';
+    const idleCls = 'inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change cursor-pointer shrink-0 whitespace-nowrap';
 
     modes.forEach(m => {
       const btn = document.getElementById(`btn-pedidos-vista-${m.id}`);
@@ -1910,6 +1910,9 @@
     if (btnPedidosNext) btnPedidosNext.disabled = pedidosPage >= totalPages;
 
     if (empty) empty.classList.toggle('hidden', listaMostrar.length > 0);
+    const mobileCountEl = document.getElementById('pedidos-mobile-count');
+    if (mobileCountEl) mobileCountEl.textContent = `${listaMostrar.length} visibles`;
+    const mobileCardsEl = document.getElementById('pedidos-mobile-cards');
     if (!tbody) return;
 
     if (listaMostrar.length > 0 && !listaMostrar.some(x => String(x.id) === String(selectedPedidoId))) {
@@ -1918,6 +1921,7 @@
       selectedPedidoId = null;
     }
 
+    const mobileCardsHtml = [];
     tbody.innerHTML = listaMostrar.map(p => {
       const codOrden = p.codigo_pedido || ('DAP-' + p.id);
       const isSelected = String(p.id) === String(selectedPedidoId);
@@ -1941,6 +1945,31 @@
       const iaShort = p.voucher_verificacion_ia === 'verificado' ? 'IA OK' : (p.voucher_verificacion_ia === 'duplicado' ? 'Alerta IA' : (p.voucher_verificacion_ia === 'monto_difiere' ? 'Obs. IA' : 'Rev. IA'));
       const pagoColorCls = p.estado_pago === 'completo' ? 'text-on-success-container' : (p.voucher_verificacion_ia === 'duplicado' ? 'text-light-error' : 'text-on-warning-container');
       const badge = getEstadoBadgeMinimal(p.estado_pedido);
+
+      const agenciaText = (esLocal ? 'Taller Trujillo' : (p.empresa_envio || 'Agencia Shalom')) + (p.ciudad_destino ? ' · ' + p.ciudad_destino : '');
+      mobileCardsHtml.push(`
+        <div data-oms-row="${p.id}" role="button" tabindex="0" aria-selected="${isSelected}"
+          class="rounded-xl border p-3.5 transition-all duration-state-change cursor-pointer ${isSelected ? 'border-light-primary ring-1 ring-light-primary bg-[#F4F8FC] shadow-sm' : 'border-light-outline-variant bg-white hover:bg-light-surface-container-low'}">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="font-mono text-xs font-semibold text-light-primary tabular-nums whitespace-nowrap">${escapeHtml(codOrden)}</span>
+              <span class="font-body text-xs text-light-on-surface-variant tabular-nums whitespace-nowrap">${fechaEntrega}</span>
+            </div>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full ${badge.cls} font-label text-label-sm shrink-0">${badge.label}</span>
+          </div>
+          <div class="mt-1.5">
+            <div class="font-title text-sm font-semibold ${isSelected ? 'text-light-primary' : 'text-light-on-surface'} leading-snug">${escapeHtml(p.nombre)}</div>
+            <div class="font-body text-xs text-light-on-surface-variant mt-0.5 line-clamp-1">${escapeHtml(itemSummary)}</div>
+          </div>
+          <div class="mt-2.5 pt-2 border-t border-light-outline-variant/70 flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1 text-xs text-light-on-surface-variant min-w-0 truncate">
+              <span class="material-symbols-outlined text-[15px] shrink-0" aria-hidden="true">${esLocal ? 'storefront' : 'local_shipping'}</span>
+              <span class="truncate">${escapeHtml(agenciaText)}</span>
+            </span>
+            <span class="font-mono text-xs font-semibold text-light-on-surface tabular-nums whitespace-nowrap">S/ ${Number(p.producto_precio || 0).toFixed(2)} <span class="${pagoColorCls} font-sans font-medium">· ${iaShort}</span></span>
+          </div>
+        </div>
+      `);
 
       return `
         <tr data-oms-row="${p.id}" aria-selected="${isSelected}"
@@ -1970,6 +1999,17 @@
         </tr>
       `;
     }).join('');
+
+    if (mobileCardsEl) {
+      mobileCardsEl.innerHTML = mobileCardsHtml.join('');
+      mobileCardsEl.querySelectorAll('[data-oms-row]').forEach(card => {
+        card.addEventListener('click', () => {
+          selectedPedidoId = card.getAttribute('data-oms-row');
+          renderPedidosTable();
+          openMobileInspector('oms-inspector');
+        });
+      });
+    }
 
     tbody.querySelectorAll('tr[data-oms-row]').forEach(row => {
       row.addEventListener('click', (e) => {
@@ -2652,8 +2692,8 @@
       { id: 'btn-wms-chip-optimo', countId: 'wms-count-optimo', mode: 'con_stock', val: optimo },
       { id: 'btn-wms-chip-todos', countId: 'wms-count-todos', mode: '', val: todos }
     ];
-    const activeCls = 'inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-primary text-light-on-primary transition-colors duration-state-change cursor-pointer';
-    const idleCls = 'inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change cursor-pointer';
+    const activeCls = 'inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-primary text-light-on-primary transition-colors duration-state-change cursor-pointer shrink-0 whitespace-nowrap';
+    const idleCls = 'inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change cursor-pointer shrink-0 whitespace-nowrap';
 
     chips.forEach(c => {
       const btn = document.getElementById(c.id);
@@ -3032,6 +3072,9 @@
     if (btnWmsNext) btnWmsNext.disabled = wmsPage >= totalPages;
 
     if (empty) empty.classList.toggle('hidden', lista.length > 0);
+    const invMobileCountEl = document.getElementById('inv-mobile-count');
+    if (invMobileCountEl) invMobileCountEl.textContent = `${lista.length} visibles`;
+    const invMobileCardsEl = document.getElementById('inventario-mobile-cards');
     const countEl = document.getElementById('inv-filtro-count');
     if (countEl) {
       countEl.textContent = `Mostrando ${lista.length} de ${listaFiltrada.length} SKUs (total ${inventarioCache.length})`;
@@ -3045,6 +3088,7 @@
       selectedInvProdId = null;
     }
 
+    const invMobileHtml = [];
     tbody.innerHTML = lista.map(p => {
       const stockNum = Number(p.stock_actual || 0);
       const stockMin = Number(p.stock_minimo || 1);
@@ -3060,6 +3104,33 @@
       const isSelected = String(p.id) === String(selectedInvProdId);
       const isRecentlyUpdated = lastUpdatedInvProdId !== null && String(p.id) === String(lastUpdatedInvProdId);
       const badge = getWmsEstadoBadge(p);
+      const binLoc = p.ubicacion_almacen || p.linea || 'Almacén';
+
+      invMobileHtml.push(`
+        <div data-inv-row-id="${p.id}" role="button" tabindex="0" aria-selected="${isSelected}"
+          class="rounded-xl border p-3.5 transition-all duration-state-change cursor-pointer ${isRecentlyUpdated ? 'border-success ring-1 ring-success bg-success-container/40' : (isSelected ? 'border-light-primary ring-1 ring-light-primary bg-[#F4F8FC] shadow-sm' : 'border-light-outline-variant bg-white hover:bg-light-surface-container-low')}">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="font-mono text-xs font-semibold text-light-primary tabular-nums whitespace-nowrap">${escapeHtml(p.sku || '----')}</span>
+              <span class="font-mono text-[11px] text-light-on-surface-variant truncate">${escapeHtml(binLoc)}</span>
+            </div>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full ${badge.cls} font-label text-label-sm shrink-0">${badge.label}</span>
+          </div>
+          <div class="flex items-center gap-2.5 mt-2">
+            <img src="${escapeHtml(foto)}" alt="${escapeHtml(cleanNombre)}" loading="lazy"
+              onerror="this.onerror=null;this.src='/imagenes/Artesanitas/logo_artesanitas.peru.jpg';"
+              class="w-10 h-10 rounded object-cover border border-light-outline-variant shrink-0 bg-light-surface-container-low">
+            <div class="min-w-0">
+              <div class="font-title text-sm font-semibold ${isSelected ? 'text-light-primary' : 'text-light-on-surface'} leading-snug line-clamp-1">${escapeHtml(cleanNombre)}</div>
+              <div class="font-body text-xs text-light-on-surface-variant truncate">${escapeHtml(p.coleccion || 'Catálogo General')} · Mínimo ${stockMin} uds.</div>
+            </div>
+          </div>
+          <div class="mt-2.5 pt-2 border-t border-light-outline-variant/70 flex items-center justify-between gap-2">
+            <span class="font-mono text-xs font-semibold ${stockNum <= 0 ? 'text-light-error' : 'text-light-on-surface'} tabular-nums">${stockNum} disp. <span class="font-normal text-light-on-surface-variant">· S/ ${precioFinal.toFixed(2)}</span></span>
+            <span class="font-mono text-xs ${stockNum <= stockMin ? 'text-light-error font-medium' : 'text-on-success-container font-medium'}">${stockNum <= 0 ? 'Requiere reposición' : (stockNum <= stockMin ? 'Stock crítico' : 'Stock óptimo')}</span>
+          </div>
+        </div>
+      `);
 
       return `
         <tr data-inv-row-id="${p.id}" aria-selected="${isSelected}"
@@ -3093,6 +3164,17 @@
         </tr>
       `;
     }).join('');
+
+    if (invMobileCardsEl) {
+      invMobileCardsEl.innerHTML = invMobileHtml.join('');
+      invMobileCardsEl.querySelectorAll('[data-inv-row-id]').forEach(card => {
+        card.addEventListener('click', () => {
+          selectedInvProdId = card.getAttribute('data-inv-row-id');
+          renderInventarioTable();
+          openMobileInspector('wms-inspector');
+        });
+      });
+    }
 
     tbody.querySelectorAll('tr[data-inv-row-id]').forEach(row => {
       row.addEventListener('click', (e) => {

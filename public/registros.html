@@ -116,6 +116,8 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
   <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .material-symbols-outlined {
       display: inline-block;
       width: 1em;
@@ -942,9 +944,9 @@
 
       <!-- Single Smart Search + Quick Filter Chips -->
       <section class="flex flex-wrap items-center justify-between gap-md">
-        <div class="flex flex-wrap items-center gap-xs" role="tablist" aria-label="Vistas rápidas de pedidos">
+        <div class="flex flex-nowrap lg:flex-wrap items-center gap-xs overflow-x-auto no-scrollbar w-full lg:w-auto pb-1 lg:pb-0" role="tablist" aria-label="Vistas rápidas de pedidos">
           <button type="button" id="btn-pedidos-vista-activos" role="tab" aria-selected="true"
-            class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-primary text-light-on-primary transition-colors duration-state-change cursor-pointer">
+            class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-primary text-light-on-primary transition-colors duration-state-change cursor-pointer shrink-0 whitespace-nowrap">
             <span class="font-label text-label-md">Por Entregar</span>
             <span id="count-pedidos-activos" class="font-mono text-mono-sm tabular-nums">0</span>
           </button>
@@ -1050,12 +1052,19 @@
       <!-- Minimalist Master-Detail Workspace -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-start">
 
-        <!-- Clean 4-Column Order List -->
+        <!-- Clean 4-Column Order List (Desktop) & Stacked Cards (Mobile) -->
         <section class="lg:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
           <div id="pedidos-top-scroll" class="hidden overflow-x-auto border-b border-light-outline-variant bg-light-surface-container-low">
             <div id="pedidos-top-scroll-inner" class="h-2"></div>
           </div>
-          <div id="pedidos-table-scroll" class="overflow-x-auto">
+          <div class="lg:hidden">
+            <div class="px-md py-xs border-b border-light-outline-variant bg-light-surface-container-low flex items-center justify-between">
+              <span class="font-body text-body-sm text-light-on-surface-variant">Toca una orden para ver tracking y pagos</span>
+              <span id="pedidos-mobile-count" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">0 visibles</span>
+            </div>
+            <div id="pedidos-mobile-cards" class="p-sm flex flex-col gap-sm bg-light-surface"></div>
+          </div>
+          <div id="pedidos-table-scroll" class="hidden lg:block overflow-x-auto">
             <table id="pedidos-table" class="w-full border-collapse text-left">
               <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
                 <tr>
@@ -1434,9 +1443,9 @@
 
       <!-- Single Smart Search + Quick Filter Chips -->
       <section class="flex flex-wrap items-center justify-between gap-md">
-        <div class="flex flex-wrap items-center gap-xs" role="tablist" aria-label="Filtros rápidos de inventario">
+        <div class="flex flex-nowrap lg:flex-wrap items-center gap-xs overflow-x-auto no-scrollbar w-full lg:w-auto pb-1 lg:pb-0" role="tablist" aria-label="Filtros rápidos de inventario">
           <button type="button" id="btn-wms-chip-criticos" role="tab" aria-selected="true"
-            class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-primary text-light-on-primary transition-colors duration-state-change cursor-pointer">
+            class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-primary text-light-on-primary transition-colors duration-state-change cursor-pointer shrink-0 whitespace-nowrap">
             <span class="font-label text-label-md">Alertas Críticas</span>
             <span id="wms-count-criticos" class="font-mono text-mono-sm tabular-nums">0</span>
           </button>
@@ -1501,9 +1510,16 @@
       <!-- Minimalist Master-Detail Workspace -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-start">
 
-        <!-- Clean 4-Column Inventory Table -->
+        <!-- Clean 4-Column Inventory Table (Desktop) & Stacked SKU Cards (Mobile) -->
         <section class="lg:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
-          <div class="overflow-x-auto">
+          <div class="lg:hidden">
+            <div class="px-md py-xs border-b border-light-outline-variant bg-light-surface-container-low flex items-center justify-between">
+              <span class="font-body text-body-sm text-light-on-surface-variant">Toca un SKU para ver kardex y reposición</span>
+              <span id="inv-mobile-count" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">0 visibles</span>
+            </div>
+            <div id="inventario-mobile-cards" class="p-sm flex flex-col gap-sm bg-light-surface"></div>
+          </div>
+          <div class="hidden lg:block overflow-x-auto">
             <table class="w-full border-collapse text-left">
               <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
                 <tr>
@@ -2892,7 +2908,7 @@
   <script src="/js/erp/wms-scanner.module.js?v=20261126_s1"></script>
   <script src="/js/erp/pim-ai.module.js?v=20261202_s1"></script>
   <script src="/js/erp/reclamaciones.module.js?v=20261208_s1"></script>
-  <script src="/js/registros.js?v=20261215_m4"></script>
+  <script src="/js/registros.js?v=20261215_m5"></script>
 </body>
 
 </html>
