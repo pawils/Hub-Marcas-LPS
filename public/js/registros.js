@@ -142,7 +142,8 @@
     });
   }
 
-  // ── Tabs ──
+  // ── Tabs & Shell Minimalista ──
+  const tabBtnOverview = document.getElementById('tab-btn-overview');
   const tabBtnTalleres = document.getElementById('tab-btn-talleres');
   const tabBtnRegistros = document.getElementById('tab-btn-registros');
   const tabBtnPedidos = document.getElementById('tab-btn-pedidos');
@@ -150,6 +151,7 @@
   const tabBtnInventario = document.getElementById('tab-btn-inventario');
   const tabBtnProductos = document.getElementById('tab-btn-productos');
   const tabBtnReclamaciones = document.getElementById('tab-btn-reclamaciones');
+  const tabOverview = document.getElementById('tab-overview');
   const tabTalleres = document.getElementById('tab-talleres');
   const tabRegistros = document.getElementById('tab-registros');
   const tabPedidos = document.getElementById('tab-pedidos');
@@ -157,6 +159,17 @@
   const tabInventario = document.getElementById('tab-inventario');
   const tabProductos = document.getElementById('tab-productos');
   const tabReclamaciones = document.getElementById('tab-reclamaciones');
+
+  const erpSidebar = document.getElementById('erp-sidebar');
+  const erpSidebarBackdrop = document.getElementById('erp-sidebar-backdrop');
+  const btnErpMobileSidebar = document.getElementById('btn-erp-mobile-sidebar');
+  function toggleMobileSidebar(open) {
+    if (!erpSidebar) return;
+    erpSidebar.classList.toggle('-translate-x-full', !open);
+    if (erpSidebarBackdrop) erpSidebarBackdrop.classList.toggle('hidden', !open);
+  }
+  if (btnErpMobileSidebar) btnErpMobileSidebar.addEventListener('click', () => toggleMobileSidebar(true));
+  if (erpSidebarBackdrop) erpSidebarBackdrop.addEventListener('click', () => toggleMobileSidebar(false));
 
   function loadReclamacionesAdmin() {
     var mod = window.LpsErp && window.LpsErp.getModule ? window.LpsErp.getModule('reclamaciones') : null;
@@ -168,31 +181,38 @@
   function activeTabClass(btn, active) {
     if (!btn) return;
     btn.className = active
-      ? 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#4A3C31] text-white shadow-xs flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-all'
-      : 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#8C7A6B] hover:text-[#4A3C31] hover:bg-[#F9F6F0] flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-all';
+      ? 'w-full flex items-center justify-between gap-sm px-md py-sm rounded bg-light-surface-container text-light-primary font-semibold cursor-pointer transition-colors duration-state-change'
+      : 'w-full flex items-center justify-between gap-sm px-md py-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface cursor-pointer transition-colors duration-state-change';
   }
 
   function mostrarTab(tab, btn) {
-    [tabTalleres, tabRegistros, tabPedidos, tabBi, tabInventario, tabProductos, tabReclamaciones].forEach(t => {
+    [tabOverview, tabTalleres, tabRegistros, tabPedidos, tabBi, tabInventario, tabProductos, tabReclamaciones].forEach(t => {
       if (t) t.classList.toggle('hidden', t !== tab);
     });
-    [tabBtnTalleres, tabBtnRegistros, tabBtnPedidos, tabBtnBi, tabBtnInventario, tabBtnProductos, tabBtnReclamaciones].forEach(b => {
+    [tabBtnOverview, tabBtnTalleres, tabBtnRegistros, tabBtnPedidos, tabBtnBi, tabBtnInventario, tabBtnProductos, tabBtnReclamaciones].forEach(b => {
       if (b) activeTabClass(b, b === btn);
     });
+    toggleMobileSidebar(false);
     const modBadge = document.getElementById('erp-active-module-badge');
-    if (modBadge) {
-      const mapLabel = new Map([
-        [tabPedidos, 'OMS · PEDIDOS & RESERVAS'],
-        [tabInventario, 'WMS · INVENTARIOS & SKU/EAN'],
-        [tabProductos, 'PIM · CATÁLOGO COMERCIAL'],
-        [tabBi, 'FIN · BI & RENTABILIDAD'],
-        [tabTalleres, 'EXP · TALLERES PRESENCIALES'],
-        [tabRegistros, 'CRM · INSCRIPCIONES'],
-        [tabReclamaciones, 'LEGAL · LIBRO DE RECLAMACIONES']
-      ]);
-      modBadge.textContent = mapLabel.get(tab) || 'ERP SUITE';
-    }
+    const modBadgeMob = document.getElementById('erp-active-module-badge-mobile');
+    const mapLabel = new Map([
+      [tabOverview, 'ENTORNO GENERAL · ERP'],
+      [tabPedidos, 'OMS · PEDIDOS & RESERVAS'],
+      [tabInventario, 'WMS · INVENTARIOS & SKU/EAN'],
+      [tabProductos, 'PIM · CATÁLOGO COMERCIAL'],
+      [tabBi, 'FIN · BI & RENTABILIDAD'],
+      [tabTalleres, 'EXP · TALLERES PRESENCIALES'],
+      [tabRegistros, 'CRM · INSCRIPCIONES'],
+      [tabReclamaciones, 'LEGAL · LIBRO DE RECLAMACIONES']
+    ]);
+    const labelText = mapLabel.get(tab) || 'ERP SUITE';
+    if (modBadge) modBadge.textContent = labelText;
+    if (modBadgeMob) modBadgeMob.textContent = labelText;
+
     if (!cargandoPanelInicial && Boolean(localStorage.getItem(STORAGE_KEY)) && panel && !panel.classList.contains('hidden')) {
+      if (tab === tabOverview && typeof renderOverviewDashboard === 'function') {
+        renderOverviewDashboard();
+      }
       if (tab === tabBi) {
         loadBiResumen();
       }
@@ -205,6 +225,7 @@
     }
   }
 
+  if (tabBtnOverview) tabBtnOverview.addEventListener('click', () => mostrarTab(tabOverview, tabBtnOverview));
   if (tabBtnTalleres) tabBtnTalleres.addEventListener('click', () => mostrarTab(tabTalleres, tabBtnTalleres));
   if (tabBtnRegistros) tabBtnRegistros.addEventListener('click', () => mostrarTab(tabRegistros, tabBtnRegistros));
   if (tabBtnPedidos) tabBtnPedidos.addEventListener('click', () => mostrarTab(tabPedidos, tabBtnPedidos));
@@ -215,6 +236,7 @@
 
   if (window.LpsErp && typeof window.LpsErp.initErpRouter === 'function') {
     window.LpsErp.initErpRouter({
+      overview: { btn: tabBtnOverview, tab: tabOverview },
       pedidos: { btn: tabBtnPedidos, tab: tabPedidos },
       inventario: { btn: tabBtnInventario, tab: tabInventario },
       catalogo: { btn: tabBtnProductos, tab: tabProductos },
@@ -224,6 +246,23 @@
       reclamaciones: { btn: tabBtnReclamaciones, tab: tabReclamaciones }
     });
   }
+
+  document.querySelectorAll('[data-go-module]').forEach(el => {
+    el.addEventListener('click', () => {
+      const target = el.getAttribute('data-go-module');
+      const mapBtn = {
+        overview: tabBtnOverview,
+        pedidos: tabBtnPedidos,
+        inventario: tabBtnInventario,
+        productos: tabBtnProductos,
+        bi: tabBtnBi,
+        talleres: tabBtnTalleres,
+        registros: tabBtnRegistros,
+        reclamaciones: tabBtnReclamaciones
+      };
+      if (mapBtn[target]) mapBtn[target].click();
+    });
+  });
 
   // ── Talleres ──
   let talleresAdminCache = [];
@@ -1163,17 +1202,6 @@
     listo_revision_qa: '6. Listo p/ Revisión QA',
     enviado_taller: '7. Enviado a Taller Artesanitas'
   };
-  const ESTADO_PEDIDO_CLASSES = {
-    cotizado: 'bg-stone-100 text-stone-700 border border-stone-200',
-    reservado: 'bg-amber-100 text-amber-800 border border-amber-200',
-    encargado_artesano: 'bg-orange-100 text-orange-800 border border-orange-200',
-    en_produccion: 'bg-blue-100 text-blue-800 border border-blue-200',
-    recibido_taller: 'bg-teal-100 text-teal-800 border border-teal-200',
-    enviado: 'bg-purple-100 text-purple-800 border border-purple-200',
-    entregado: 'bg-green-100 text-green-800 border border-green-200',
-    post_venta: 'bg-emerald-100 text-emerald-900 border border-emerald-300',
-    cancelado: 'bg-red-100 text-red-800 border border-red-200'
-  };
 
   const filtroPedidoSearch = document.getElementById('filtro-pedido-search');
   const filtroPedidoEntrega = document.getElementById('filtro-pedido-entrega');
@@ -1194,50 +1222,88 @@
   }
 
   let pedidosCache = [];
-  let pedidosVistaFiltro = 'activos'; // 'activos' | 'archivados' | 'todos'
+  let pedidosVistaFiltro = 'activos'; // 'activos' | 'transito' | 'postventa' | 'archivados' | 'todos'
+  let selectedPedidoId = null;
+  let omsActiveInspTab = 'oms-panel-tracking';
+  let pedidosPage = 1;
+  const PEDIDOS_PAGE_SIZE = 18;
   const ARCHIVED_PEDIDO_STATES = new Set(['enviado', 'entregado', 'post_venta', 'cancelado']);
 
   function esPedidoArchivado(p) {
     return ARCHIVED_PEDIDO_STATES.has(String(p?.estado_pedido || '').toLowerCase());
   }
 
-  function updatePedidosVistaButtons(activosCount, archivadosCount) {
-    const totalCount = activosCount + archivadosCount;
-    const btnAct = document.getElementById('btn-pedidos-vista-activos');
-    const btnArc = document.getElementById('btn-pedidos-vista-archivados');
-    const btnTod = document.getElementById('btn-pedidos-vista-todos');
-    const cAct = document.getElementById('count-pedidos-activos');
-    const cArc = document.getElementById('count-pedidos-archivados');
-    const cTod = document.getElementById('count-pedidos-todos');
-    const resEl = document.getElementById('pedidos-vista-resumen');
-    if (cAct) cAct.textContent = activosCount;
-    if (cArc) cArc.textContent = archivadosCount;
-    if (cTod) cTod.textContent = totalCount;
+  function updatePedidosVistaButtons(counts) {
+    const { activos, transito, postventa, archivados, total } = counts;
+    const modes = [
+      { id: 'activos', countId: 'count-pedidos-activos', val: activos },
+      { id: 'transito', countId: 'count-pedidos-transito', val: transito },
+      { id: 'postventa', countId: 'count-pedidos-postventa', val: postventa },
+      { id: 'archivados', countId: 'count-pedidos-archivados', val: archivados },
+      { id: 'todos', countId: 'count-pedidos-todos', val: total }
+    ];
+    const activeCls = 'inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-primary text-light-on-primary transition-colors duration-state-change cursor-pointer';
+    const idleCls = 'inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change cursor-pointer';
 
-    const activeCls = 'px-3.5 py-2 rounded-lg text-xs font-bold bg-[#4A3C31] text-white transition-all inline-flex items-center gap-2 cursor-pointer shadow-2xs';
-    const idleCls = 'px-3.5 py-2 rounded-lg text-xs font-semibold text-[#8C7A6B] hover:text-[#4A3C31] hover:bg-[#F9F6F0] transition-all inline-flex items-center gap-1.5 cursor-pointer';
-    if (btnAct) btnAct.className = pedidosVistaFiltro === 'activos' ? activeCls : idleCls;
-    if (btnArc) btnArc.className = pedidosVistaFiltro === 'archivados' ? activeCls : idleCls;
-    if (btnTod) btnTod.className = pedidosVistaFiltro === 'todos' ? activeCls : idleCls;
-    if (cAct) cAct.className = pedidosVistaFiltro === 'activos' ? 'bg-white/20 text-white text-[10px] px-1.5 py-0.5 rounded-full font-extrabold' : 'bg-[#F1EDE7] text-[#4A3C31] text-[10px] px-1.5 py-0.5 rounded-full font-bold';
-    if (cArc) cArc.className = pedidosVistaFiltro === 'archivados' ? 'bg-white/20 text-white text-[10px] px-1.5 py-0.5 rounded-full font-extrabold' : 'bg-[#F1EDE7] text-[#4A3C31] text-[10px] px-1.5 py-0.5 rounded-full font-bold';
-    if (cTod) cTod.className = pedidosVistaFiltro === 'todos' ? 'bg-white/20 text-white text-[10px] px-1.5 py-0.5 rounded-full font-extrabold' : 'bg-[#F1EDE7] text-[#4A3C31] text-[10px] px-1.5 py-0.5 rounded-full font-bold';
+    modes.forEach(m => {
+      const btn = document.getElementById(`btn-pedidos-vista-${m.id}`);
+      const cEl = document.getElementById(m.countId);
+      const isAct = pedidosVistaFiltro === m.id;
+      if (btn) {
+        btn.className = isAct ? activeCls : idleCls;
+        btn.setAttribute('aria-selected', String(isAct));
+      }
+      if (cEl) cEl.textContent = m.val;
+    });
+
+    const resEl = document.getElementById('pedidos-vista-resumen');
     if (resEl) {
-      resEl.textContent = pedidosVistaFiltro === 'activos'
-        ? `Cola activa: ${activosCount} ${activosCount === 1 ? 'orden pendiente de entrega' : 'órdenes pendientes de entrega'}`
-        : (pedidosVistaFiltro === 'archivados' ? `Historial: ${archivadosCount} ${archivadosCount === 1 ? 'orden despachada / archivada' : 'órdenes despachadas / archivadas'}` : `Vista global: ${totalCount} órdenes registradas`);
+      const labels = {
+        activos: `Mostrando ${activos} órdenes por entregar`,
+        transito: `Mostrando ${transito} órdenes en tránsito`,
+        postventa: `Mostrando ${postventa} casos post-venta`,
+        archivados: `Mostrando ${archivados} órdenes entregadas / cerradas`,
+        todos: `Vista global: ${total} órdenes registradas`
+      };
+      resEl.textContent = labels[pedidosVistaFiltro] || '';
     }
   }
 
-  ['activos', 'archivados', 'todos'].forEach(mode => {
+  ['activos', 'transito', 'postventa', 'archivados', 'todos'].forEach(mode => {
     const b = document.getElementById(`btn-pedidos-vista-${mode}`);
     if (b) {
       b.addEventListener('click', () => {
         pedidosVistaFiltro = mode;
+        pedidosPage = 1;
         renderPedidosTable();
       });
     }
   });
+
+  const btnOmsToggleFiltros = document.getElementById('btn-oms-toggle-filtros');
+  const omsPanelFiltros = document.getElementById('oms-panel-filtros');
+  if (btnOmsToggleFiltros && omsPanelFiltros) {
+    btnOmsToggleFiltros.addEventListener('click', () => {
+      omsPanelFiltros.classList.toggle('hidden');
+    });
+  }
+
+  const btnPedidosPrev = document.getElementById('btn-pedidos-prev');
+  const btnPedidosNext = document.getElementById('btn-pedidos-next');
+  if (btnPedidosPrev) {
+    btnPedidosPrev.addEventListener('click', () => {
+      if (pedidosPage > 1) {
+        pedidosPage--;
+        renderPedidosTable();
+      }
+    });
+  }
+  if (btnPedidosNext) {
+    btnPedidosNext.addEventListener('click', () => {
+      pedidosPage++;
+      renderPedidosTable();
+    });
+  }
 
   const btnAuditarPendientes = document.getElementById('btn-auditar-vouchers-pendientes');
   if (btnAuditarPendientes) {
@@ -1298,9 +1364,465 @@
         }
       }
 
+      const omsSub = document.getElementById('oms-header-sub');
+      if (omsSub) {
+        const postVentaCount = pedidosCache.filter(p => String(p.estado_pedido || '').toLowerCase() === 'post_venta').length;
+        omsSub.textContent = `${activosCount} órdenes por entregar · S/ ${saldo.toFixed(2)} por cobrar · ${postVentaCount} post-venta`;
+      }
+
       renderPedidosTable();
+      if (typeof renderOverviewDashboard === 'function') renderOverviewDashboard();
     } catch (err) {
       console.error('Error cargando pedidos:', err);
+    }
+  }
+
+  function getEstadoBadgeMinimal(estado) {
+    const e = String(estado || '').toLowerCase();
+    if (e === 'entregado') return { label: 'Entregado', cls: 'bg-success-container text-on-success-container' };
+    if (e === 'enviado') return { label: 'En Tránsito', cls: 'bg-info-container text-on-info-container' };
+    if (e === 'post_venta') return { label: 'Post-Venta', cls: 'bg-light-error-container text-light-on-error-container' };
+    if (e === 'cancelado') return { label: 'Cancelado', cls: 'bg-light-error-container text-light-on-error-container' };
+    if (e === 'encargado_artesano' || e === 'en_produccion') return { label: 'En Taller', cls: 'bg-warning-container text-on-warning-container' };
+    if (e === 'recibido_taller') return { label: 'Listo Taller', cls: 'bg-success-container text-on-success-container' };
+    if (e === 'cotizado') return { label: 'Cotizado', cls: 'bg-light-surface-container text-light-primary' };
+    return { label: 'Reserva Conf.', cls: 'bg-info-container text-on-info-container' };
+  }
+
+  function bindOmsInspectorTabs() {
+    document.querySelectorAll('.oms-insp-tab').forEach(tab => {
+      if (tab.dataset.boundOmsTab === '1') return;
+      tab.dataset.boundOmsTab = '1';
+      tab.addEventListener('click', () => {
+        omsActiveInspTab = tab.getAttribute('data-oms-tab') || 'oms-panel-tracking';
+        applyOmsInspectorTabState();
+      });
+    });
+  }
+
+  function applyOmsInspectorTabState() {
+    document.querySelectorAll('.oms-insp-tab').forEach(t => {
+      const target = t.getAttribute('data-oms-tab');
+      const isAct = target === omsActiveInspTab;
+      t.setAttribute('aria-selected', String(isAct));
+      t.className = isAct
+        ? 'oms-insp-tab py-md border-b-2 border-light-primary text-light-primary font-label text-label-md whitespace-nowrap cursor-pointer'
+        : 'oms-insp-tab py-md border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md whitespace-nowrap cursor-pointer';
+    });
+    document.querySelectorAll('.oms-insp-panel').forEach(panelEl => {
+      panelEl.classList.toggle('hidden', panelEl.id !== omsActiveInspTab);
+    });
+  }
+
+  function renderOmsInspector(p) {
+    const emptyEl = document.getElementById('oms-inspector-empty');
+    const contentEl = document.getElementById('oms-inspector-content');
+    if (!emptyEl || !contentEl) return;
+    if (!p) {
+      emptyEl.classList.remove('hidden');
+      contentEl.classList.add('hidden');
+      return;
+    }
+    emptyEl.classList.add('hidden');
+    contentEl.classList.remove('hidden');
+    bindOmsInspectorTabs();
+    applyOmsInspectorTabState();
+
+    const codOrden = p.codigo_pedido || ('DAP-' + p.id);
+    const registradoEl = new Date(p.created_at).toLocaleDateString('es-PE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const cleanPhone = String(p.whatsapp || '').replace(/\D/g, '');
+    const esLocal = p.tipo_entrega === 'recojo_local';
+
+    let fechaEntrega = 'Por definir';
+    if (p.fecha_entrega) {
+      const rawDateStr = String(p.fecha_entrega).split('T')[0];
+      const parts = rawDateStr.split('-');
+      if (parts.length === 3) {
+        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        fechaEntrega = d.toLocaleDateString('es-PE', { day: 'numeric', month: 'short' });
+      }
+    }
+
+    const codeEl = document.getElementById('oms-insp-code'); if (codeEl) codeEl.textContent = codOrden;
+    const dateEl = document.getElementById('oms-insp-date'); if (dateEl) dateEl.textContent = registradoEl;
+    const cliEl = document.getElementById('oms-insp-client'); if (cliEl) cliEl.textContent = p.nombre || 'Cliente';
+    const dniEl = document.getElementById('oms-insp-dni'); if (dniEl) dniEl.textContent = `DNI: ${p.dni || '—'} · Cel: ${p.whatsapp || '—'}`;
+    const waEl = document.getElementById('oms-insp-wa');
+    if (waEl) waEl.href = cleanPhone ? `https://wa.me/51${cleanPhone}` : '#';
+
+    // Timeline 4 pasos
+    const est = String(p.estado_pedido || 'reservado').toLowerCase();
+    const stepIdx = (est === 'entregado' || est === 'post_venta') ? 4 : (est === 'enviado' ? 3 : ((est === 'encargado_artesano' || est === 'en_produccion' || est === 'recibido_taller') ? 2 : 1));
+    const timelineEl = document.getElementById('oms-insp-timeline');
+    if (timelineEl) {
+      const steps = ['Reserva', 'Taller OT', 'Despacho', 'Entregado'];
+      timelineEl.innerHTML = steps.map((label, i) => {
+        const num = i + 1;
+        const barCls = num < stepIdx ? 'bg-success' : (num === stepIdx ? 'bg-light-primary' : 'bg-light-surface-variant');
+        const txtCls = num < stepIdx ? 'text-on-success-container' : (num === stepIdx ? 'text-light-primary' : 'text-light-on-surface-variant');
+        return `<div class="flex flex-col gap-xs"><div class="h-1.5 rounded-full ${barCls}"></div><span class="font-label text-label-sm ${txtCls}">${label}</span></div>`;
+      }).join('');
+    }
+
+    // Ítems & Agencia
+    const itemsEl = document.getElementById('oms-insp-items');
+    if (itemsEl) {
+      if (p.items && Array.isArray(p.items) && p.items.length > 0) {
+        itemsEl.innerHTML = p.items.map(it => `<div>${Number(it.cantidad || 1)}x ${escapeHtml(it.nombre)}</div>`).join('');
+      } else {
+        const q = p.cantidad && Number(p.cantidad) > 1 ? `${p.cantidad}x` : '1x';
+        itemsEl.innerHTML = `<div>${q} ${escapeHtml(p.producto_nombre || 'Pieza artesanal')}</div>`;
+      }
+    }
+    const addrEl = document.getElementById('oms-insp-address');
+    if (addrEl) addrEl.textContent = esLocal ? 'Recojo en Local — Taller Trujillo (Gratis)' : `${p.empresa_envio || 'Agencia Shalom'} — ${p.sede_shalom || 'Por definir'}`;
+    const refEl = document.getElementById('oms-insp-ref');
+    if (refEl) refEl.textContent = p.direccion_adicional ? `Ref: ${p.direccion_adicional}` : '';
+    const metaEl = document.getElementById('oms-insp-entrega-meta');
+    if (metaEl) metaEl.textContent = `Entrega: ${fechaEntrega} · ${esLocal ? 'Flete S/ 0.00' : `Flete S/ ${Number(p.costo_envio || 0).toFixed(2)}`}${p.guia_envio ? ` · Guía: ${p.guia_envio}` : ''}`;
+
+    // Tab 1: Taller Aliado & OT completa
+    const estadoOpts = Object.keys(ESTADO_PEDIDO_LABELS).map(k =>
+      `<option value="${k}" ${p.estado_pedido === k ? 'selected' : ''}>${ESTADO_PEDIDO_LABELS[k]}</option>`).join('');
+    const otSlot = document.getElementById('oms-insp-ot-slot');
+    if (otSlot) {
+      const chk = (p.qa_checklist && typeof p.qa_checklist === 'object') ? p.qa_checklist : {};
+      otSlot.innerHTML = `
+        <div class="flex items-center justify-between gap-sm">
+          <span class="font-label text-label-sm text-light-on-surface-variant uppercase">Taller Aliado &amp; OT</span>
+          <span class="font-mono text-mono-sm ${p.qa_estado === 'aprobado' ? 'text-success' : (p.qa_estado === 'observado' ? 'text-light-error' : 'text-light-on-surface-variant')}">QA: ${p.qa_estado === 'aprobado' ? 'OK' : (p.qa_estado === 'observado' ? 'Obs.' : 'Pend.')}</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-sm">
+          <select id="oms-insp-estado-sel" class="py-xs px-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm text-light-on-surface">
+            ${estadoOpts}
+          </select>
+          <input type="text" list="lista-artesanos-datalist" id="oms-insp-artesano-inp" value="${escapeHtml(p.artesano_nombre || '')}" placeholder="Asignar taller..."
+            class="py-xs px-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-sm text-light-on-surface focus:outline-none focus:border-light-primary">
+        </div>
+        <details class="bg-light-surface-container-low border border-light-outline-variant rounded p-md space-y-sm">
+          <summary class="font-label text-label-md text-light-primary cursor-pointer select-none">Detalles completos de OT, QA &amp; Guía Shalom ▾</summary>
+          <div class="space-y-sm pt-sm border-t border-light-outline-variant">
+            <div class="grid grid-cols-2 gap-sm">
+              <input type="number" step="0.01" min="0" id="oms-insp-costo-art" value="${p.costo_artesano_total !== null && p.costo_artesano_total !== undefined ? Number(p.costo_artesano_total) : ''}" placeholder="Cotización S/ (Art.)"
+                class="w-full px-2 py-1.5 text-body-sm rounded border border-light-outline-variant bg-white">
+              <select id="oms-insp-etapa-art" class="px-2 py-1.5 text-body-sm rounded border border-light-outline-variant bg-white">
+                ${Object.keys(ETAPA_ARTESANO_LABELS).map(k => `<option value="${k}" ${(p.etapa_artesano || 'recibido') === k ? 'selected' : ''}>${ETAPA_ARTESANO_LABELS[k]}</option>`).join('')}
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-sm">
+              <input type="date" id="oms-insp-fecha-art" value="${p.fecha_compromiso_artesano ? String(p.fecha_compromiso_artesano).slice(0, 10) : ''}"
+                class="px-2 py-1.5 text-body-sm rounded border border-light-outline-variant bg-white" title="Fecha compromiso artesano">
+              <select id="oms-insp-qa-estado" class="px-2 py-1.5 text-body-sm rounded border border-light-outline-variant bg-white">
+                <option value="pendiente" ${(p.qa_estado || 'pendiente') === 'pendiente' ? 'selected' : ''}>QA Pendiente</option>
+                <option value="aprobado" ${p.qa_estado === 'aprobado' ? 'selected' : ''}>QA Aprobado (OK)</option>
+                <option value="observado" ${p.qa_estado === 'observado' ? 'selected' : ''}>QA Observado</option>
+              </select>
+            </div>
+            <textarea rows="2" id="oms-insp-espec-art" placeholder="Especificaciones: onzas, colores, logos..."
+              class="w-full px-2 py-1.5 text-body-sm rounded border border-light-outline-variant bg-white">${escapeHtml(p.especificaciones_artesano || '')}</textarea>
+            <div class="grid grid-cols-2 gap-xs text-body-sm bg-white p-sm rounded border border-light-outline-variant">
+              <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="oms-qa-onzas" ${chk.onzas ? 'checked' : ''} class="accent-[#006A61]"> Onzas / Tam.</label>
+              <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="oms-qa-logos" ${chk.logos ? 'checked' : ''} class="accent-[#006A61]"> Logos / Marca</label>
+              <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="oms-qa-colores" ${chk.colores ? 'checked' : ''} class="accent-[#006A61]"> Colores</label>
+              <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="oms-qa-acabados" ${chk.acabados ? 'checked' : ''} class="accent-[#006A61]"> Acabados</label>
+            </div>
+            <input type="text" id="oms-insp-qa-obs" value="${escapeHtml(p.qa_observaciones || '')}" placeholder="Observación QA"
+              class="w-full px-2 py-1.5 text-body-sm rounded border border-light-outline-variant bg-white">
+            <div class="grid grid-cols-2 gap-sm">
+              <input type="text" id="oms-insp-ciudad" value="${escapeHtml(p.ciudad_destino || '')}" placeholder="Ciudad destino"
+                class="px-2 py-1.5 text-body-sm rounded border border-light-outline-variant bg-white">
+              <input type="date" id="oms-insp-fecha-cli" value="${p.fecha_entrega ? String(p.fecha_entrega).slice(0, 10) : ''}"
+                class="px-2 py-1.5 text-body-sm rounded border border-light-outline-variant bg-white" title="Fecha entrega cliente">
+            </div>
+            <div class="flex items-center gap-sm">
+              <input type="text" id="oms-insp-empresa" value="${escapeHtml(p.empresa_envio || 'Shalom')}" placeholder="Courier"
+                class="w-24 px-2 py-1.5 text-body-sm rounded border border-light-outline-variant bg-white">
+              <input type="text" id="oms-insp-guia" value="${escapeHtml(p.guia_envio || '')}" placeholder="N° Guía / Ticket"
+                class="flex-1 px-2 py-1.5 font-mono text-mono-sm rounded border border-light-outline-variant bg-white">
+              <button type="button" id="oms-insp-save-ot" class="bg-light-primary hover:bg-light-primary-container text-light-on-primary px-md py-1.5 rounded font-label text-label-md cursor-pointer">
+                Guardar
+              </button>
+            </div>
+          </div>
+        </details>
+      `;
+
+      const selEstado = document.getElementById('oms-insp-estado-sel');
+      if (selEstado) {
+        selEstado.addEventListener('change', async () => {
+          await apiFetch(`/pedidos/${p.id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ estado_pedido: selEstado.value })
+          });
+          loadPedidos();
+        });
+      }
+      const btnSaveOt = document.getElementById('oms-insp-save-ot');
+      if (btnSaveOt) {
+        btnSaveOt.addEventListener('click', async () => {
+          btnSaveOt.textContent = '...';
+          const payload = {
+            guia_envio: document.getElementById('oms-insp-guia')?.value.trim() || '',
+            empresa_envio: document.getElementById('oms-insp-empresa')?.value.trim() || 'Shalom',
+            ciudad_destino: document.getElementById('oms-insp-ciudad')?.value.trim() || '',
+            fecha_entrega: document.getElementById('oms-insp-fecha-cli')?.value || undefined,
+            artesano_nombre: document.getElementById('oms-insp-artesano-inp')?.value.trim() || '',
+            costo_artesano_total: document.getElementById('oms-insp-costo-art')?.value.trim() || '',
+            etapa_artesano: document.getElementById('oms-insp-etapa-art')?.value || 'recibido',
+            fecha_compromiso_artesano: document.getElementById('oms-insp-fecha-art')?.value || '',
+            especificaciones_artesano: document.getElementById('oms-insp-espec-art')?.value.trim() || '',
+            qa_estado: document.getElementById('oms-insp-qa-estado')?.value || 'pendiente',
+            qa_observaciones: document.getElementById('oms-insp-qa-obs')?.value.trim() || '',
+            qa_checklist: {
+              onzas: Boolean(document.getElementById('oms-qa-onzas')?.checked),
+              logos: Boolean(document.getElementById('oms-qa-logos')?.checked),
+              colores: Boolean(document.getElementById('oms-qa-colores')?.checked),
+              acabados: Boolean(document.getElementById('oms-qa-acabados')?.checked)
+            }
+          };
+          await apiFetch(`/pedidos/${p.id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          window.LpsModal.toast('OT y logística guardadas.', 'success');
+          loadPedidos();
+          loadArtesanos();
+          loadBiResumen();
+        });
+      }
+    }
+
+    // Tab 2: Finanzas & IA
+    const finSlot = document.getElementById('oms-insp-finanzas-slot');
+    if (finSlot) {
+      const verif = p.voucher_verificacion_ia || 'pendiente';
+      const op = p.voucher_nro_operacion ? `Op #${escapeHtml(p.voucher_nro_operacion)}` : 'Sin N° Op';
+      const mDet = p.voucher_monto_detectado != null ? ` · S/ ${Number(p.voucher_monto_detectado).toFixed(2)}` : '';
+      const ent = p.voucher_entidad_detectada ? ` (${escapeHtml(p.voucher_entidad_detectada)})` : '';
+      const iaBannerCls = verif === 'verificado'
+        ? 'bg-success-container text-on-success-container'
+        : (verif === 'duplicado' ? 'bg-light-error-container text-light-on-error-container' : 'bg-warning-container text-on-warning-container');
+      const iaText = verif === 'verificado'
+        ? `IA OK · ${op}${mDet}${ent}`
+        : (verif === 'duplicado' ? `ALERTA IA: Duplicado (${op})` : (verif === 'monto_difiere' ? `OBS. IA: Monto difiere (${op}${mDet})` : `IA: ${p.voucher_nro_operacion ? op + mDet : 'Pendiente validación'}`));
+      const pagoOpts = Object.keys(PAGO_LABELS).map(k => `<option value="${k}" ${p.estado_pago === k ? 'selected' : ''}>${PAGO_LABELS[k]}</option>`).join('');
+      const waValidarMsg = verif === 'duplicado'
+        ? `Hola ${p.nombre}! Te escribimos de Artesanitas Perú. Notamos que tu pedido ${codOrden} registra el mismo N° de operación (${op}) que otro pedido reciente. ¿Nos confirmas si se envió por error?`
+        : `Hola ${p.nombre}! Te escribimos de Artesanitas Perú. Al revisar el comprobante de tu pedido ${codOrden}, notamos una diferencia en el monto (${op}${mDet}). ¿Podrías ayudarnos a confirmarlo?`;
+      const waValidarUrl = `https://wa.me/51${cleanPhone}?text=${encodeURIComponent(waValidarMsg)}`;
+      const esCancelado = String(p.estado_pedido || '').toLowerCase() === 'cancelado';
+
+      finSlot.innerHTML = `
+        <div class="grid grid-cols-2 gap-md">
+          <div class="p-md rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-xs">
+            <span class="font-body text-body-sm text-light-on-surface-variant">Abonado (de S/ ${Number(p.producto_precio || 0).toFixed(2)})</span>
+            <span class="font-headline text-headline-md text-on-success-container font-mono tabular-nums">S/ ${Number(p.monto_pagado || 0).toFixed(2)}</span>
+          </div>
+          <div class="p-md rounded ${Number(p.saldo_pendiente) > 0 ? 'bg-warning-container' : 'bg-success-container'} border border-light-outline-variant flex flex-col gap-xs">
+            <span class="font-body text-body-sm ${Number(p.saldo_pendiente) > 0 ? 'text-on-warning-container' : 'text-on-success-container'}">Saldo por cobrar</span>
+            <span class="font-headline text-headline-md ${Number(p.saldo_pendiente) > 0 ? 'text-on-warning-container' : 'text-on-success-container'} font-mono tabular-nums">S/ ${Math.max(0, Number(p.saldo_pendiente || 0)).toFixed(2)}</span>
+          </div>
+        </div>
+
+        <div class="p-md rounded ${iaBannerCls} flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-xs min-w-0">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">${verif === 'verificado' ? 'verified' : 'warning'}</span>
+            <span class="font-label text-label-md truncate">${iaText}</span>
+          </div>
+          ${p.tiene_comprobante ? `<button type="button" id="oms-insp-ver-voucher" class="underline font-label text-label-sm shrink-0 cursor-pointer">Ver Voucher</button>` : ''}
+        </div>
+
+        ${(!esCancelado && (verif === 'duplicado' || verif === 'monto_difiere')) ? `
+          <div class="flex flex-wrap items-center gap-sm">
+            <a href="${waValidarUrl}" target="_blank" rel="noreferrer" class="px-md py-xs rounded bg-success-container text-on-success-container font-label text-label-sm">Validar cliente</a>
+            <button type="button" id="oms-insp-aprobar-ia" class="px-md py-xs rounded border border-light-outline-variant bg-white font-label text-label-sm cursor-pointer">✓ Válido</button>
+            <button type="button" id="oms-insp-descartar" class="px-md py-xs rounded bg-light-error-container text-light-on-error-container font-label text-label-sm cursor-pointer">Descartar / Archivar</button>
+          </div>
+        ` : ''}
+
+        <div class="flex items-center justify-between gap-sm">
+          <label class="font-label text-label-md text-light-on-surface-variant">Estado de Pago:</label>
+          <select id="oms-insp-pago-sel" class="px-3 py-1.5 rounded border border-light-outline-variant bg-white font-label text-label-md cursor-pointer">
+            ${pagoOpts}
+          </select>
+        </div>
+
+        ${p.notas ? `<div class="p-sm rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm text-light-on-surface"><strong>Nota:</strong> ${escapeHtml(p.notas)}</div>` : ''}
+
+        <button type="button" id="oms-insp-abonos" class="w-full py-sm px-md rounded border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container font-label text-label-md text-light-primary cursor-pointer">
+          + Registrar 2° / 3° Pago o Nota (${Number(p.pagos_adicionales_count || 0) + 1} movs.)
+        </button>
+      `;
+
+      const btnVerV = document.getElementById('oms-insp-ver-voucher');
+      if (btnVerV) btnVerV.addEventListener('click', () => abrirModalVisorVoucher(p.id));
+      const btnAbonos = document.getElementById('oms-insp-abonos');
+      if (btnAbonos) btnAbonos.addEventListener('click', () => abrirModalAbonoNotas(p.id));
+      const btnDescartar = document.getElementById('oms-insp-descartar');
+      if (btnDescartar) {
+        btnDescartar.addEventListener('click', () => abrirModalDescartarPedido({ id: p.id, codigo: codOrden, nombre: p.nombre, alerta: verif }));
+      }
+      const btnAprobarIa = document.getElementById('oms-insp-aprobar-ia');
+      if (btnAprobarIa) {
+        btnAprobarIa.addEventListener('click', async () => {
+          btnAprobarIa.disabled = true;
+          const res = await apiFetch(`/pedidos/${p.id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ voucher_verificacion_ia: 'verificado' })
+          });
+          if (res.ok) {
+            window.LpsModal.toast('Alerta IA marcada como válida.', 'success');
+            loadPedidos();
+          } else {
+            btnAprobarIa.disabled = false;
+          }
+        });
+      }
+      const selPago = document.getElementById('oms-insp-pago-sel');
+      if (selPago) {
+        selPago.addEventListener('change', async () => {
+          const estado_pago = selPago.value;
+          let monto_pagado = Number(p.monto_pagado || 0);
+          if (estado_pago === 'completo') monto_pagado = Number(p.producto_precio);
+          if (estado_pago === 'pendiente') monto_pagado = 0;
+          await apiFetch(`/pedidos/${p.id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ estado_pago, monto_pagado })
+          });
+          loadPedidos();
+        });
+      }
+    }
+
+    // Tab 3: Post-Venta
+    const pvSlot = document.getElementById('oms-insp-postventa-slot');
+    if (pvSlot) {
+      const waTrackingUrl = `https://wa.me/51${cleanPhone}?text=${encodeURIComponent(`Hola ${p.nombre}! Te escribimos de Artesanitas Perú. El estado de tu pedido (${codOrden}) es: ${ESTADO_PEDIDO_LABELS[p.estado_pedido] || p.estado_pedido}${p.ciudad_destino ? ' con destino a ' + p.ciudad_destino : ''}${p.fecha_entrega ? ' (Entrega estimada: ' + String(p.fecha_entrega).slice(0, 10) + ')' : ''}${p.guia_envio ? '. Tu guía ' + (p.empresa_envio || 'Shalom') + ' es: ' + p.guia_envio : ''}. Rastréalo aquí: ${window.location.origin}/seguimiento?codigo=${p.codigo_pedido || ''}`)}`;
+
+      pvSlot.innerHTML = `
+        <div class="p-md rounded bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-md">
+          <div class="flex flex-col gap-xs">
+            <span class="font-title text-title-sm text-light-on-surface">Estado de Post-Venta</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant">${p.estado_pedido === 'post_venta' ? 'Caso en seguimiento Post-Venta' : 'Sin incidencias · Garantía artesanal'}</span>
+          </div>
+          <span class="material-symbols-outlined text-headline-md text-success" aria-hidden="true">support_agent</span>
+        </div>
+        <div class="flex flex-col gap-sm">
+          <a href="${waTrackingUrl}" target="_blank" rel="noreferrer"
+            class="w-full py-sm px-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md text-center">
+            Notificar estado + link de tracking por WhatsApp
+          </a>
+          <button type="button" id="oms-insp-set-postventa"
+            class="w-full py-sm px-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-primary hover:bg-light-surface-container font-label text-label-md cursor-pointer">
+            Mover orden a Post-Venta
+          </button>
+          <button type="button" id="oms-insp-eliminar"
+            class="w-full py-sm px-md rounded border border-light-error-container bg-white text-light-error hover:bg-light-error-container font-label text-label-md cursor-pointer">
+            Eliminar orden definitivamente
+          </button>
+        </div>
+      `;
+
+      const btnPv = document.getElementById('oms-insp-set-postventa');
+      if (btnPv) {
+        btnPv.addEventListener('click', async () => {
+          await apiFetch(`/pedidos/${p.id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ estado_pedido: 'post_venta' })
+          });
+          window.LpsModal.toast('Orden movida a Post-Venta.', 'success');
+          loadPedidos();
+        });
+      }
+      const btnDel = document.getElementById('oms-insp-eliminar');
+      if (btnDel) {
+        btnDel.addEventListener('click', () => {
+          openConfirmModal({
+            title: '¿Eliminar reserva de pedido?',
+            message: `Se cancelará y eliminará la reserva de "${p.nombre}". Esta acción no se puede deshacer.`,
+            confirmText: 'Sí, eliminar',
+            onConfirm: async () => {
+              await apiFetch(`/pedidos/${p.id}`, { method: 'DELETE' });
+              selectedPedidoId = null;
+              loadPedidos();
+            }
+          });
+        });
+      }
+    }
+
+    // Inspector Footer
+    const footerEl = document.getElementById('oms-insp-footer');
+    if (footerEl) {
+      const archivado = esPedidoArchivado(p);
+      footerEl.innerHTML = `
+        <button type="button" id="oms-insp-packing" class="inline-flex items-center gap-xs text-light-primary hover:underline cursor-pointer">
+          <span class="material-symbols-outlined text-body-sm" aria-hidden="true">print</span>
+          <span class="font-label text-label-md">Packing Slip</span>
+        </button>
+        ${!archivado ? `
+          <button type="button" id="oms-insp-despachar" class="inline-flex items-center gap-xs px-lg py-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">local_shipping</span>
+            <span class="font-label text-label-md">Despachar Pedido</span>
+          </button>
+        ` : `
+          <button type="button" id="oms-insp-reactivar" class="inline-flex items-center gap-xs px-md py-sm rounded border border-light-outline-variant bg-white text-light-on-surface hover:bg-light-surface-container font-label text-label-md cursor-pointer">
+            <span>↺ Reactivar a Por Entregar</span>
+          </button>
+        `}
+      `;
+
+      const btnPack = document.getElementById('oms-insp-packing');
+      if (btnPack) btnPack.addEventListener('click', () => abrirPackingSlipPedido(p.id));
+      const btnDesp = document.getElementById('oms-insp-despachar');
+      if (btnDesp) {
+        btnDesp.addEventListener('click', async () => {
+          const ok = await window.LpsModal.confirm(
+            `¿Confirmas que la orden ${codOrden} de "${p.nombre || 'Cliente'}" ya fue entregada o despachada al cliente?\n\nPasará a "Entregados".`,
+            { title: 'Confirmar Despacho', confirmText: 'Sí, marcar como Despachado', cancelText: 'Cancelar' }
+          );
+          if (!ok) return;
+          btnDesp.disabled = true;
+          const res = await apiFetch(`/pedidos/${p.id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ estado_pedido: 'entregado' })
+          });
+          if (res.ok) {
+            window.LpsModal.toast(`Orden ${codOrden} marcada como Despachada.`, 'success');
+            loadPedidos();
+          } else {
+            btnDesp.disabled = false;
+          }
+        });
+      }
+      const btnReact = document.getElementById('oms-insp-reactivar');
+      if (btnReact) {
+        btnReact.addEventListener('click', async () => {
+          const ok = await window.LpsModal.confirm(
+            `¿Devolver la orden ${codOrden} de "${p.nombre || 'Cliente'}" a la bandeja "Por Entregar"?`,
+            { title: 'Reactivar Orden', confirmText: 'Sí, devolver a Por Entregar', cancelText: 'Cancelar' }
+          );
+          if (!ok) return;
+          btnReact.disabled = true;
+          const res = await apiFetch(`/pedidos/${p.id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ estado_pedido: 'reservado' })
+          });
+          if (res.ok) {
+            window.LpsModal.toast(`Orden ${codOrden} reactivada en Por Entregar.`, 'success');
+            loadPedidos();
+          } else {
+            btnReact.disabled = false;
+          }
+        });
+      }
     }
   }
 
@@ -1308,20 +1830,53 @@
     const tbody = document.getElementById('pedidos-tbody');
     const empty = document.getElementById('pedidos-empty');
     const activosLista = pedidosCache.filter(p => !esPedidoArchivado(p));
-    const archivadosLista = pedidosCache.filter(p => esPedidoArchivado(p));
-    updatePedidosVistaButtons(activosLista.length, archivadosLista.length);
+    const transitoLista = pedidosCache.filter(p => String(p.estado_pedido || '').toLowerCase() === 'enviado');
+    const postventaLista = pedidosCache.filter(p => String(p.estado_pedido || '').toLowerCase() === 'post_venta');
+    const archivadosLista = pedidosCache.filter(p => ['entregado', 'cancelado'].includes(String(p.estado_pedido || '').toLowerCase()));
+
+    updatePedidosVistaButtons({
+      activos: activosLista.length,
+      transito: transitoLista.length,
+      postventa: postventaLista.length,
+      archivados: archivadosLista.length,
+      total: pedidosCache.length
+    });
 
     const estadoSelectVal = filtroPedidoEstado ? filtroPedidoEstado.value : '';
-    const listaMostrar = estadoSelectVal
+    const listaFiltrada = estadoSelectVal
       ? pedidosCache
-      : (pedidosVistaFiltro === 'activos' ? activosLista : (pedidosVistaFiltro === 'archivados' ? archivadosLista : pedidosCache));
+      : (pedidosVistaFiltro === 'activos'
+        ? activosLista
+        : (pedidosVistaFiltro === 'transito'
+          ? transitoLista
+          : (pedidosVistaFiltro === 'postventa'
+            ? postventaLista
+            : (pedidosVistaFiltro === 'archivados' ? archivadosLista : pedidosCache))));
+
+    const totalPages = Math.max(1, Math.ceil(listaFiltrada.length / PEDIDOS_PAGE_SIZE));
+    if (pedidosPage > totalPages) pedidosPage = totalPages;
+    if (pedidosPage < 1) pedidosPage = 1;
+    const startIdx = (pedidosPage - 1) * PEDIDOS_PAGE_SIZE;
+    const listaMostrar = listaFiltrada.slice(startIdx, startIdx + PEDIDOS_PAGE_SIZE);
+
+    if (btnPedidosPrev) btnPedidosPrev.disabled = pedidosPage <= 1;
+    if (btnPedidosNext) btnPedidosNext.disabled = pedidosPage >= totalPages;
 
     if (empty) empty.classList.toggle('hidden', listaMostrar.length > 0);
     if (!tbody) return;
 
+    if (listaMostrar.length > 0 && !listaMostrar.some(x => String(x.id) === String(selectedPedidoId))) {
+      selectedPedidoId = listaMostrar[0].id;
+    } else if (listaMostrar.length === 0) {
+      selectedPedidoId = null;
+    }
+
     tbody.innerHTML = listaMostrar.map(p => {
-      const registradoEl = new Date(p.created_at).toLocaleDateString('es-PE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-      let fechaEntrega = '19 Sep';
+      const codOrden = p.codigo_pedido || ('DAP-' + p.id);
+      const isSelected = String(p.id) === String(selectedPedidoId);
+      const esLocal = p.tipo_entrega === 'recojo_local';
+
+      let fechaEntrega = 'Por definir';
       if (p.fecha_entrega) {
         const rawDateStr = String(p.fecha_entrega).split('T')[0];
         const parts = rawDateStr.split('-');
@@ -1330,543 +1885,54 @@
           fechaEntrega = d.toLocaleDateString('es-PE', { day: 'numeric', month: 'short' });
         }
       }
-      const cleanPhone = String(p.whatsapp).replace(/\D/g, '');
-      const esLocal = (p.tipo_entrega === 'recojo_local');
 
-      const pagoOpts = Object.keys(PAGO_LABELS).map(k =>
-        `<option value="${k}" ${p.estado_pago === k ? 'selected' : ''}>${PAGO_LABELS[k]}</option>`).join('');
+      const itemSummary = (p.items && Array.isArray(p.items) && p.items.length > 0)
+        ? (`${p.items[0].cantidad || 1}x ${p.items[0].nombre}` + (p.items.length > 1 ? ` +${p.items.length - 1}` : ''))
+        : `${p.cantidad && Number(p.cantidad) > 1 ? `${p.cantidad}x` : '1x'} ${p.producto_nombre || 'Pieza'}`;
 
-      const estadoOpts = Object.keys(ESTADO_PEDIDO_LABELS).map(k =>
-        `<option value="${k}" ${p.estado_pedido === k ? 'selected' : ''}>${ESTADO_PEDIDO_LABELS[k]}</option>`).join('');
-
-      const codOrden = p.codigo_pedido || ('DAP-' + p.id);
-      const waTrackingUrl = `https://wa.me/51${cleanPhone}?text=${encodeURIComponent(`Hola ${p.nombre}! Te escribimos de Artesanitas Perú. El estado de tu pedido (${codOrden}) es: ${ESTADO_PEDIDO_LABELS[p.estado_pedido] || p.estado_pedido}${p.ciudad_destino ? ' con destino a ' + p.ciudad_destino : ''}${p.fecha_entrega ? ' (Entrega estimada: ' + String(p.fecha_entrega).slice(0, 10) + ')' : ''}${p.guia_envio ? '. Tu guía ' + (p.empresa_envio || 'Shalom') + ' es: ' + p.guia_envio : ''}. Puedes rastrearlo en vivo aquí: ${window.location.origin}/seguimiento?codigo=${p.codigo_pedido || ''}`)}`;
+      const pagoLabel = p.estado_pago === 'completo' ? 'Pagado 100%' : (p.estado_pago === 'parcial' ? 'Parcial' : 'Pendiente');
+      const iaShort = p.voucher_verificacion_ia === 'verificado' ? 'IA OK' : (p.voucher_verificacion_ia === 'duplicado' ? 'Alerta IA' : (p.voucher_verificacion_ia === 'monto_difiere' ? 'Obs. IA' : 'Rev. IA'));
+      const pagoColorCls = p.estado_pago === 'completo' ? 'text-on-success-container' : (p.voucher_verificacion_ia === 'duplicado' ? 'text-light-error' : 'text-on-warning-container');
+      const badge = getEstadoBadgeMinimal(p.estado_pedido);
 
       return `
-        <tr class="group border-b border-[#F1EDE7] last:border-0 hover:bg-[#F9F6F0]/50 transition-colors">
-          <td data-label="Orden & Cliente" class="px-3 py-3 align-top lg:sticky lg:left-0 lg:z-10 bg-white group-hover:bg-[#F9F6F0] lg:shadow-[4px_0_8px_-4px_rgba(74,60,49,0.08)] min-w-[165px] max-w-[195px]">
-            <div class="flex items-center gap-1.5 mb-1 whitespace-nowrap">
-              <span class="inline-flex items-center bg-[#4A3C31] text-[#F9F6F0] font-mono font-bold text-[10px] px-2 py-0.5 rounded-md tracking-wide">
-                ${escapeHtml(codOrden)}
-              </span>
-              <span class="text-[10px] text-[#8C7A6B] font-medium">${registradoEl}</span>
-            </div>
-            <div class="font-bold text-[#4A3C31] text-xs sm:text-sm leading-snug">${escapeHtml(p.nombre)}</div>
-            <div class="text-[11px] text-[#8C7A6B] font-mono whitespace-nowrap mt-0.5">DNI: ${escapeHtml(p.dni)}</div>
-          </td>
-          <td data-label="Contacto & CX" class="px-2.5 py-3 align-top whitespace-nowrap">
-            <div class="flex flex-col items-start gap-1.5">
-              <a href="https://wa.me/51${cleanPhone}" target="_blank" rel="noreferrer"
-                class="inline-flex items-center gap-1.5 text-xs font-bold text-[#008f6b] hover:bg-[#00D09C]/20 bg-[#00D09C]/10 border border-[#008f6b]/20 px-2.5 py-1 rounded-lg transition-colors whitespace-nowrap"
-                title="Abrir chat directo de WhatsApp">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5 shrink-0"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-                <span>${escapeHtml(p.whatsapp)}</span>
-              </a>
-              <a href="${waTrackingUrl}" target="_blank" rel="noreferrer"
-                class="inline-flex items-center gap-1 text-[10px] font-semibold text-[#8C7A6B] hover:text-[#008f6b] hover:underline whitespace-nowrap"
-                title="Enviar actualización de estado y link de rastreo en vivo al cliente">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3 h-3 text-[#B87352] shrink-0"><path d="M22 2 11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-                <span>Notificar estado + tracking</span>
-              </a>
+        <tr data-oms-row="${p.id}" aria-selected="${isSelected}"
+          class="${isSelected ? 'bg-light-surface-container hover:bg-light-surface-container-high' : 'hover:bg-light-surface-container-low'} cursor-pointer transition-colors duration-state-change">
+          <td class="px-lg py-md">
+            <div class="flex flex-col gap-xs">
+              <span class="font-mono text-mono-md text-light-primary tabular-nums">${escapeHtml(codOrden)}</span>
+              <span class="font-title text-title-sm text-light-on-surface leading-snug">${escapeHtml(p.nombre)}</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant line-clamp-1">${escapeHtml(itemSummary)}</span>
             </div>
           </td>
-          <td data-label="Logística & Destino" class="px-2.5 py-3 text-xs align-top max-w-[180px]">
-            <div class="space-y-1">
-              ${esLocal ? `
-                <span class="inline-flex items-center gap-1 bg-[#00D09C]/10 text-[#008f6b] border border-[#008f6b]/20 text-[10px] font-bold px-2 py-0.5 rounded-md whitespace-nowrap">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3 h-3 shrink-0"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-                  <span>Recojo en Local</span>
-                </span>
-                <span class="font-semibold text-[#4A3C31] block leading-snug">Taller Trujillo (Gratis)</span>
-              ` : `
-                <span class="inline-flex items-center gap-1 bg-[#742284]/10 text-[#742284] border border-[#742284]/20 text-[10px] font-bold px-2 py-0.5 rounded-md whitespace-nowrap">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3 h-3 shrink-0"><rect width="16" height="13" x="1" y="3"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-                  <span>Agencia Shalom</span>
-                </span>
-                <span class="font-semibold text-[#4A3C31] block leading-snug">${escapeHtml(p.sede_shalom)}</span>
-              `}
-              ${p.direccion_adicional ? `<span class="text-[#8C7A6B] text-[11px] block leading-snug">${escapeHtml(p.direccion_adicional)}</span>` : ''}
-              ${p.guia_envio ? `<span class="inline-flex items-center gap-1 text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-[#742284]/10 text-[#742284]">Guía: ${escapeHtml(p.guia_envio)}</span>` : ''}
+          <td class="px-md py-md">
+            <div class="flex flex-col gap-xs">
+              <span class="font-label text-label-md text-light-on-surface">${esLocal ? 'Taller Trujillo' : escapeHtml(p.empresa_envio || 'Agencia Shalom')}</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">${fechaEntrega}${p.ciudad_destino ? ' · ' + escapeHtml(p.ciudad_destino) : ''}</span>
             </div>
           </td>
-          <td data-label="Ítems & Entrega" class="px-2.5 py-3 text-xs align-top min-w-[175px] max-w-[230px]">
-            ${p.items && Array.isArray(p.items) && p.items.length > 0 ? `
-              <div class="space-y-1.5">
-                ${p.items.map(it => `
-                  <div class="flex items-start gap-1.5">
-                    <span class="bg-[#B87352]/15 text-[#B87352] font-extrabold text-[10px] px-1.5 py-0.5 rounded-md border border-[#B87352]/30 shrink-0 mt-0.5 leading-none">${it.cantidad}x</span>
-                    <strong class="text-[#4A3C31] font-bold leading-snug">${escapeHtml(it.nombre)}</strong>
-                  </div>
-                `).join('')}
-              </div>
-            ` : `
-              <div class="flex items-start gap-1.5">
-                <span class="bg-[#B87352]/15 text-[#B87352] font-extrabold text-[10px] px-1.5 py-0.5 rounded-md border border-[#B87352]/30 shrink-0 mt-0.5 leading-none">${p.cantidad && Number(p.cantidad) > 1 ? `${p.cantidad}x` : '1x'}</span>
-                <strong class="text-[#4A3C31] font-bold leading-snug">${escapeHtml(p.producto_nombre)}</strong>
-              </div>
-            `}
-            <div class="inline-flex items-center gap-1.5 text-[11px] text-[#8C7A6B] bg-[#F9F6F0] border border-[#EBE5DE] px-2 py-0.5 rounded-md mt-2 whitespace-nowrap">
-              <span>Entrega: <strong class="text-[#4A3C31]">${fechaEntrega}</strong></span>
-              <span>·</span>
-              <span class="text-[#742284] font-semibold">${esLocal ? 'Flete S/ 0.00' : `Flete S/ ${Number(p.costo_envio).toFixed(2)}`}</span>
+          <td class="px-md py-md whitespace-nowrap">
+            <div class="flex flex-col gap-xs">
+              <span class="font-mono text-mono-md text-light-on-surface tabular-nums">S/ ${Number(p.producto_precio || 0).toFixed(2)}</span>
+              <span class="font-body text-body-sm ${pagoColorCls}">${pagoLabel} · ${iaShort}</span>
             </div>
           </td>
-          <td data-label="Finanzas & IA" class="px-3 py-3.5 align-top whitespace-nowrap">
-            <div class="space-y-1.5">
-              <div class="flex items-center gap-1.5">
-                <select data-id="${p.id}" class="select-pedido-pago text-xs font-bold px-2.5 py-1 rounded-lg border-0 cursor-pointer ${PAGO_CLASSES[p.estado_pago] || ''}">
-                  ${pagoOpts}
-                </select>
-                ${p.tiene_comprobante ? `
-                  <button type="button" data-ver-voucher="${p.id}"
-                    class="btn-ver-voucher inline-flex items-center gap-1 text-[10px] font-bold text-[#007A78] bg-[#007A78]/10 hover:bg-[#007A78]/20 px-2 py-1 rounded-lg transition-colors cursor-pointer"
-                    title="Ver y auditar captura del comprobante de pago">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3 h-3 shrink-0"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-                    <span>Voucher</span>
-                  </button>
-                ` : ''}
-              </div>
-              <div class="text-[11px] text-[#4A3C31] font-medium">
-                Abonado: <strong class="text-[#008f6b]">S/ ${Number(p.monto_pagado).toFixed(2)}</strong> <span class="text-[#8C7A6B]">de S/ ${Number(p.producto_precio).toFixed(2)}</span>
-              </div>
-              <div class="flex flex-wrap items-center gap-1.5">
-                ${Number(p.saldo_pendiente) > 0
-                  ? `<span class="inline-block text-[10px] font-bold text-[#B87352] bg-[#B87352]/10 border border-[#B87352]/25 px-2 py-0.5 rounded-md">Por cobrar: S/ ${Number(p.saldo_pendiente).toFixed(2)}</span>`
-                  : `<span class="inline-block text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">Pagado 100%</span>`}
-                <button type="button" data-an-id="${p.id}"
-                  class="btn-abono-notas-pedido inline-flex items-center gap-1 text-[10px] font-bold text-[#4A3C31] bg-[#F9F6F0] hover:bg-[#4A3C31] hover:text-white border border-[#D5C9BD] px-2 py-0.5 rounded-md transition-colors cursor-pointer"
-                  title="Cargar 2° pago, 3° pago final, comprobantes o notas">
-                  <span>+ Pagos / Notas${Number(p.pagos_adicionales_count || 0) > 0 ? ` (${Number(p.pagos_adicionales_count) + 1})` : ''}</span>
-                </button>
-              </div>
-              ${p.notas ? `
-                <button type="button" data-an-id="${p.id}"
-                  class="btn-abono-notas-pedido block w-full max-w-[220px] text-left text-[10px] text-[#6B5D50] bg-[#F9F6F0] hover:bg-[#EBE5DE]/70 border border-[#EBE5DE] px-2 py-1 rounded-lg whitespace-normal line-clamp-2 cursor-pointer transition-colors"
-                  title="${escapeHtml(p.notas)}">
-                  <strong class="text-[#4A3C31]">Nota:</strong> ${escapeHtml(p.notas)}
-                </button>
-              ` : ''}
-              <div>
-                ${(() => {
-                  const verif = p.voucher_verificacion_ia || 'pendiente';
-                  const op = p.voucher_nro_operacion ? `Op #${escapeHtml(p.voucher_nro_operacion)}` : 'Sin N° Op';
-                  const mDet = p.voucher_monto_detectado !== null && p.voucher_monto_detectado !== undefined
-                    ? ` · S/ ${Number(p.voucher_monto_detectado).toFixed(2)}`
-                    : '';
-                  const ent = p.voucher_entidad_detectada ? ` (${escapeHtml(p.voucher_entidad_detectada)})` : '';
-                  const esCancelado = String(p.estado_pedido || '').toLowerCase() === 'cancelado';
-                  const waValidarMsg = verif === 'duplicado'
-                    ? `Hola ${p.nombre}! Te escribimos de Artesanitas Perú. Notamos que tu pedido ${codOrden} registra el mismo N° de operación Plin (${op}) que otro pedido reciente. ¿Nos confirmas si se envió por error para anular el duplicado, o si deseas mantener ambos?`
-                    : `Hola ${p.nombre}! Te escribimos de Artesanitas Perú. Al revisar el comprobante de tu pedido ${codOrden}, notamos una diferencia en el monto (${op}${mDet} vs reserva S/ ${Number(p.monto_reserva || p.monto_pagado || 30).toFixed(2)}). ¿Podrías ayudarnos a confirmarlo?`;
-                  const waValidarUrl = `https://wa.me/51${cleanPhone}?text=${encodeURIComponent(waValidarMsg)}`;
-                  const accionesAlertaHtml = (!esCancelado && (verif === 'duplicado' || verif === 'monto_difiere')) ? `
-                    <div class="flex flex-wrap items-center gap-1 mt-1.5">
-                      <a href="${waValidarUrl}" target="_blank" rel="noreferrer"
-                        class="inline-flex items-center gap-1 text-[10px] font-bold text-[#008f6b] bg-[#00D09C]/10 hover:bg-[#00D09C]/20 border border-[#008f6b]/25 px-2 py-0.5 rounded-md transition-colors whitespace-nowrap"
-                        title="Consultar y validar por WhatsApp con el cliente">
-                        <span>Validar cliente</span>
-                      </a>
-                      <button type="button" data-descartar-id="${p.id}" data-descartar-cod="${escapeHtml(codOrden)}" data-descartar-nombre="${escapeHtml(p.nombre)}" data-descartar-alerta="${verif}"
-                        class="btn-descartar-pedido inline-flex items-center gap-1 text-[10px] font-bold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 px-2 py-0.5 rounded-md transition-colors cursor-pointer whitespace-nowrap"
-                        title="Descartar y archivar pedido duplicado u observado">
-                        <span>Descartar / Archivar</span>
-                      </button>
-                      <button type="button" data-aprobar-ia-id="${p.id}"
-                        class="btn-aprobar-ia-pedido inline-flex items-center gap-0.5 text-[10px] font-bold text-[#4A3C31] bg-[#F9F6F0] hover:bg-[#EBE5DE] border border-[#D5C9BD] px-2 py-0.5 rounded-md transition-colors cursor-pointer whitespace-nowrap"
-                        title="Ya validé con el cliente: aprobar alerta IA">
-                        <span>✓ Válido</span>
-                      </button>
-                    </div>
-                  ` : '';
-                  const motivoDescarteHtml = (esCancelado && p.notas)
-                    ? `<div class="text-[10px] text-red-700 bg-red-50/80 border border-red-200 px-2 py-0.5 rounded-md mt-1 max-w-[230px] whitespace-normal leading-snug"><strong>Motivo:</strong> ${escapeHtml(p.notas)}</div>`
-                    : '';
-
-                  if (verif === 'verificado') {
-                    return `<span class="inline-block text-[10px] font-bold bg-green-50 text-green-800 border border-green-200 px-2 py-0.5 rounded-md">IA OK: ${op}${mDet}${ent}</span>${motivoDescarteHtml}`;
-                  }
-                  if (verif === 'duplicado') {
-                    return `<span class="inline-block text-[10px] font-extrabold bg-red-100 text-red-800 border border-red-300 px-2 py-0.5 rounded-md">ALERTA IA: Duplicado (${op})</span>${accionesAlertaHtml}${motivoDescarteHtml}`;
-                  }
-                  if (verif === 'monto_difiere') {
-                    return `<span class="inline-block text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-md">OBS. IA: Monto difiere (${op}${mDet})</span>${accionesAlertaHtml}${motivoDescarteHtml}`;
-                  }
-                  return `<span class="inline-block text-[10px] font-medium bg-[#F1EDE7] text-[#8C7A6B] px-2 py-0.5 rounded-md">IA: ${p.voucher_nro_operacion ? op + mDet : 'Pendiente validación'}</span>${motivoDescarteHtml}`;
-                })()}
-              </div>
-            </div>
-          </td>
-          <td data-label="Etapa & OT" class="px-4 py-3.5 space-y-1.5 align-top min-w-[250px]">
-            <select data-id="${p.id}" class="select-pedido-estado text-xs font-bold px-2.5 py-1.5 rounded-xl border-0 w-full cursor-pointer ${ESTADO_PEDIDO_CLASSES[p.estado_pedido] || ''}">
-              ${estadoOpts}
-            </select>
-            <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
-              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-[#F9F6F0] text-[#4A3C31] border border-[#EBE5DE]">
-                Taller: <strong>${escapeHtml(p.artesano_nombre || 'Sin asignar')}</strong>
-              </span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${p.qa_estado === 'aprobado' ? 'bg-green-100 text-green-800' : (p.qa_estado === 'observado' ? 'bg-red-100 text-red-800' : 'bg-[#F1EDE7] text-[#8C7A6B]')}">
-                QA: ${p.qa_estado === 'aprobado' ? 'OK' : (p.qa_estado === 'observado' ? 'Obs.' : 'Pend.')}
-              </span>
-              <button type="button" data-toggle-ot="${p.id}"
-                class="btn-toggle-ot-pedido inline-flex items-center gap-1 text-[10px] font-bold text-[#4A3C31] bg-white hover:bg-[#F9F6F0] px-2 py-0.5 rounded-md border border-[#D5C9BD] transition-colors cursor-pointer ml-auto">
-                <span>OT / Guía</span>
-                <span>▾</span>
-              </button>
-            </div>
-            <div data-ot-panel="${p.id}" class="hidden bg-[#F9F6F0] p-3 rounded-xl border border-[#D5C9BD] space-y-2 mt-1.5 text-left shadow-inner">
-              <div class="flex items-center justify-between">
-                <span class="text-[10px] font-bold text-[#8C7A6B] uppercase">1. Encargo al Artesano</span>
-                <span class="text-[10px] font-bold text-[#B87352]">${escapeHtml(ETAPA_ARTESANO_LABELS[p.etapa_artesano] || '1. Recibido')}</span>
-              </div>
-              <div class="grid grid-cols-2 gap-1">
-                <input type="text" list="lista-artesanos-datalist" data-artesano-id="${p.id}" value="${escapeHtml(p.artesano_nombre || '')}" placeholder="Artesano asignado"
-                  class="input-pedido-artesano w-full px-2 py-1 text-[11px] rounded-lg border border-[#D5C9BD] bg-white focus:outline-none focus:border-[#B87352]">
-                <input type="number" step="0.01" min="0" data-costo-art-id="${p.id}" value="${p.costo_artesano_total !== null && p.costo_artesano_total !== undefined ? Number(p.costo_artesano_total) : ''}" placeholder="Cotización S/ (Art.)"
-                  class="input-pedido-costo-art w-full px-2 py-1 text-[11px] rounded-lg border border-[#D5C9BD] bg-white focus:outline-none focus:border-[#B87352]"
-                  title="Cotización / Costo total pactado con el artesano">
-              </div>
-              <div class="grid grid-cols-2 gap-1">
-                <select data-etapa-art-id="${p.id}" class="input-pedido-etapa-art px-1.5 py-1 text-[10px] font-semibold rounded-lg border border-[#D5C9BD] bg-white text-[#4A3C31]">
-                  ${Object.keys(ETAPA_ARTESANO_LABELS).map(k => `<option value="${k}" ${(p.etapa_artesano || 'recibido') === k ? 'selected' : ''}>${ETAPA_ARTESANO_LABELS[k]}</option>`).join('')}
-                </select>
-                <input type="date" data-fecha-art-id="${p.id}" value="${p.fecha_compromiso_artesano ? String(p.fecha_compromiso_artesano).slice(0, 10) : ''}"
-                  class="input-pedido-fecha-art px-1.5 py-1 text-[10px] rounded-lg border border-[#D5C9BD] bg-white" title="Fecha compromiso del artesano">
-              </div>
-              <textarea rows="2" data-espec-art-id="${p.id}" placeholder="Detalles para el artesano: onzas (ej. 12oz), tamaños, colores, logo de marca personalizada, etc."
-                class="input-pedido-espec-art w-full px-2 py-1 text-[11px] rounded-lg border border-[#D5C9BD] bg-white focus:outline-none focus:border-[#B87352]">${escapeHtml(p.especificaciones_artesano || '')}</textarea>
-              ${(() => {
-                if (!p.fecha_compromiso_artesano || ['recibido_taller', 'enviado', 'entregado', 'post_venta', 'cancelado'].includes(p.estado_pedido)) return '';
-                const hoy = new Date().toISOString().slice(0, 10);
-                const comp = String(p.fecha_compromiso_artesano).slice(0, 10);
-                return hoy > comp
-                  ? `<div class="text-[10px] font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded-md border border-red-200">Artesano demorado (venció ${comp})</div>`
-                  : '';
-              })()}
-
-              <!-- 2. Revisión QA Artesanitas (Onzas, Logos, Colores, Medidas) -->
-              <div class="pt-1.5 border-t border-[#EBE5DE] space-y-1">
-                <div class="flex items-center justify-between">
-                  <span class="text-[10px] font-bold text-[#8C7A6B] uppercase">2. Validación QA Artesanitas</span>
-                  <select data-qa-estado-id="${p.id}" class="input-pedido-qa-estado text-[10px] font-bold px-1.5 py-0.5 rounded-md border border-[#D5C9BD] ${p.qa_estado === 'aprobado' ? 'bg-green-100 text-green-800' : (p.qa_estado === 'observado' ? 'bg-red-100 text-red-800' : 'bg-white text-[#4A3C31]')}">
-                    <option value="pendiente" ${(p.qa_estado || 'pendiente') === 'pendiente' ? 'selected' : ''}>QA Pendiente</option>
-                    <option value="aprobado" ${p.qa_estado === 'aprobado' ? 'selected' : ''}>QA Aprobado (OK)</option>
-                    <option value="observado" ${p.qa_estado === 'observado' ? 'selected' : ''}>QA Observado</option>
-                  </select>
-                </div>
-                ${(() => {
-                  const chk = (p.qa_checklist && typeof p.qa_checklist === 'object') ? p.qa_checklist : {};
-                  return `
-                    <div class="grid grid-cols-2 gap-1 text-[10px] text-[#4A3C31] bg-white p-1.5 rounded-lg border border-[#EBE5DE]">
-                      <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" data-qa-onzas="${p.id}" ${chk.onzas ? 'checked' : ''} class="accent-[#008f6b]"> Onzas / Tam.</label>
-                      <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" data-qa-logos="${p.id}" ${chk.logos ? 'checked' : ''} class="accent-[#008f6b]"> Logos / Marca</label>
-                      <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" data-qa-colores="${p.id}" ${chk.colores ? 'checked' : ''} class="accent-[#008f6b]"> Colores</label>
-                      <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" data-qa-acabados="${p.id}" ${chk.acabados ? 'checked' : ''} class="accent-[#008f6b]"> Acabados</label>
-                    </div>
-                  `;
-                })()}
-                <input type="text" data-qa-obs-id="${p.id}" value="${escapeHtml(p.qa_observaciones || '')}" placeholder="Observación QA (si varía onzas/logo/color)"
-                  class="input-pedido-qa-obs w-full px-2 py-1 text-[10px] rounded-lg border border-[#D5C9BD] bg-white focus:outline-none focus:border-[#B87352]">
-              </div>
-
-              <!-- 3. Ciudad Destino, Fecha Entrega Cliente y Guía Courier -->
-              <div class="pt-1.5 border-t border-[#EBE5DE] space-y-1">
-                <span class="text-[10px] font-bold text-[#8C7A6B] uppercase block">3. Destino, Fecha Cliente &amp; Courier</span>
-                <div class="grid grid-cols-2 gap-1">
-                  <input type="text" data-ciudad-id="${p.id}" value="${escapeHtml(p.ciudad_destino || '')}" placeholder="Ciudad destino"
-                    class="input-pedido-ciudad px-2 py-1 text-[10px] rounded-lg border border-[#D5C9BD] bg-white">
-                  <input type="date" data-fecha-cli-id="${p.id}" value="${p.fecha_entrega ? String(p.fecha_entrega).slice(0, 10) : ''}"
-                    class="input-pedido-fecha-cli px-1.5 py-1 text-[10px] rounded-lg border border-[#D5C9BD] bg-white" title="Fecha de entrega al cliente según ciudad">
-                </div>
-                <div class="flex items-center gap-1">
-                  <input type="text" data-empresa-id="${p.id}" value="${escapeHtml(p.empresa_envio || 'Shalom')}" placeholder="Courier"
-                    class="input-pedido-empresa w-20 px-2 py-1 text-[10px] rounded-lg border border-[#D5C9BD] bg-white" title="Agencia (Shalom, Olva, etc.)">
-                  <input type="text" data-guia-id="${p.id}" value="${escapeHtml(p.guia_envio || '')}" placeholder="N° Guía / Ticket"
-                    class="input-pedido-guia flex-1 px-2 py-1 text-[11px] font-mono rounded-lg border border-[#D5C9BD] bg-white focus:outline-none focus:border-[#B87352]">
-                  <button type="button" data-save-guia="${p.id}"
-                    class="btn-guardar-guia text-[10px] font-bold bg-[#4A3C31] text-white px-2.5 py-1 rounded-lg hover:bg-[#B87352] transition-colors cursor-pointer"
-                    title="Guardar Artesano, Especificaciones, QA y Guía">
-                    Guardar
-                  </button>
-                </div>
-              </div>
-            </div>
-          </td>
-          <td data-label="Pendiente" class="px-3 py-3.5 text-center align-top whitespace-nowrap">
-            ${(() => {
-              const totalPiezas = (p.items && Array.isArray(p.items) && p.items.length > 0)
-                ? p.items.reduce((acc, it) => acc + Math.max(1, Number(it.cantidad || 1)), 0)
-                : Math.max(1, Number(p.cantidad || 1));
-              if (!esPedidoArchivado(p)) {
-                return `
-                  <span class="inline-flex items-center gap-1 bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold px-2.5 py-1 rounded-lg">
-                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>
-                    <span>Pendiente (${totalPiezas})</span>
-                  </span>
-                  <span class="block text-[10px] text-[#8C7A6B] mt-1">Por despachar</span>
-                `;
-              }
-              return `<span class="inline-block text-[11px] font-semibold text-[#8C7A6B] bg-[#F1EDE7]/70 px-2 py-0.5 rounded-md">0 pend.</span>`;
-            })()}
-          </td>
-          <td data-label="Despachado" class="px-3 py-3.5 text-center align-top whitespace-nowrap">
-            <div class="flex flex-col items-center gap-1.5">
-              ${!esPedidoArchivado(p) ? `
-                <button type="button" data-despachar-id="${p.id}" data-despachar-cod="${escapeHtml(codOrden)}" data-despachar-cli="${escapeHtml(p.nombre || 'Cliente')}"
-                  class="btn-despachar-pedido group bg-white hover:bg-[#4A3C31] text-[#4A3C31] hover:text-white border border-[#4A3C31] text-[11px] font-bold px-3 py-1.5 rounded-xl inline-flex items-center gap-1.5 cursor-pointer transition-all shadow-2xs whitespace-nowrap"
-                  title="Confirmar entrega o despacho al cliente (pedirá confirmación)">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5 text-[#B87352] group-hover:text-white transition-colors shrink-0"><path d="m7.5 4.27 9 5.15M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
-                  <span>Despachar ✓</span>
-                </button>
-              ` : `
-                <div class="inline-flex items-center gap-1 ${String(p.estado_pedido || '').toLowerCase() === 'cancelado' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-emerald-50 text-emerald-800 border-emerald-200'} border text-[10px] font-bold px-2.5 py-1 rounded-lg whitespace-nowrap">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="w-3 h-3 shrink-0"><polyline points="20 6 9 17 4 12"/></svg>
-                  <span>${String(p.estado_pedido || '').toLowerCase() === 'cancelado' ? 'Descartado' : 'Despachado'}</span>
-                </div>
-                <button type="button" data-reactivar-id="${p.id}" data-reactivar-cod="${escapeHtml(codOrden)}" data-reactivar-cli="${escapeHtml(p.nombre || 'Cliente')}"
-                  class="btn-reactivar-pedido text-[10px] font-bold text-[#8C7A6B] hover:text-[#4A3C31] hover:underline inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
-                  title="Devolver esta orden a la bandeja Por Entregar">
-                  <span>↺ Reactivar</span>
-                </button>
-              `}
-            </div>
-          </td>
-          <td data-label="Acciones" class="px-3 py-3.5 text-right align-top whitespace-nowrap">
-            <div class="flex flex-col items-end gap-1.5">
-              <button type="button" data-imprimir-guia="${p.id}" class="btn-imprimir-guia-despacho text-[11px] font-bold text-[#007A78] hover:underline inline-flex items-center gap-1 cursor-pointer whitespace-nowrap" title="Imprimir guía de empaque (Packing Slip)">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3 h-3 shrink-0"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
-                <span>Packing Slip</span>
-              </button>
-              <button data-id="${p.id}" data-nombre="${escapeHtml(p.nombre)}" class="btn-eliminar-pedido text-[11px] font-medium text-[#8C7A6B] hover:text-red-600 hover:underline cursor-pointer whitespace-nowrap" title="Eliminar registro">
-                Eliminar
-              </button>
-            </div>
+          <td class="px-lg py-md text-right whitespace-nowrap">
+            <span class="inline-flex items-center px-sm py-0.5 rounded-full ${badge.cls} font-label text-label-sm">${badge.label}</span>
           </td>
         </tr>
       `;
     }).join('');
 
-    // Eventos Despachar (con confirmación obligatoria) y Reactivar
-    tbody.querySelectorAll('.btn-despachar-pedido').forEach(btn => {
-      btn.addEventListener('click', async () => {
-        const id = btn.dataset.despacharId;
-        const cod = btn.dataset.despacharCod || ('#' + id);
-        const cli = btn.dataset.despacharCli || 'Cliente';
-        const ok = await window.LpsModal.confirm(
-          '¿Confirmas que la orden ' + cod + ' de "' + cli + '" ya fue entregada o despachada al cliente?\n\nPasará a "Despachados / Archivados".',
-          {
-            title: 'Confirmar Despacho',
-            confirmText: 'Sí, marcar como Despachado',
-            cancelText: 'Cancelar'
-          }
-        );
-        if (!ok) return;
-
-        btn.disabled = true;
-        btn.textContent = '...';
-        const res = await apiFetch(`/pedidos/${id}`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ estado_pedido: 'entregado' })
-        });
-        if (res.ok) {
-          window.LpsModal.toast('Orden ' + cod + ' marcada como Despachada.', 'success');
-          loadPedidos();
-        } else {
-          btn.disabled = false;
-        }
+    tbody.querySelectorAll('tr[data-oms-row]').forEach(row => {
+      row.addEventListener('click', () => {
+        selectedPedidoId = row.getAttribute('data-oms-row');
+        renderPedidosTable();
       });
     });
 
-    tbody.querySelectorAll('.btn-reactivar-pedido').forEach(btn => {
-      btn.addEventListener('click', async () => {
-        const id = btn.dataset.reactivarId;
-        const cod = btn.dataset.reactivarCod || ('#' + id);
-        const cli = btn.dataset.reactivarCli || 'Cliente';
-        const ok = await window.LpsModal.confirm(
-          '¿Devolver la orden ' + cod + ' de "' + cli + '" a la bandeja "Por Entregar"?',
-          {
-            title: 'Reactivar Orden',
-            confirmText: 'Sí, devolver a Por Entregar',
-            cancelText: 'Cancelar'
-          }
-        );
-        if (!ok) return;
-
-        btn.disabled = true;
-        const res = await apiFetch(`/pedidos/${id}`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ estado_pedido: 'reservado' })
-        });
-        if (res.ok) {
-          window.LpsModal.toast('Orden ' + cod + ' reactivada en Por Entregar.', 'success');
-          loadPedidos();
-        } else {
-          btn.disabled = false;
-        }
-      });
-    });
-
-    // Eventos Descartar / Archivar pedido (Duplicado u otro motivo) y Aprobar Alerta IA
-    tbody.querySelectorAll('.btn-descartar-pedido').forEach(btn => {
-      btn.addEventListener('click', () => {
-        abrirModalDescartarPedido({
-          id: btn.dataset.descartarId,
-          codigo: btn.dataset.descartarCod,
-          nombre: btn.dataset.descartarNombre,
-          alerta: btn.dataset.descartarAlerta
-        });
-      });
-    });
-
-    tbody.querySelectorAll('.btn-aprobar-ia-pedido').forEach(btn => {
-      btn.addEventListener('click', async () => {
-        const id = btn.dataset.aprobarIaId;
-        btn.disabled = true;
-        btn.textContent = '...';
-        const res = await apiFetch(`/pedidos/${id}`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ voucher_verificacion_ia: 'verificado' })
-        });
-        if (res.ok) {
-          window.LpsModal.toast('Alerta IA marcada como válida tras verificación.', 'success');
-          loadPedidos();
-        } else {
-          btn.disabled = false;
-          btn.textContent = '✓ Válido';
-        }
-      });
-    });
-
-    // Eventos desplegar / colapsar panel OT / Logística por fila
-    tbody.querySelectorAll('.btn-toggle-ot-pedido').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const id = btn.dataset.toggleOt;
-        const panelOt = tbody.querySelector(`[data-ot-panel="${id}"]`);
-        if (panelOt) {
-          panelOt.classList.toggle('hidden');
-        }
-      });
-    });
-
-    // Eventos en selects de pago
-    tbody.querySelectorAll('.select-pedido-pago').forEach(sel => {
-      sel.addEventListener('change', async () => {
-        const id = sel.dataset.id;
-        const estado_pago = sel.value;
-        const pedido = pedidosCache.find(p => String(p.id) === String(id));
-        let monto_pagado = pedido ? Number(pedido.monto_pagado) : 20;
-        if (estado_pago === 'completo' && pedido) monto_pagado = Number(pedido.producto_precio);
-        if (estado_pago === 'pendiente') monto_pagado = 0;
-
-        await apiFetch(`/pedidos/${id}`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ estado_pago, monto_pagado })
-        });
-        loadPedidos();
-      });
-    });
-
-    // Eventos en selects de estado pedido
-    tbody.querySelectorAll('.select-pedido-estado').forEach(sel => {
-      sel.addEventListener('change', async () => {
-        const id = sel.dataset.id;
-        await apiFetch(`/pedidos/${id}`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ estado_pedido: sel.value })
-        });
-        loadPedidos();
-      });
-    });
-
-    // Eventos guardar Guía Shalom, Artesano, Especificaciones, QA y Destino
-    tbody.querySelectorAll('.btn-guardar-guia').forEach(btn => {
-      btn.addEventListener('click', async () => {
-        const id = btn.dataset.saveGuia;
-        const inputGuia = tbody.querySelector(`.input-pedido-guia[data-guia-id="${id}"]`);
-        const inputEmpresa = tbody.querySelector(`.input-pedido-empresa[data-empresa-id="${id}"]`);
-        const inputCiudad = tbody.querySelector(`.input-pedido-ciudad[data-ciudad-id="${id}"]`);
-        const inputFechaCli = tbody.querySelector(`.input-pedido-fecha-cli[data-fecha-cli-id="${id}"]`);
-        const inputArt = tbody.querySelector(`.input-pedido-artesano[data-artesano-id="${id}"]`);
-        const inputCostoArt = tbody.querySelector(`.input-pedido-costo-art[data-costo-art-id="${id}"]`);
-        const inputEtapaArt = tbody.querySelector(`.input-pedido-etapa-art[data-etapa-art-id="${id}"]`);
-        const inputFechaArt = tbody.querySelector(`.input-pedido-fecha-art[data-fecha-art-id="${id}"]`);
-        const inputEspecArt = tbody.querySelector(`.input-pedido-espec-art[data-espec-art-id="${id}"]`);
-        const inputQaEstado = tbody.querySelector(`.input-pedido-qa-estado[data-qa-estado-id="${id}"]`);
-        const inputQaObs = tbody.querySelector(`.input-pedido-qa-obs[data-qa-obs-id="${id}"]`);
-        const chkOnzas = tbody.querySelector(`input[data-qa-onzas="${id}"]`);
-        const chkLogos = tbody.querySelector(`input[data-qa-logos="${id}"]`);
-        const chkColores = tbody.querySelector(`input[data-qa-colores="${id}"]`);
-        const chkAcabados = tbody.querySelector(`input[data-qa-acabados="${id}"]`);
-
-        const payload = {
-          guia_envio: inputGuia ? inputGuia.value.trim() : '',
-          empresa_envio: inputEmpresa ? inputEmpresa.value.trim() : 'Shalom',
-          ciudad_destino: inputCiudad ? inputCiudad.value.trim() : '',
-          fecha_entrega: inputFechaCli ? inputFechaCli.value : undefined,
-          artesano_nombre: inputArt ? inputArt.value.trim() : '',
-          costo_artesano_total: inputCostoArt ? inputCostoArt.value.trim() : '',
-          etapa_artesano: inputEtapaArt ? inputEtapaArt.value : 'recibido',
-          fecha_compromiso_artesano: inputFechaArt ? inputFechaArt.value : '',
-          especificaciones_artesano: inputEspecArt ? inputEspecArt.value.trim() : '',
-          qa_estado: inputQaEstado ? inputQaEstado.value : 'pendiente',
-          qa_observaciones: inputQaObs ? inputQaObs.value.trim() : '',
-          qa_checklist: {
-            onzas: !!(chkOnzas && chkOnzas.checked),
-            logos: !!(chkLogos && chkLogos.checked),
-            colores: !!(chkColores && chkColores.checked),
-            acabados: !!(chkAcabados && chkAcabados.checked)
-          }
-        };
-
-        btn.textContent = '...';
-        await apiFetch(`/pedidos/${id}`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        loadPedidos();
-        loadArtesanos();
-        loadBiResumen();
-      });
-    });
-
-    tbody.querySelectorAll('.btn-ver-voucher').forEach(btn => {
-      btn.addEventListener('click', () => {
-        abrirModalVisorVoucher(btn.dataset.verVoucher);
-      });
-    });
-
-    // Eventos imprimir packing slip y eliminar pedido
-    tbody.querySelectorAll('.btn-imprimir-guia-despacho').forEach(btn => {
-      btn.addEventListener('click', () => {
-        abrirPackingSlipPedido(btn.dataset.imprimirGuia);
-      });
-    });
-
-    tbody.querySelectorAll('.btn-eliminar-pedido').forEach(btn => {
-      btn.addEventListener('click', () => {
-        openConfirmModal({
-          title: '¿Eliminar reserva de pedido?',
-          message: `Se cancelará y eliminará la reserva de "${btn.dataset.nombre}". Esta acción no se puede deshacer.`,
-          confirmText: 'Sí, eliminar',
-          onConfirm: async () => {
-            await apiFetch(`/pedidos/${btn.dataset.id}`, { method: 'DELETE' });
-            loadPedidos();
-          }
-        });
-      });
-    });
-
-    tbody.querySelectorAll('.btn-abono-notas-pedido').forEach(btn => {
-      btn.addEventListener('click', () => {
-        abrirModalAbonoNotas(btn.dataset.anId);
-      });
-    });
-
+    const selectedPed = listaMostrar.find(x => String(x.id) === String(selectedPedidoId)) || null;
+    renderOmsInspector(selectedPed);
     syncPedidosTopScrollbar();
   }
 
@@ -2248,6 +2314,8 @@
   const formNuevoArtesano = document.getElementById('form-nuevo-artesano');
   const artesanosListEl = document.getElementById('artesanos-magic-links-list');
 
+  let artesanosAdminCache = [];
+
   async function loadArtesanos() {
     if (!artesanosListEl) return;
     try {
@@ -2255,6 +2323,8 @@
       if (!res.ok) return;
       const data = await res.json();
       const artesanos = (data && data.artesanos) || [];
+      artesanosAdminCache = artesanos;
+      if (typeof renderOverviewDashboard === 'function') renderOverviewDashboard();
       const datalistEl = document.getElementById('lista-artesanos-datalist');
       if (datalistEl) {
         datalistEl.innerHTML = artesanos
@@ -2494,18 +2564,97 @@
         badgeStockAlerta.classList.toggle('hidden', alertasCount <= 0);
       }
 
+      const wmsSub = document.getElementById('wms-header-sub');
+      if (wmsSub) {
+        wmsSub.textContent = `${Number(k.total_skus || 0)} SKUs · ${alertasCount} alertas críticas · ${Number(k.unidades_en_stock || 0)} uds. en stock · S/ ${Number(k.valor_retail_soles || 0).toFixed(2)} valorización PVP`;
+      }
+
       renderInventarioTable();
       renderKardexTable();
+      if (typeof renderOverviewDashboard === 'function') renderOverviewDashboard();
     } catch (e) {
       console.error('Error cargando inventario WMS:', e);
     }
+  }
+
+  let wmsChipFiltro = ''; // '' | 'bajo_stock' | 'sin_stock' | 'con_stock'
+  let selectedInvProdId = null;
+  let wmsActiveInspTab = 'wms-panel-stock';
+  let wmsPage = 1;
+  const WMS_PAGE_SIZE = 18;
+
+  function updateWmsChipButtons() {
+    const criticos = inventarioCache.filter(p => Number(p.stock_actual || 0) <= Number(p.stock_minimo || 1)).length;
+    const sinStock = inventarioCache.filter(p => Number(p.stock_actual || 0) <= 0).length;
+    const optimo = inventarioCache.filter(p => Number(p.stock_actual || 0) > Number(p.stock_minimo || 1)).length;
+    const todos = inventarioCache.length;
+
+    const chips = [
+      { id: 'btn-wms-chip-criticos', countId: 'wms-count-criticos', mode: 'bajo_stock', val: criticos },
+      { id: 'btn-wms-chip-sinstock', countId: 'wms-count-sinstock', mode: 'sin_stock', val: sinStock },
+      { id: 'btn-wms-chip-optimo', countId: 'wms-count-optimo', mode: 'con_stock', val: optimo },
+      { id: 'btn-wms-chip-todos', countId: 'wms-count-todos', mode: '', val: todos }
+    ];
+    const activeCls = 'inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-primary text-light-on-primary transition-colors duration-state-change cursor-pointer';
+    const idleCls = 'inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change cursor-pointer';
+
+    chips.forEach(c => {
+      const btn = document.getElementById(c.id);
+      const cnt = document.getElementById(c.countId);
+      const isAct = wmsChipFiltro === c.mode;
+      if (btn) {
+        btn.className = isAct ? activeCls : idleCls;
+        btn.setAttribute('aria-selected', String(isAct));
+      }
+      if (cnt) cnt.textContent = c.val;
+    });
+  }
+
+  [
+    { id: 'btn-wms-chip-criticos', mode: 'bajo_stock' },
+    { id: 'btn-wms-chip-sinstock', mode: 'sin_stock' },
+    { id: 'btn-wms-chip-optimo', mode: 'con_stock' },
+    { id: 'btn-wms-chip-todos', mode: '' }
+  ].forEach(c => {
+    const b = document.getElementById(c.id);
+    if (b) {
+      b.addEventListener('click', () => {
+        wmsChipFiltro = c.mode;
+        const selStock = document.getElementById('filtro-inv-stock');
+        if (selStock) selStock.value = c.mode;
+        wmsPage = 1;
+        renderInventarioTable();
+      });
+    }
+  });
+
+  const btnWmsToggleFiltros = document.getElementById('btn-wms-toggle-filtros');
+  const wmsPanelFiltros = document.getElementById('wms-panel-filtros');
+  if (btnWmsToggleFiltros && wmsPanelFiltros) {
+    btnWmsToggleFiltros.addEventListener('click', () => {
+      wmsPanelFiltros.classList.toggle('hidden');
+    });
+  }
+
+  const btnWmsPrev = document.getElementById('btn-wms-prev');
+  const btnWmsNext = document.getElementById('btn-wms-next');
+  if (btnWmsPrev) {
+    btnWmsPrev.addEventListener('click', () => {
+      if (wmsPage > 1) { wmsPage--; renderInventarioTable(); }
+    });
+  }
+  if (btnWmsNext) {
+    btnWmsNext.addEventListener('click', () => {
+      wmsPage++;
+      renderInventarioTable();
+    });
   }
 
   function inventarioFiltrado() {
     const q = (document.getElementById('filtro-inv-search')?.value || '').trim().toLowerCase();
     const lin = document.getElementById('filtro-inv-linea')?.value || '';
     const colFiltro = (document.getElementById('filtro-inv-coleccion')?.value || '').trim().toLowerCase();
-    const st = document.getElementById('filtro-inv-stock')?.value || '';
+    const st = document.getElementById('filtro-inv-stock')?.value || wmsChipFiltro || '';
 
     return inventarioCache.filter(p => {
       if (lin && p.linea !== lin) return false;
@@ -2530,248 +2679,367 @@
 
   let lastUpdatedInvProdId = null;
 
-  function renderInventarioTable() {
-    const tbody = document.getElementById('inventario-tbody');
-    const empty = document.getElementById('inventario-empty');
-    if (!tbody) return;
+  function getWmsEstadoBadge(p) {
+    const stockNum = Number(p.stock_actual || 0);
+    const stockMin = Number(p.stock_minimo || 1);
+    const venderSinStock = p.vender_sin_stock === true || p.politica_sin_stock === 'preventa';
+    if (stockNum <= 0 && venderSinStock) return { label: 'Preventa', cls: 'bg-info-container text-on-info-container' };
+    if (stockNum <= 0) return { label: 'Agotado', cls: 'bg-light-error-container text-light-on-error-container' };
+    if (stockNum <= stockMin) return { label: 'Bajo Mínimo', cls: 'bg-warning-container text-on-warning-container' };
+    return { label: 'Óptimo', cls: 'bg-success-container text-on-success-container' };
+  }
 
-    const lista = inventarioFiltrado();
-    if (empty) empty.classList.toggle('hidden', lista.length > 0);
-    const countEl = document.getElementById('inv-filtro-count');
-    if (countEl) {
-      countEl.textContent = `Mostrando ${lista.length} de ${inventarioCache.length} productos`;
+  function bindWmsInspectorTabs() {
+    document.querySelectorAll('.wms-insp-tab').forEach(tab => {
+      if (tab.dataset.boundWmsTab === '1') return;
+      tab.dataset.boundWmsTab = '1';
+      tab.addEventListener('click', () => {
+        wmsActiveInspTab = tab.getAttribute('data-wms-tab') || 'wms-panel-stock';
+        applyWmsInspectorTabState();
+      });
+    });
+  }
+
+  function applyWmsInspectorTabState() {
+    document.querySelectorAll('.wms-insp-tab').forEach(t => {
+      const target = t.getAttribute('data-wms-tab');
+      const isAct = target === wmsActiveInspTab;
+      t.setAttribute('aria-selected', String(isAct));
+      t.className = isAct
+        ? 'wms-insp-tab py-md border-b-2 border-light-primary text-light-primary font-label text-label-md whitespace-nowrap cursor-pointer'
+        : 'wms-insp-tab py-md border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md whitespace-nowrap cursor-pointer';
+    });
+    document.querySelectorAll('.wms-insp-panel').forEach(panelEl => {
+      panelEl.classList.toggle('hidden', panelEl.id !== wmsActiveInspTab);
+    });
+  }
+
+  function renderWmsInspector(p) {
+    const emptyEl = document.getElementById('wms-inspector-empty');
+    const contentEl = document.getElementById('wms-inspector-content');
+    if (!emptyEl || !contentEl) return;
+    if (!p) {
+      emptyEl.classList.remove('hidden');
+      contentEl.classList.add('hidden');
+      return;
+    }
+    emptyEl.classList.add('hidden');
+    contentEl.classList.remove('hidden');
+    bindWmsInspectorTabs();
+    applyWmsInspectorTabState();
+
+    const foto = (Array.isArray(p.imagenes) && p.imagenes[0]) || '/imagenes/Artesanitas/logo_artesanitas.peru.jpg';
+    const stockNum = Number(p.stock_actual || 0);
+    const stockMin = Number(p.stock_minimo || 1);
+    const precioFinal = (p.precio_oferta && Number(p.precio_oferta) > 0 && Number(p.precio_oferta) < Number(p.precio))
+      ? Number(p.precio_oferta)
+      : Number(p.precio || 0);
+    const costoNum = Number(p.costo_artesano || 0);
+    const margenPct = precioFinal > 0 && costoNum > 0 ? (((precioFinal - costoNum) / precioFinal) * 100) : 0;
+    const venderSinStock = p.vender_sin_stock === true || p.politica_sin_stock === 'preventa';
+    const fechaEst = p.fecha_entrega_estimada ? String(p.fecha_entrega_estimada).slice(0, 10) : '';
+    const cleanNombre = String(p.nombre || '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D]/gu, '').replace(/\s+/g, ' ').trim();
+    const badge = getWmsEstadoBadge(p);
+
+    const imgEl = document.getElementById('wms-insp-img');
+    if (imgEl) {
+      imgEl.src = foto;
+      imgEl.onerror = function () { this.onerror = null; this.src = '/imagenes/Artesanitas/logo_artesanitas.peru.jpg'; };
+    }
+    const skuEl = document.getElementById('wms-insp-sku'); if (skuEl) skuEl.textContent = `SKU ${p.sku || '----'}`;
+    const linEl = document.getElementById('wms-insp-linea'); if (linEl) linEl.textContent = p.linea || 'Cerámica Artesanal';
+    const namEl = document.getElementById('wms-insp-name'); if (namEl) namEl.textContent = cleanNombre;
+    const locEl = document.getElementById('wms-insp-loc'); if (locEl) locEl.textContent = `${p.coleccion || 'Catálogo General'} · EAN: ${p.ean || 'Sin EAN'}`;
+    const stEl = document.getElementById('wms-insp-status');
+    if (stEl) {
+      stEl.textContent = badge.label;
+      stEl.className = `shrink-0 inline-flex items-center px-sm py-0.5 rounded-full font-label text-label-sm ${badge.cls}`;
     }
 
-    tbody.innerHTML = lista.map(p => {
-      const foto = (Array.isArray(p.imagenes) && p.imagenes[0]) || '/imagenes/Artesanitas/logo_artesanitas.peru.jpg';
-      const stockNum = Number(p.stock_actual || 0);
-      const stockMin = Number(p.stock_minimo || 1);
-      const precioFinal = (p.precio_oferta && Number(p.precio_oferta) > 0 && Number(p.precio_oferta) < Number(p.precio))
-        ? Number(p.precio_oferta)
-        : Number(p.precio || 0);
-      const costoNum = Number(p.costo_artesano || 0);
-      const ultConteo = p.ultimo_conteo_at
-        ? new Date(p.ultimo_conteo_at).toLocaleDateString('es-PE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
-        : 'Sin conteo';
-      const venderSinStock = p.vender_sin_stock === true || p.politica_sin_stock === 'preventa';
-      const fechaEst = p.fecha_entrega_estimada ? String(p.fecha_entrega_estimada).slice(0, 10) : '';
-      const cleanNombre = String(p.nombre || '')
-        .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D]/gu, '')
-        .replace(/\s+/g, ' ')
-        .trim();
+    // Tab 1: Stock & Costos
+    const stockSlot = document.getElementById('wms-insp-stock-slot');
+    if (stockSlot) {
+      const esNavidad = /navid/i.test(p.coleccion || '');
+      stockSlot.innerHTML = `
+        <div class="grid grid-cols-3 gap-sm">
+          <div class="p-md rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col">
+            <span class="font-body text-body-sm text-light-on-surface-variant">Disponible</span>
+            <span class="font-headline text-headline-md text-light-on-surface tabular-nums">${stockNum}</span>
+          </div>
+          <div class="p-md rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col">
+            <span class="font-body text-body-sm text-light-on-surface-variant">Stock Mín.</span>
+            <span class="font-headline text-headline-md text-light-primary tabular-nums">${stockMin}</span>
+          </div>
+          <div class="p-md rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col">
+            <span class="font-body text-body-sm text-light-on-surface-variant">Preventa</span>
+            <span class="font-headline text-headline-md ${venderSinStock ? 'text-on-info-container' : 'text-light-on-surface-variant'}">${venderSinStock ? 'Activa' : 'No'}</span>
+          </div>
+        </div>
 
-      const isRecentlyUpdated = lastUpdatedInvProdId !== null && String(p.id) === String(lastUpdatedInvProdId);
+        <div class="p-md rounded bg-light-surface-container-low border border-light-outline-variant grid grid-cols-3 gap-sm">
+          <div class="flex flex-col">
+            <span class="font-body text-body-sm text-light-on-surface-variant">Costo Unit.</span>
+            <span class="font-mono text-mono-md text-light-on-surface tabular-nums">S/ ${costoNum.toFixed(2)}</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-body text-body-sm text-light-on-surface-variant">PVP Tienda</span>
+            <span class="font-mono text-mono-md text-light-on-surface tabular-nums">S/ ${precioFinal.toFixed(2)}</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-body text-body-sm text-light-on-surface-variant">Margen</span>
+            <span class="font-mono text-mono-md text-on-success-container tabular-nums">${margenPct > 0 ? margenPct.toFixed(1) + '%' : '—'}</span>
+          </div>
+        </div>
 
-      return `
-        <tr data-inv-row-id="${p.id}" class="transition-colors ${isRecentlyUpdated ? 'bg-emerald-50/90 ring-1 ring-inset ring-[#007A78]/35' : 'hover:bg-[#F9F6F0]/60'}">
-          <td data-label="Producto" class="px-4 py-3">
-            <div class="flex items-center gap-3">
-              <img src="${escapeHtml(foto)}" alt="${escapeHtml(cleanNombre)}" onerror="this.onerror=null;this.src='/imagenes/Artesanitas/logo_artesanitas.peru.jpg';"
-                class="w-11 h-11 rounded-xl object-cover border border-[#EBE5DE] shrink-0 bg-[#F9F6F0]">
-              <div class="min-w-0">
-                <button type="button" data-ficha-id="${p.id}" class="btn-inv-ver-ficha font-bold text-[#4A3C31] hover:text-[#B87352] hover:underline text-xs sm:text-sm text-left cursor-pointer block">${escapeHtml(cleanNombre)}</button>
-                <div class="flex items-center gap-1.5 flex-wrap mt-1">
-                  <span class="font-mono font-bold text-[10px] text-[#4A3C31] bg-[#F9F6F0] px-1.5 py-0.5 rounded border border-[#EBE5DE]">SKU: ${escapeHtml(p.sku || '----')}</span>
-                  <button type="button" data-nav-prod-id="${p.id}" data-nav-active="${/navid/i.test(p.coleccion || '') ? '1' : '0'}"
-                    title="Activar o quitar de la Colección Navideña en la tienda"
-                    class="btn-inv-toggle-navidad inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold transition-colors cursor-pointer ${/navid/i.test(p.coleccion || '') ? 'bg-[#B87352]/15 text-[#B87352] border border-[#B87352]/40 hover:bg-[#B87352]/25' : 'bg-[#F9F6F0] text-[#8C7A6B] border border-dashed border-[#D5C9BD] hover:border-[#B87352] hover:text-[#4A3C31]'}">
-                    ${/navid/i.test(p.coleccion || '') ? 'Colección Navidad ✓' : '+ Colección Navidad'}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </td>
-          <td data-label="Stock" class="px-3 py-3 text-center">
-            <button type="button" data-open-conteo="${p.id}" title="Abrir ajuste de conteo físico"
-              class="btn-inv-open-conteo inline-flex items-center justify-center min-w-[42px] px-2.5 py-1 rounded-xl text-sm font-extrabold cursor-pointer transition-transform hover:scale-105 ${stockNum > stockMin ? 'bg-green-100 text-green-800 border border-green-200' : (stockNum > 0 ? 'bg-amber-100 text-amber-900 border border-amber-200' : 'bg-[#F1EDE7] text-[#8C7A6B]')}">
-              ${stockNum}
-            </button>
-            <span class="block text-[10px] text-[#8C7A6B] mt-1 whitespace-nowrap">${ultConteo}</span>
-          </td>
-          <td data-label="Costo" class="px-3 py-3 text-right text-xs font-bold text-[#742284] whitespace-nowrap">
-            S/ ${costoNum.toFixed(2)}
-          </td>
-          <td data-label="PVP" class="px-3 py-3 text-right text-xs font-extrabold text-[#4A3C31] whitespace-nowrap">
-            S/ ${precioFinal.toFixed(2)}
-          </td>
-          <td data-label="Conteo / Ajuste" class="px-4 py-3">
-            <div class="flex items-center gap-1.5">
-              <div class="inline-flex items-center bg-[#F9F6F0] rounded-xl border border-[#D5C9BD] p-0.5">
-                <button type="button" data-quick-out="${p.id}"
-                  class="btn-inv-quick-out w-7 h-7 rounded-lg bg-white hover:bg-red-50 text-[#4A3C31] hover:text-red-700 font-extrabold text-sm flex items-center justify-center transition-colors cursor-pointer"
-                  title="Reducir 1 unidad (-)">-</button>
-                <input type="number" min="0" step="1" value="${stockNum}" data-conteo-prod-id="${p.id}" data-stock-orig="${stockNum}"
-                  class="input-inv-conteo-fisico w-14 px-1 py-1 text-xs font-extrabold text-center bg-transparent focus:outline-none">
-                <button type="button" data-quick-in="${p.id}"
-                  class="btn-inv-quick-in w-7 h-7 rounded-lg bg-white hover:bg-green-50 text-[#4A3C31] hover:text-green-700 font-extrabold text-sm flex items-center justify-center transition-colors cursor-pointer"
-                  title="Aumentar 1 unidad (+)">+</button>
-              </div>
-              <button type="button" data-apply-conteo="${p.id}"
-                class="btn-inv-apply-conteo bg-[#007A78] hover:bg-[#00635D] text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer"
-                title="Guardar conteo físico exacto">
-                Guardar
-              </button>
-            </div>
-          </td>
-          <td data-label="Vender sin Stock" class="px-4 py-3">
-            <div class="space-y-1.5">
-              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-                <input type="checkbox" data-vss-id="${p.id}" ${venderSinStock ? 'checked' : ''}
-                  class="chk-inv-vender-sin-stock w-4 h-4 accent-[#007A78] rounded cursor-pointer">
-                <span class="text-xs font-semibold text-[#4A3C31]">Vender sin stock</span>
-              </label>
-              <div class="${venderSinStock ? 'flex' : 'hidden'} items-center gap-1" data-vss-fecha-wrap="${p.id}">
-                <input type="date" data-vss-fecha-id="${p.id}" value="${escapeHtml(fechaEst)}"
-                  title="Fecha de entrega estimada al cliente"
-                  class="input-inv-fecha-entrega px-2 py-1 text-[11px] font-semibold rounded-lg border border-[#B87352]/50 bg-[#F9F6F0] text-[#4A3C31] focus:outline-none focus:border-[#B87352]">
-              </div>
-            </div>
-          </td>
-          <td data-label="Acciones" class="px-4 py-3 text-right whitespace-nowrap">
-            <div class="inline-flex items-center justify-end gap-1.5">
-              <button type="button" data-ficha-id="${p.id}"
-                class="btn-inv-ver-ficha bg-[#4A3C31] hover:bg-[#B87352] text-white text-[11px] font-bold px-3 py-1.5 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3 h-3"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
-                Ficha 360°
-              </button>
-              <button type="button" data-del-prod-id="${p.id}" title="Eliminar producto del catálogo"
-                class="btn-inv-eliminar-prod bg-white hover:bg-red-50 text-red-700 border border-[#D5C9BD] hover:border-red-300 text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3 h-3"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                Eliminar
-              </button>
-            </div>
-          </td>
-        </tr>
+        <div class="flex flex-wrap items-center gap-sm">
+          <button type="button" id="wms-insp-toggle-navidad" class="flex-1 py-xs px-md rounded border font-label text-label-md cursor-pointer transition-colors ${esNavidad ? 'bg-info-container text-on-info-container border-info/30' : 'bg-white text-light-on-surface border-light-outline-variant hover:bg-light-surface-container-low'}">
+            ${esNavidad ? 'Colección Navidad ✓' : '+ Colección Navidad'}
+          </button>
+          <button type="button" id="wms-insp-etiqueta-ean" class="py-xs px-md rounded border border-light-outline-variant bg-white hover:bg-light-surface-container-low text-light-on-surface font-label text-label-md cursor-pointer">
+            Etiqueta EAN-13
+          </button>
+        </div>
       `;
-    }).join('');
 
-    tbody.querySelectorAll('.chk-inv-vender-sin-stock').forEach(chk => {
-      chk.addEventListener('change', async () => {
-        const prodId = chk.dataset.vssId;
-        const wrap = tbody.querySelector(`[data-vss-fecha-wrap="${prodId}"]`);
-        const dateInp = tbody.querySelector(`.input-inv-fecha-entrega[data-vss-fecha-id="${prodId}"]`);
-        const checked = chk.checked;
-        if (wrap) {
-          wrap.classList.toggle('hidden', !checked);
-          wrap.classList.toggle('flex', checked);
-        }
-        if (checked && dateInp && !dateInp.value) {
-          dateInp.focus();
-          return;
-        }
-        await apiFetch(`/productos/${prodId}`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            vender_sin_stock: checked,
-            fecha_entrega_estimada: checked && dateInp ? dateInp.value : null
-          })
-        });
-        loadInventario();
-        loadProductos();
-      });
-    });
-
-    tbody.querySelectorAll('.input-inv-fecha-entrega').forEach(inp => {
-      inp.addEventListener('change', async () => {
-        const prodId = inp.dataset.vssFechaId;
-        const fechaVal = inp.value;
-        if (!fechaVal) return;
-        await apiFetch(`/productos/${prodId}`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            vender_sin_stock: true,
-            fecha_entrega_estimada: fechaVal
-          })
-        });
-        loadInventario();
-        loadProductos();
-      });
-    });
-
-    tbody.querySelectorAll('.btn-inv-apply-conteo').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const prodId = btn.dataset.applyConteo;
-        const input = tbody.querySelector(`.input-inv-conteo-fisico[data-conteo-prod-id="${prodId}"]`);
-        const cant = input ? parseInt(input.value, 10) : 0;
-        abrirModalConteoFisico(prodId, Number.isNaN(cant) ? 0 : Math.max(0, cant));
-      });
-    });
-
-    tbody.querySelectorAll('.btn-inv-open-conteo').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const prodId = btn.dataset.openConteo;
-        const input = tbody.querySelector(`.input-inv-conteo-fisico[data-conteo-prod-id="${prodId}"]`);
-        const cant = input ? parseInt(input.value, 10) : 0;
-        abrirModalConteoFisico(prodId, Number.isNaN(cant) ? 0 : Math.max(0, cant));
-      });
-    });
-
-    tbody.querySelectorAll('.btn-inv-quick-out').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const prodId = btn.dataset.quickOut;
-        const input = tbody.querySelector(`.input-inv-conteo-fisico[data-conteo-prod-id="${prodId}"]`);
-        if (!input) return;
-        const cur = parseInt(input.value || '0', 10);
-        input.value = String(Math.max(0, (Number.isNaN(cur) ? 0 : cur) - 1));
-      });
-    });
-
-    tbody.querySelectorAll('.btn-inv-quick-in').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const prodId = btn.dataset.quickIn;
-        const input = tbody.querySelector(`.input-inv-conteo-fisico[data-conteo-prod-id="${prodId}"]`);
-        if (!input) return;
-        const cur = parseInt(input.value || '0', 10);
-        input.value = String(Math.max(0, (Number.isNaN(cur) ? 0 : cur) + 1));
-      });
-    });
-
-    tbody.querySelectorAll('.btn-inv-ver-ficha').forEach(btn => {
-      btn.addEventListener('click', () => {
-        abrirModalFichaProducto360(btn.dataset.fichaId);
-      });
-    });
-
-    tbody.querySelectorAll('.btn-inv-eliminar-prod').forEach(btn => {
-      btn.addEventListener('click', () => {
-        eliminarProductoDefinitivo(btn.dataset.delProdId);
-      });
-    });
-
-    tbody.querySelectorAll('.btn-inv-toggle-navidad').forEach(btn => {
-      btn.addEventListener('click', async () => {
-        const prodId = btn.dataset.navProdId;
-        const wasActive = btn.dataset.navActive === '1';
-        const nextColeccion = wasActive ? 'Catálogo General' : 'Colección Navidad';
-        btn.disabled = true;
-        try {
-          const res = await apiFetch(`/productos/${prodId}`, {
+      const btnNav = document.getElementById('wms-insp-toggle-navidad');
+      if (btnNav) {
+        btnNav.addEventListener('click', async () => {
+          btnNav.disabled = true;
+          const nextColeccion = esNavidad ? 'Catálogo General' : 'Colección Navidad';
+          const res = await apiFetch(`/productos/${p.id}`, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ coleccion: nextColeccion })
           });
           if (res.ok) {
-            window.LpsModal.toast(
-              wasActive ? 'Producto quitado de Colección Navidad.' : 'Producto activado en Colección Navidad.',
-              'success'
-            );
+            window.LpsModal.toast(esNavidad ? 'Producto quitado de Colección Navidad.' : 'Producto activado en Colección Navidad.', 'success');
             await loadInventario();
             await loadProductos();
+          } else {
+            btnNav.disabled = false;
           }
-        } finally {
-          btn.disabled = false;
-        }
+        });
+      }
+      const btnEan = document.getElementById('wms-insp-etiqueta-ean');
+      if (btnEan) btnEan.addEventListener('click', () => abrirModalEtiquetaEan(p));
+    }
+
+    // Tab 2: Kardex & Lotes
+    const kardexSlot = document.getElementById('wms-insp-kardex-slot');
+    if (kardexSlot) {
+      const movs = kardexCache.filter(m => String(m.producto_id) === String(p.id)).slice(0, 12);
+      if (movs.length === 0) {
+        kardexSlot.innerHTML = `<div class="p-md text-center text-body-sm text-light-on-surface-variant bg-light-surface-container-low rounded border border-light-outline-variant">Sin movimientos recientes registrados para este SKU.</div>`;
+      } else {
+        kardexSlot.innerHTML = movs.map(m => {
+          const fecha = new Date(m.created_at).toLocaleString('es-PE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+          const deltaNum = Number(m.delta || 0);
+          const deltaStr = deltaNum > 0 ? `+${deltaNum} uds.` : `${deltaNum} uds.`;
+          const deltaCls = deltaNum > 0 ? 'text-on-success-container' : (deltaNum < 0 ? 'text-light-error' : 'text-light-on-surface-variant');
+          return `
+            <div class="flex items-center justify-between p-sm rounded bg-light-surface-container-low border border-light-outline-variant">
+              <div class="flex flex-col min-w-0 pr-sm">
+                <span class="font-label text-label-md text-light-on-surface truncate">${escapeHtml(TIPO_MOV_LABELS[m.tipo_movimiento] || m.tipo_movimiento)}</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant truncate">${fecha}${m.motivo_referencia ? ' · ' + escapeHtml(m.motivo_referencia) : ''}</span>
+              </div>
+              <span class="font-mono text-mono-md ${deltaCls} tabular-nums shrink-0">${deltaStr}</span>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // Tab 3: Ajuste & Web
+    const webSlot = document.getElementById('wms-insp-web-slot');
+    if (webSlot) {
+      webSlot.innerHTML = `
+        <div class="p-md rounded bg-light-surface-container-low border border-light-outline-variant space-y-sm">
+          <label class="inline-flex items-center gap-sm cursor-pointer select-none">
+            <input type="checkbox" id="wms-insp-vss-chk" ${venderSinStock ? 'checked' : ''} class="w-4 h-4 accent-[#00355F] rounded cursor-pointer">
+            <span class="font-label text-label-md text-light-on-surface">Vender sin stock (Preventa en Tienda)</span>
+          </label>
+          <div id="wms-insp-vss-fecha-wrap" class="${venderSinStock ? 'flex' : 'hidden'} items-center gap-sm">
+            <label class="font-body text-body-sm text-light-on-surface-variant">Entrega estimada:</label>
+            <input type="date" id="wms-insp-vss-fecha" value="${escapeHtml(fechaEst)}"
+              class="px-2 py-1 text-body-sm rounded border border-light-outline-variant bg-white">
+          </div>
+        </div>
+
+        <div class="p-md rounded bg-light-surface-container-low border border-light-outline-variant space-y-sm">
+          <span class="font-label text-label-sm text-light-on-surface-variant uppercase block">Conteo Físico Rápido</span>
+          <div class="flex items-center gap-sm">
+            <div class="inline-flex items-center bg-white rounded border border-light-outline-variant p-0.5">
+              <button type="button" id="wms-insp-qout" class="w-8 h-8 rounded hover:bg-light-error-container text-light-on-surface font-bold cursor-pointer">-</button>
+              <input type="number" min="0" step="1" id="wms-insp-qval" value="${stockNum}" class="w-16 text-center font-mono text-mono-md font-bold bg-transparent focus:outline-none">
+              <button type="button" id="wms-insp-qin" class="w-8 h-8 rounded hover:bg-success-container text-light-on-surface font-bold cursor-pointer">+</button>
+            </div>
+            <button type="button" id="wms-insp-qsave" class="flex-1 py-xs px-md rounded bg-light-secondary text-light-on-secondary font-label text-label-md cursor-pointer">
+              Aplicar Conteo
+            </button>
+          </div>
+        </div>
+
+        <button type="button" id="wms-insp-del-sku" class="w-full py-xs px-md rounded border border-light-error-container bg-white text-light-error hover:bg-light-error-container font-label text-label-md cursor-pointer">
+          Eliminar SKU del Catálogo
+        </button>
+      `;
+
+      const vssChk = document.getElementById('wms-insp-vss-chk');
+      const vssWrap = document.getElementById('wms-insp-vss-fecha-wrap');
+      const vssDate = document.getElementById('wms-insp-vss-fecha');
+      if (vssChk) {
+        vssChk.addEventListener('change', async () => {
+          const checked = vssChk.checked;
+          if (vssWrap) {
+            vssWrap.classList.toggle('hidden', !checked);
+            vssWrap.classList.toggle('flex', checked);
+          }
+          if (checked && vssDate && !vssDate.value) {
+            vssDate.focus();
+            return;
+          }
+          await apiFetch(`/productos/${p.id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              vender_sin_stock: checked,
+              fecha_entrega_estimada: checked && vssDate ? vssDate.value : null
+            })
+          });
+          loadInventario();
+          loadProductos();
+        });
+      }
+      if (vssDate) {
+        vssDate.addEventListener('change', async () => {
+          if (!vssDate.value) return;
+          await apiFetch(`/productos/${p.id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ vender_sin_stock: true, fecha_entrega_estimada: vssDate.value })
+          });
+          loadInventario();
+          loadProductos();
+        });
+      }
+
+      const qVal = document.getElementById('wms-insp-qval');
+      const qOut = document.getElementById('wms-insp-qout');
+      const qIn = document.getElementById('wms-insp-qin');
+      const qSave = document.getElementById('wms-insp-qsave');
+      if (qOut && qVal) qOut.addEventListener('click', () => { qVal.value = String(Math.max(0, (parseInt(qVal.value || '0', 10) || 0) - 1)); });
+      if (qIn && qVal) qIn.addEventListener('click', () => { qVal.value = String(Math.max(0, (parseInt(qVal.value || '0', 10) || 0) + 1)); });
+      if (qSave && qVal) {
+        qSave.addEventListener('click', () => {
+          const cant = parseInt(qVal.value, 10);
+          abrirModalConteoFisico(p.id, Number.isNaN(cant) ? 0 : Math.max(0, cant));
+        });
+      }
+      const delSku = document.getElementById('wms-insp-del-sku');
+      if (delSku) delSku.addEventListener('click', () => eliminarProductoDefinitivo(p.id));
+    }
+
+    // Inspector Footer
+    const footerEl = document.getElementById('wms-insp-footer');
+    if (footerEl) {
+      footerEl.innerHTML = `
+        <button type="button" id="wms-insp-ajuste" class="px-md py-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container font-label text-label-md cursor-pointer">
+          Ajuste Manual
+        </button>
+        <button type="button" id="wms-insp-ficha" class="inline-flex items-center gap-xs px-lg py-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change cursor-pointer">
+          <span class="material-symbols-outlined text-title-sm" aria-hidden="true">edit_note</span>
+          <span class="font-label text-label-md">Ficha 360° / Editar</span>
+        </button>
+      `;
+      const btnAjuste = document.getElementById('wms-insp-ajuste');
+      if (btnAjuste) btnAjuste.addEventListener('click', () => abrirModalConteoFisico(p.id, stockNum));
+      const btnFicha = document.getElementById('wms-insp-ficha');
+      if (btnFicha) btnFicha.addEventListener('click', () => abrirModalFichaProducto360(p.id));
+    }
+  }
+
+  function renderInventarioTable() {
+    const tbody = document.getElementById('inventario-tbody');
+    const empty = document.getElementById('inventario-empty');
+    if (!tbody) return;
+
+    updateWmsChipButtons();
+    const listaFiltrada = inventarioFiltrado();
+    const totalPages = Math.max(1, Math.ceil(listaFiltrada.length / WMS_PAGE_SIZE));
+    if (wmsPage > totalPages) wmsPage = totalPages;
+    if (wmsPage < 1) wmsPage = 1;
+    const startIdx = (wmsPage - 1) * WMS_PAGE_SIZE;
+    const lista = listaFiltrada.slice(startIdx, startIdx + WMS_PAGE_SIZE);
+
+    if (btnWmsPrev) btnWmsPrev.disabled = wmsPage <= 1;
+    if (btnWmsNext) btnWmsNext.disabled = wmsPage >= totalPages;
+
+    if (empty) empty.classList.toggle('hidden', lista.length > 0);
+    const countEl = document.getElementById('inv-filtro-count');
+    if (countEl) {
+      countEl.textContent = `Mostrando ${lista.length} de ${listaFiltrada.length} SKUs (total ${inventarioCache.length})`;
+    }
+
+    if (lastUpdatedInvProdId && lista.some(x => String(x.id) === String(lastUpdatedInvProdId))) {
+      selectedInvProdId = lastUpdatedInvProdId;
+    } else if (lista.length > 0 && !lista.some(x => String(x.id) === String(selectedInvProdId))) {
+      selectedInvProdId = lista[0].id;
+    } else if (lista.length === 0) {
+      selectedInvProdId = null;
+    }
+
+    tbody.innerHTML = lista.map(p => {
+      const stockNum = Number(p.stock_actual || 0);
+      const stockMin = Number(p.stock_minimo || 1);
+      const precioFinal = (p.precio_oferta && Number(p.precio_oferta) > 0 && Number(p.precio_oferta) < Number(p.precio))
+        ? Number(p.precio_oferta)
+        : Number(p.precio || 0);
+      const cleanNombre = String(p.nombre || '')
+        .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D]/gu, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      const isSelected = String(p.id) === String(selectedInvProdId);
+      const isRecentlyUpdated = lastUpdatedInvProdId !== null && String(p.id) === String(lastUpdatedInvProdId);
+      const badge = getWmsEstadoBadge(p);
+
+      return `
+        <tr data-inv-row-id="${p.id}" aria-selected="${isSelected}"
+          class="${isRecentlyUpdated ? 'bg-success-container/60 ring-1 ring-inset ring-success' : (isSelected ? 'bg-light-surface-container hover:bg-light-surface-container-high' : 'hover:bg-light-surface-container-low')} cursor-pointer transition-colors duration-state-change">
+          <td class="px-lg py-md">
+            <div class="flex flex-col gap-xs">
+              <span class="font-mono text-mono-md text-light-primary tabular-nums">${escapeHtml(p.sku || '----')}</span>
+              <span class="font-title text-title-sm text-light-on-surface leading-snug">${escapeHtml(cleanNombre)}</span>
+            </div>
+          </td>
+          <td class="px-md py-md">
+            <div class="flex flex-col gap-xs">
+              <span class="font-label text-label-md text-light-on-surface">${escapeHtml(p.coleccion || 'Catálogo General')}</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant">${escapeHtml(p.linea || 'Vajilla Artesanal')}</span>
+            </div>
+          </td>
+          <td class="px-md py-md whitespace-nowrap">
+            <div class="flex flex-col gap-xs">
+              <span class="font-mono text-mono-md ${stockNum <= 0 ? 'text-light-error' : 'text-light-on-surface'} tabular-nums">${stockNum} disp.</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Mín ${stockMin} · S/ ${precioFinal.toFixed(2)}</span>
+            </div>
+          </td>
+          <td class="px-lg py-md text-right whitespace-nowrap">
+            <span class="inline-flex items-center px-sm py-0.5 rounded-full ${badge.cls} font-label text-label-sm">${badge.label}</span>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    tbody.querySelectorAll('tr[data-inv-row-id]').forEach(row => {
+      row.addEventListener('click', () => {
+        selectedInvProdId = row.getAttribute('data-inv-row-id');
+        renderInventarioTable();
       });
     });
 
-    tbody.querySelectorAll('.btn-inv-ver-etiqueta').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const prod = inventarioCache.find(x => String(x.id) === String(btn.dataset.etiquetaId));
-        if (prod) abrirModalEtiquetaEan(prod);
-      });
-    });
+    const selectedProd = lista.find(x => String(x.id) === String(selectedInvProdId)) || null;
+    renderWmsInspector(selectedProd);
   }
 
   function renderKardexTable() {
@@ -4070,6 +4338,207 @@
         }
       });
     }
+  }
+
+  function renderOverviewDashboard() {
+    const validos = pedidosCache.filter(p => String(p.estado_pedido || '').toLowerCase() !== 'cancelado');
+    const porEntregar = pedidosCache.filter(p => !esPedidoArchivado(p));
+    const despachadas = pedidosCache.filter(p => esPedidoArchivado(p)).length;
+
+    const elPorEntregar = document.getElementById('ov-kpi-por-entregar');
+    if (elPorEntregar) elPorEntregar.textContent = `${porEntregar.length} órdenes`;
+    const elPorEntregarSub = document.getElementById('ov-kpi-por-entregar-sub');
+    if (elPorEntregarSub) elPorEntregarSub.textContent = `${validos.length} totales · ${despachadas} despachadas`;
+
+    const agotados = inventarioCache.filter(p => Number(p.stock_actual || 0) <= 0).length;
+    const bajoMin = inventarioCache.filter(p => Number(p.stock_actual || 0) > 0 && Number(p.stock_actual || 0) <= Number(p.stock_minimo || 1)).length;
+    const totalAlertasWms = agotados + bajoMin;
+    const elStockAlert = document.getElementById('ov-kpi-stock-alertas');
+    if (elStockAlert) elStockAlert.textContent = `${totalAlertasWms} SKUs`;
+    const elStockSub = document.getElementById('ov-kpi-stock-sub');
+    if (elStockSub) elStockSub.textContent = `${agotados} agotados · ${bajoMin} bajo mínimo`;
+
+    const iaValidados = validos.filter(p => p.voucher_verificacion_ia === 'verificado').length;
+    const iaPendientes = validos.filter(p => !p.voucher_verificacion_ia || p.voucher_verificacion_ia === 'pendiente').length;
+    const iaAlertas = validos.filter(p => p.voucher_verificacion_ia === 'duplicado' || p.voucher_verificacion_ia === 'monto_difiere').length;
+    const iaTotal = iaValidados + iaPendientes + iaAlertas;
+    const iaPct = iaTotal > 0 ? Math.round((iaValidados / iaTotal) * 100) : 100;
+    const elIaPct = document.getElementById('ov-kpi-ia-pct');
+    if (elIaPct) elIaPct.textContent = `${iaPct}% OK`;
+    const elIaSub = document.getElementById('ov-kpi-ia-sub');
+    if (elIaSub) elIaSub.textContent = `${iaValidados} validados · ${iaPendientes + iaAlertas} por revisar`;
+
+    const recaudado = validos.reduce((acc, p) => acc + Number(p.monto_pagado || 0), 0);
+    const biPctTxt = document.getElementById('bi-kpi-margen-pct')?.textContent || '—';
+    const elVentas = document.getElementById('ov-kpi-ventas');
+    if (elVentas) elVentas.textContent = `S/ ${recaudado.toFixed(0)}`;
+    const elRentSub = document.getElementById('ov-kpi-rentabilidad-sub');
+    if (elRentSub) elRentSub.textContent = `Margen ${biPctTxt} · ${artesanosAdminCache.length} talleres`;
+
+    const bOms = document.getElementById('ov-mod-oms-badge');
+    if (bOms) bOms.textContent = `${porEntregar.length} activas`;
+    const bWms = document.getElementById('ov-mod-wms-badge');
+    if (bWms) bWms.textContent = `${totalAlertasWms} alertas`;
+    const bPim = document.getElementById('ov-mod-pim-badge');
+    if (bPim) bPim.textContent = `${inventarioCache.length} SKUs`;
+    const bBi = document.getElementById('ov-mod-bi-badge');
+    if (bBi) bBi.textContent = biPctTxt;
+    const bTal = document.getElementById('ov-mod-talleres-badge');
+    if (bTal) bTal.textContent = `${artesanosAdminCache.filter(a => a.activo !== false).length} activos`;
+    const bIns = document.getElementById('ov-mod-inscripciones-sub');
+    if (bIns) bIns.textContent = `${registrosCache.length} inscritos registrados`;
+    const recBadgeVal = document.getElementById('badge-reclamaciones-count')?.textContent || '0';
+    const bRecSub = document.getElementById('ov-mod-reclamaciones-sub');
+    if (bRecSub) bRecSub.textContent = `${recBadgeVal} casos pendientes`;
+    const bRecBadge = document.getElementById('ov-mod-reclamaciones-badge');
+    if (bRecBadge) bRecBadge.textContent = recBadgeVal;
+
+    const actIa = document.getElementById('ov-action-pendientes-ia');
+    if (actIa) actIa.textContent = String(iaPendientes);
+
+    const feedEl = document.getElementById('ov-actividad-lista');
+    if (feedEl) {
+      const rows = [];
+      porEntregar.slice(0, 2).forEach(p => {
+        const cod = p.codigo_pedido || ('DAP-' + p.id);
+        const fecha = new Date(p.created_at).toLocaleDateString('es-PE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+        const itemTxt = (p.items && p.items[0]) ? `${p.items[0].cantidad || 1}x ${p.items[0].nombre}` : (p.producto_nombre || 'Pieza');
+        const destTxt = p.tipo_entrega === 'recojo_local' ? 'Taller Trujillo' : (p.sede_shalom || 'Agencia Shalom');
+        const badge = getEstadoBadgeMinimal(p.estado_pedido);
+        rows.push(`
+          <div class="px-lg py-md flex items-center justify-between gap-md hover:bg-light-surface-container-low transition-colors cursor-pointer" data-ov-go="pedidos">
+            <div class="flex flex-col gap-xs min-w-0">
+              <div class="flex items-center gap-sm">
+                <span class="font-mono text-mono-md text-light-primary">${escapeHtml(cod)}</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">${fecha}</span>
+              </div>
+              <span class="font-title text-title-sm text-light-on-surface truncate">${escapeHtml(p.nombre)}</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant truncate">${escapeHtml(itemTxt)} · ${escapeHtml(destTxt)}</span>
+            </div>
+            <div class="flex flex-col items-end gap-xs shrink-0">
+              <span class="px-sm py-0.5 rounded-full ${badge.cls} font-label text-label-sm">${badge.label}</span>
+              <span class="font-mono text-mono-sm text-success tabular-nums">S/ ${Number(p.producto_precio || 0).toFixed(2)}</span>
+            </div>
+          </div>
+        `);
+      });
+
+      const critItem = inventarioCache.find(p => Number(p.stock_actual || 0) <= Number(p.stock_minimo || 1));
+      if (critItem) {
+        const stockNum = Number(critItem.stock_actual || 0);
+        rows.push(`
+          <div class="px-lg py-md flex items-center justify-between gap-md hover:bg-light-surface-container-low transition-colors cursor-pointer" data-ov-go="inventario">
+            <div class="flex flex-col gap-xs min-w-0">
+              <div class="flex items-center gap-sm">
+                <span class="font-mono text-mono-md text-light-primary">${escapeHtml(critItem.sku || '----')}</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant">${escapeHtml(critItem.coleccion || 'Catálogo General')}</span>
+              </div>
+              <span class="font-title text-title-sm text-light-on-surface truncate">${escapeHtml(critItem.nombre)}</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant">${stockNum} disponibles · Mínimo ${Number(critItem.stock_minimo || 1)}</span>
+            </div>
+            <div class="flex flex-col items-end gap-xs shrink-0">
+              <span class="px-sm py-0.5 rounded-full ${stockNum <= 0 ? 'bg-light-error-container text-light-on-error-container' : 'bg-warning-container text-on-warning-container'} font-label text-label-sm">${stockNum <= 0 ? 'Agotado' : 'Bajo Mínimo'}</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant">Requiere reposición</span>
+            </div>
+          </div>
+        `);
+      }
+
+      const artTop = artesanosAdminCache.find(a => a.activo !== false);
+      if (artTop) {
+        const magicUrl = `${window.location.origin}/taller-artesano?token=${encodeURIComponent(artTop.access_token)}`;
+        rows.push(`
+          <div class="px-lg py-md flex items-center justify-between gap-md hover:bg-light-surface-container-low transition-colors">
+            <div class="flex flex-col gap-xs min-w-0">
+              <div class="flex items-center gap-sm">
+                <span class="font-mono text-mono-md text-light-secondary">MAGIC LINK</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant">Portal Privado (Sin DNI/Precios)</span>
+              </div>
+              <span class="font-title text-title-sm text-light-on-surface truncate">${escapeHtml(artTop.nombre)}</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant">${Number(artTop.pedidos_activos || 0)} órdenes activas · ${Number(artTop.total_pedidos || 0)} hist.</span>
+            </div>
+            <button type="button" data-ov-copy="${escapeHtml(magicUrl)}"
+              class="inline-flex items-center gap-xs px-md py-xs rounded border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-md text-light-on-surface hover:bg-light-surface-container cursor-pointer shrink-0">
+              <span class="material-symbols-outlined text-title-sm text-light-on-surface-variant" aria-hidden="true">content_copy</span>
+              <span>Copiar Link</span>
+            </button>
+          </div>
+        `);
+      }
+
+      feedEl.innerHTML = rows.length > 0
+        ? rows.join('')
+        : `<div class="px-lg py-xl text-center text-body-sm text-light-on-surface-variant">Sin actividad pendiente por ahora.</div>`;
+
+      feedEl.querySelectorAll('[data-ov-go]').forEach(el => {
+        el.addEventListener('click', () => {
+          const target = el.getAttribute('data-ov-go');
+          if (target === 'pedidos' && tabBtnPedidos) tabBtnPedidos.click();
+          if (target === 'inventario' && tabBtnInventario) tabBtnInventario.click();
+        });
+      });
+      feedEl.querySelectorAll('[data-ov-copy]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const url = btn.getAttribute('data-ov-copy');
+          if (navigator.clipboard && url) {
+            await navigator.clipboard.writeText(url);
+            window.LpsModal.toast('Magic Link copiado al portapapeles.', 'success');
+          }
+        });
+      });
+    }
+  }
+
+  // Acciones rápidas del Entorno General
+  const ovBtnAuditar = document.getElementById('ov-btn-auditar-ia');
+  const ovActAuditar = document.getElementById('ov-action-auditar');
+  [ovBtnAuditar, ovActAuditar].forEach(el => {
+    if (el) el.addEventListener('click', () => { if (btnAuditarPendientes) btnAuditarPendientes.click(); });
+  });
+  const ovActExcel = document.getElementById('ov-action-excel-oms');
+  if (ovActExcel) {
+    ovActExcel.addEventListener('click', () => {
+      const btn = document.getElementById('btn-exportar-pedidos-xlsx');
+      if (btn) btn.click();
+    });
+  }
+  const ovActMagic = document.getElementById('ov-action-magic-link');
+  const ovBtnGestArt = document.getElementById('ov-btn-gestionar-artesanos');
+  [ovActMagic, ovBtnGestArt].forEach(el => {
+    if (el) {
+      el.addEventListener('click', () => {
+        if (tabBtnPedidos) tabBtnPedidos.click();
+        if (omsPanelFiltros) omsPanelFiltros.classList.remove('hidden');
+        const na = document.getElementById('na-nombre');
+        if (na) setTimeout(() => na.focus(), 60);
+      });
+    }
+  });
+  const ovBtnClave = document.getElementById('ov-btn-cambiar-clave');
+  if (ovBtnClave) {
+    ovBtnClave.addEventListener('click', () => {
+      const btn = document.getElementById('btn-cambiar-password');
+      if (btn) btn.click();
+    });
+  }
+  const erpGlobalSearch = document.getElementById('erp-global-search');
+  if (erpGlobalSearch) {
+    erpGlobalSearch.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'Enter') return;
+      const val = erpGlobalSearch.value.trim();
+      if (!val) return;
+      ev.preventDefault();
+      const isSku = /^\d{4,13}$/.test(val) || /^art-/i.test(val);
+      if (isSku && tabBtnInventario) {
+        tabBtnInventario.click();
+        const invSearch = document.getElementById('filtro-inv-search');
+        if (invSearch) { invSearch.value = val; invSearch.dispatchEvent(new Event('input')); }
+      } else if (tabBtnPedidos) {
+        tabBtnPedidos.click();
+        const pedSearch = document.getElementById('filtro-pedido-search');
+        if (pedSearch) { pedSearch.value = val; pedSearch.dispatchEvent(new Event('input')); }
+      }
+    });
   }
 
   initFichaProducto360();

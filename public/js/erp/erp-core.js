@@ -74,7 +74,7 @@
     function applyHashRoute() {
       if (!isPanelVisible()) return;
       var rawHash = (window.location.hash || '').replace(/^#/, '').toLowerCase();
-      var chosen = tabMap[rawHash] ? rawHash : (localStorage.getItem(ACTIVE_MODULE_KEY) || 'pedidos');
+      var chosen = tabMap[rawHash] ? rawHash : (localStorage.getItem(ACTIVE_MODULE_KEY) || 'overview');
       if (!tabMap[chosen]) chosen = keys[0];
       var entry = tabMap[chosen];
       if (entry && entry.btn) {
@@ -113,8 +113,9 @@
           }
         }
       } else if (ev.key === '/' && !isTyping) {
-        var cur = localStorage.getItem(ACTIVE_MODULE_KEY) || 'pedidos';
+        var cur = localStorage.getItem(ACTIVE_MODULE_KEY) || 'overview';
         var searchMap = {
+          overview: 'erp-global-search',
           pedidos: 'filtro-pedido-search',
           inventario: 'filtro-inv-search',
           catalogo: 'filtro-producto-search',

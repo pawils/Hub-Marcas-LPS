@@ -8,26 +8,126 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <meta name="robots" content="noindex, nofollow">
-  <title>Panel de Gestión - Artesanitas</title>
+  <title>Consola ERP - Artesanitas Perú</title>
   <link rel="icon" href="/imagenes/Artesanitas/logo_artesanitas.peru.jpg">
   <link rel="manifest" href="/manifest.json">
-  <meta name="theme-color" content="#4A3C31">
+  <meta name="theme-color" content="#00355F">
 
   <script src="/js/vendor/tailwindcss.3.4.17.js"></script>
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'], serif: ['Playfair Display', 'serif'] },
-          colors: { brand: { dark: '#4A3C31', muted: '#8C7A6B', terracota: '#B87352', cream: '#F9F6F0', beige: '#D5C9BD' } }
+          colors: {
+            'success': '#0F766E',
+            'on-success': '#FFFFFF',
+            'success-container': '#CCFBF1',
+            'on-success-container': '#115E59',
+            'warning': '#B45309',
+            'on-warning': '#FFFFFF',
+            'warning-container': '#FEF3C7',
+            'on-warning-container': '#92400E',
+            'info': '#0369A1',
+            'on-info': '#FFFFFF',
+            'info-container': '#E0F2FE',
+            'on-info-container': '#075985',
+            'light-primary': '#00355F',
+            'light-on-primary': '#FFFFFF',
+            'light-primary-container': '#0F4C81',
+            'light-on-primary-container': '#FFFFFF',
+            'light-secondary': '#006A61',
+            'light-on-secondary': '#FFFFFF',
+            'light-secondary-container': '#CCFBF1',
+            'light-on-secondary-container': '#004D46',
+            'light-tertiary': '#532800',
+            'light-on-tertiary': '#FFFFFF',
+            'light-tertiary-container': '#FFEDE3',
+            'light-on-tertiary-container': '#4E2600',
+            'light-error': '#BA1A1A',
+            'light-on-error': '#FFFFFF',
+            'light-error-container': '#FFDAD6',
+            'light-on-error-container': '#93000A',
+            'light-background': '#F4F6F9',
+            'light-on-background': '#0B1C30',
+            'light-surface': '#F4F6F9',
+            'light-surface-dim': '#E2E8F0',
+            'light-surface-bright': '#FFFFFF',
+            'light-surface-container-lowest': '#FFFFFF',
+            'light-surface-container-low': '#F8FAFC',
+            'light-surface-container': '#EFF4FF',
+            'light-surface-container-high': '#E5EEFF',
+            'light-surface-container-highest': '#DCE9FF',
+            'light-on-surface': '#0B1C30',
+            'light-surface-variant': '#E2E8F0',
+            'light-on-surface-variant': '#42474F',
+            'light-outline': '#64748B',
+            'light-outline-variant': '#CBD5E1',
+            'light-inverse-surface': '#1E293B',
+            'light-inverse-on-surface': '#F8FAFC',
+            'light-inverse-primary': '#A0C9FF',
+            'brand': { dark: '#4A3C31', muted: '#8C7A6B', terracota: '#B87352', cream: '#F9F6F0', beige: '#D5C9BD' }
+          },
+          borderRadius: {
+            'sm': '6px',
+            'DEFAULT': '8px',
+            'md': '12px',
+            'lg': '16px',
+            'full': '9999px'
+          },
+          spacing: {
+            'xs': '4px',
+            'sm': '8px',
+            'md': '12px',
+            'lg': '16px',
+            'xl': '24px',
+            '2xl': '32px'
+          },
+          fontFamily: {
+            'sans': ['"Geist"', 'Inter', 'sans-serif'],
+            'serif': ['"DM Sans"', 'sans-serif'],
+            'headline': ['"DM Sans"', 'sans-serif'],
+            'title': ['"DM Sans"', 'sans-serif'],
+            'body': ['"Geist"', 'Inter', 'sans-serif'],
+            'label': ['"Geist"', 'Inter', 'sans-serif'],
+            'mono': ['"Geist Mono"', 'monospace']
+          },
+          fontSize: {
+            'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+            'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+            'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+            'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+            'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+            'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+            'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '400' }]
+          },
+          transitionDuration: {
+            'state-change': '100ms'
+          }
         }
       }
-    }
+    };
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
   <style>
-    /* Tabla -> tarjetas en mobile */
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    /* Tabla -> tarjetas en mobile (solo para tablas heredadas con .artesanitas-table) */
     @media (max-width: 768px) {
       .artesanitas-table-wrap { background: transparent; border: none; overflow-x: visible; }
       .artesanitas-table thead { display: none; }
@@ -35,30 +135,26 @@
       .artesanitas-table tbody { display: flex; flex-direction: column; gap: 12px; }
       .artesanitas-table tr {
         display: flex; flex-direction: column;
-        background: #fff; border: 1px solid #EBE5DE; border-radius: 14px; padding: 0 16px;
+        background: #fff; border: 1px solid #CBD5E1; border-radius: 12px; padding: 0 16px;
       }
       .artesanitas-table td {
         display: flex; justify-content: space-between; align-items: center;
-        gap: 12px; padding: 10px 0; border-bottom: 1px solid #F1EDE7; text-align: right;
+        gap: 12px; padding: 10px 0; border-bottom: 1px solid #E2E8F0; text-align: right;
       }
       .artesanitas-table td:last-child { border-bottom: none; }
       .artesanitas-table td::before {
-        content: attr(data-label); font-weight: 600; font-size: 0.72rem; color: #8C7A6B;
+        content: attr(data-label); font-weight: 600; font-size: 0.72rem; color: #64748B;
         text-transform: uppercase; letter-spacing: 0.03em; flex-shrink: 0; text-align: left;
       }
-
-      /* Título de la tarjeta (taller / inscrito / pedido): sin label, arriba, resaltado */
       .artesanitas-table td[data-label="Taller"]:first-child,
       .artesanitas-table td[data-label="Nombre"],
       .artesanitas-table td[data-label="Cliente / DNI"] {
-        padding-top: 16px; font-size: 1rem; font-weight: 700; color: #4A3C31;
+        padding-top: 16px; font-size: 1rem; font-weight: 700; color: #0B1C30;
         justify-content: flex-start; text-align: left;
       }
       .artesanitas-table td[data-label="Taller"]:first-child::before,
       .artesanitas-table td[data-label="Nombre"]::before,
       .artesanitas-table td[data-label="Cliente / DNI"]::before { display: none; }
-
-      /* Pago (select + botón + saldo) y Acciones (botones) */
       .artesanitas-table td[data-label="Pago"],
       .artesanitas-table td[data-label="Acciones"] {
         flex-direction: column; align-items: flex-start; text-align: left;
@@ -66,132 +162,446 @@
       .artesanitas-table td[data-label="Acciones"] { padding-bottom: 16px; }
       .artesanitas-table td[data-label="Acciones"] button {
         width: 100%; text-align: center; padding: 9px 0;
-        border: 1px solid #F1EDE7; border-radius: 8px; margin: 0 !important;
+        border: 1px solid #E2E8F0; border-radius: 8px; margin: 0 !important;
       }
     }
   </style>
   <script src="/js/icons.js"></script>
 </head>
 
-<body class="bg-[#F9F6F0] text-[#4A3C31] font-sans antialiased min-h-screen">
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-screen">
 
   <!-- Pantalla de login -->
-  <div id="key-gate" class="min-h-screen flex items-center justify-center px-5">
-    <div class="w-full max-w-sm bg-white rounded-3xl shadow-sm border border-[#EBE5DE] p-8 text-center">
-      <img src="/imagenes/Artesanitas/logo_artesanitas.peru.jpg" alt="Artesanitas"
-        class="h-14 w-14 object-cover rounded-full shadow-md mx-auto mb-4">
-      <h1 class="text-xl font-serif mb-1">Panel de Artesanitas</h1>
-      <p class="text-sm text-[#8C7A6B] mb-6">Ingresa con tu usuario y contraseña.</p>
+  <div id="key-gate" class="min-h-screen flex items-center justify-center px-5 bg-light-surface">
+    <div class="w-full max-w-sm bg-light-surface-container-lowest rounded-lg shadow-sm border border-light-outline-variant p-8 text-center">
+      <div class="w-14 h-14 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center mx-auto mb-4 font-headline text-headline-md">
+        AP
+      </div>
+      <h1 class="font-headline text-headline-md text-light-on-surface mb-1">Consola ERP Artesanitas</h1>
+      <p class="text-body-sm text-light-on-surface-variant mb-6">Ingresa con tu usuario y contraseña operativa.</p>
       <input type="text" id="username-input" placeholder="Usuario" autocomplete="username"
-        class="w-full px-4 py-3 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] focus:outline-none focus:border-[#B87352] mb-3">
+        class="w-full px-4 py-3 rounded border border-light-outline-variant bg-light-surface-container-low focus:bg-white focus:outline-none focus:border-light-primary mb-3 text-body-md">
       <input type="password" id="key-input" placeholder="Contraseña" autocomplete="current-password"
-        class="w-full px-4 py-3 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] focus:outline-none focus:border-[#B87352]">
-      <button type="button" class="toggle-password-link text-xs font-medium text-[#B87352] hover:underline block text-right w-full mt-1 mb-3 cursor-pointer"
+        class="w-full px-4 py-3 rounded border border-light-outline-variant bg-light-surface-container-low focus:bg-white focus:outline-none focus:border-light-primary text-body-md">
+      <button type="button" class="toggle-password-link text-label-md text-light-primary hover:underline block text-right w-full mt-1.5 mb-3 cursor-pointer"
         data-target="key-input" aria-pressed="false">Mostrar contraseña</button>
-      <div id="key-error" class="hidden text-sm text-red-600 mb-3">Usuario o contraseña incorrectos.</div>
-      <button id="key-submit" class="w-full bg-[#B87352] text-white py-3 rounded-xl font-medium hover:bg-[#A36244] transition-colors cursor-pointer">
-        Ingresar
+      <div id="key-error" class="hidden text-body-sm text-light-error mb-3">Usuario o contraseña incorrectos.</div>
+      <button id="key-submit" class="w-full bg-light-primary text-light-on-primary py-3 rounded font-label text-label-lg hover:bg-light-primary-container transition-colors cursor-pointer">
+        Ingresar al ERP
       </button>
     </div>
   </div>
 
-  <!-- Panel ERP Enterprise Shell -->
-  <div id="panel" class="hidden max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
-    <!-- Barra Ejecutiva Superior (SAP Fiori / Enterprise ERP Shell) -->
-    <header class="bg-[#2C231D] text-white rounded-2xl px-4 sm:px-6 py-3.5 shadow-md border border-[#4A3C31] flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3.5">
-        <img src="/imagenes/Artesanitas/logo_artesanitas.peru.jpg" alt="Logo" class="w-10 h-10 rounded-xl object-cover border border-white/20 shrink-0">
+  <!-- Panel ERP Minimalista con Sidebar Izquierdo Compartido -->
+  <div id="panel" class="hidden min-h-screen flex flex-col lg:flex-row bg-light-surface">
+
+    <!-- Topbar móvil (solo pantallas < lg) -->
+    <div class="lg:hidden sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center font-headline text-title-sm shrink-0">AP</div>
         <div>
-          <div class="flex items-center gap-2">
-            <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#E5B89B]">HUB MARCAS LPS · ERP SUITE</span>
-            <span id="erp-active-module-badge" class="bg-white/10 text-[#F9F6F0] text-[10px] font-mono font-bold px-2 py-0.5 rounded border border-white/15">OMS / WMS</span>
+          <span class="font-headline text-title-sm text-light-on-surface block leading-tight">Artesanitas Perú</span>
+          <span id="erp-active-module-badge-mobile" class="font-mono text-mono-sm text-light-on-surface-variant">HUB MARCAS LPS</span>
+        </div>
+      </div>
+      <button type="button" id="btn-erp-mobile-sidebar" aria-label="Abrir menú ERP"
+        class="p-2 rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">menu</span>
+      </button>
+    </div>
+
+    <!-- Backdrop móvil del sidebar -->
+    <div id="erp-sidebar-backdrop" class="hidden fixed inset-0 z-40 bg-black/40 lg:hidden"></div>
+
+    <!-- Minimal Left ERP Sidebar (Shared Shell) -->
+    <aside id="erp-sidebar" class="fixed inset-y-0 left-0 z-50 w-64 -translate-x-full lg:translate-x-0 lg:static lg:w-60 shrink-0 lg:min-h-screen bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between transition-transform duration-200">
+      <div class="p-lg flex flex-col gap-xl overflow-y-auto">
+        <!-- Brand -->
+        <div class="flex items-center justify-between gap-sm px-sm">
+          <div class="flex items-center gap-md min-w-0">
+            <div class="w-9 h-9 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+              <span class="font-headline text-title-md">AP</span>
+            </div>
+            <div class="flex flex-col min-w-0">
+              <span id="panel-negocio-nombre" class="font-headline text-title-sm text-light-on-surface truncate">Artesanitas Perú</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant">HUB MARCAS LPS</span>
+            </div>
           </div>
-          <h1 class="text-base sm:text-lg font-serif font-bold tracking-tight text-white leading-snug">
-            <span id="panel-negocio-nombre">Artesanitas Perú</span> — Consola de Operaciones
-          </h1>
+          <span id="erp-active-module-badge" class="hidden">ERP SUITE</span>
+        </div>
+
+        <!-- Primary Navigation (Entorno General + 7 ERP Modules) -->
+        <nav aria-label="Navegación principal" class="flex flex-col gap-xs">
+          <button id="tab-btn-overview" type="button"
+            class="w-full flex items-center justify-between gap-sm px-md py-sm rounded bg-light-surface-container text-light-primary cursor-pointer transition-colors duration-state-change">
+            <div class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">grid_view</span>
+              <span class="font-label text-label-lg">Entorno General</span>
+            </div>
+          </button>
+
+          <button id="tab-btn-pedidos" type="button"
+            class="w-full flex items-center justify-between gap-sm px-md py-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface cursor-pointer transition-colors duration-state-change">
+            <div class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">shopping_bag</span>
+              <span class="font-label text-label-lg">Pedidos &amp; Reservas</span>
+            </div>
+            <span id="badge-pedidos-count" class="hidden px-sm py-0.5 rounded-full bg-info-container text-on-info-container font-mono text-mono-sm tabular-nums">0</span>
+          </button>
+
+          <button id="tab-btn-inventario" type="button"
+            class="w-full flex items-center justify-between gap-sm px-md py-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface cursor-pointer transition-colors duration-state-change">
+            <div class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">inventory_2</span>
+              <span class="font-label text-label-lg">Inventario &amp; WMS</span>
+            </div>
+            <span id="badge-stock-alerta" class="hidden px-sm py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-mono text-mono-sm tabular-nums" title="Productos sin stock o bajo mínimo">0</span>
+          </button>
+
+          <button id="tab-btn-productos" type="button"
+            class="w-full flex items-center gap-sm px-md py-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface cursor-pointer transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">category</span>
+            <span class="font-label text-label-lg">Catálogo PIM</span>
+          </button>
+
+          <button id="tab-btn-bi" type="button"
+            class="w-full flex items-center gap-sm px-md py-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface cursor-pointer transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">monitoring</span>
+            <span class="font-label text-label-lg">BI &amp; Rentabilidad</span>
+          </button>
+
+          <button id="tab-btn-talleres" type="button"
+            class="w-full flex items-center gap-sm px-md py-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface cursor-pointer transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">handyman</span>
+            <span class="font-label text-label-lg">Talleres &amp; Links</span>
+          </button>
+
+          <button id="tab-btn-registros" type="button"
+            class="w-full flex items-center gap-sm px-md py-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface cursor-pointer transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+            <span class="font-label text-label-lg">Inscripciones</span>
+          </button>
+
+          <button id="tab-btn-reclamaciones" type="button"
+            class="w-full flex items-center justify-between gap-sm px-md py-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface cursor-pointer transition-colors duration-state-change">
+            <div class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu_book</span>
+              <span class="font-label text-label-lg">Reclamaciones</span>
+            </div>
+            <span id="badge-reclamaciones-count" class="hidden px-sm py-0.5 rounded-full bg-warning-container text-on-warning-container font-mono text-mono-sm tabular-nums">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Sidebar Utility Footer -->
+      <div class="p-lg border-t border-light-outline-variant flex flex-col gap-xs shrink-0">
+        <button id="btn-push-admin" type="button" class="w-full flex items-center justify-between gap-sm px-md py-xs rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface cursor-pointer">
+          <div class="flex items-center gap-sm">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+            <span class="font-label text-label-md">Alertas Push</span>
+          </div>
+        </button>
+        <a href="/" target="_blank" rel="noreferrer" class="w-full flex items-center gap-sm px-md py-xs rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">storefront</span>
+          <span class="font-label text-label-md">Ver Tienda</span>
+        </a>
+        <button id="btn-cambiar-password" type="button" class="w-full flex items-center gap-sm px-md py-xs rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface cursor-pointer">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">vpn_key</span>
+          <span class="font-label text-label-md">Clave de Acceso</span>
+        </button>
+        <button id="btn-cerrar-sesion" type="button" class="w-full flex items-center gap-sm px-md py-xs rounded text-light-error hover:bg-light-error-container hover:text-light-on-error-container cursor-pointer">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span class="font-label text-label-md">Salir</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Minimalist Workspace -->
+    <main class="flex-1 min-w-0 px-4 sm:px-xl py-5 sm:py-xl flex flex-col gap-lg">
+
+      <!-- Form cambiar contraseña -->
+      <form id="form-cambiar-password" class="hidden bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-6 space-y-4 max-w-sm">
+        <div>
+          <label class="block text-label-lg text-light-on-surface mb-1.5">Contraseña actual</label>
+          <input type="password" id="cp-actual" required autocomplete="current-password"
+            class="w-full px-3 py-2.5 rounded border border-light-outline-variant bg-light-surface-container-low focus:outline-none focus:border-light-primary text-body-md">
+          <button type="button" class="toggle-password-link text-label-md text-light-primary hover:underline mt-1 cursor-pointer"
+            data-target="cp-actual" aria-pressed="false">Mostrar contraseña</button>
+        </div>
+        <div>
+          <label class="block text-label-lg text-light-on-surface mb-1.5">Contraseña nueva (mín. 8 caracteres)</label>
+          <input type="password" id="cp-nueva" required minlength="8" autocomplete="new-password"
+            class="w-full px-3 py-2.5 rounded border border-light-outline-variant bg-light-surface-container-low focus:outline-none focus:border-light-primary text-body-md">
+          <button type="button" class="toggle-password-link text-label-md text-light-primary hover:underline mt-1 cursor-pointer"
+            data-target="cp-nueva" aria-pressed="false">Mostrar contraseña</button>
+        </div>
+        <div id="cp-error" class="hidden text-body-sm text-light-error"></div>
+        <div id="cp-success" class="hidden text-body-sm text-success">Contraseña actualizada.</div>
+        <div class="flex gap-3">
+          <button type="submit" class="bg-light-primary text-light-on-primary px-5 py-2.5 rounded text-label-lg hover:bg-light-primary-container transition-colors cursor-pointer">
+            Guardar
+          </button>
+          <button type="button" id="btn-cancelar-password" class="px-5 py-2.5 rounded text-label-lg border border-light-outline-variant hover:bg-light-surface-container-low transition-colors cursor-pointer">
+            Cancelar
+          </button>
+        </div>
+      </form>
+
+      <!-- Tab: Entorno General (Consola de Operaciones ERP) -->
+      <div id="tab-overview" class="flex flex-col gap-lg">
+        <!-- Clean Top Command Header -->
+        <header class="flex flex-wrap items-center justify-between gap-md">
+          <div class="flex flex-col gap-xs">
+            <h1 class="font-headline text-headline-lg text-light-on-surface">Consola de Operaciones ERP</h1>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Artesanitas Perú · 7 módulos conectados · Sincronización activa con tienda online</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-sm">
+            <div class="relative w-64 sm:w-72">
+              <span class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-md top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+              <input id="erp-global-search" type="search" placeholder="Buscar orden, SKU, cliente o taller..."
+                class="w-full pl-2xl pr-lg py-sm rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </div>
+
+            <button id="ov-btn-auditar-ia" type="button"
+              class="inline-flex items-center gap-sm px-md py-sm rounded bg-light-secondary text-light-on-secondary hover:opacity-90 transition-opacity duration-state-change cursor-pointer">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+              <span class="font-label text-label-lg">Auditar IA</span>
+            </button>
+
+            <a href="/pedido" target="_blank" rel="noreferrer"
+              class="inline-flex items-center gap-sm px-lg py-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+              <span class="font-label text-label-lg">Nuevo Pedido</span>
+            </a>
+          </div>
+        </header>
+
+        <!-- Glanceable 4-Column Executive KPI Strip -->
+        <section aria-label="Indicadores clave del día" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md items-stretch">
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-lg flex flex-col justify-between gap-sm">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-label text-label-md text-light-on-surface-variant">Cola Por Entregar</span>
+              <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">local_shipping</span>
+            </div>
+            <span id="ov-kpi-por-entregar" class="font-headline text-headline-lg text-light-on-surface tabular-nums">0 órdenes</span>
+            <span id="ov-kpi-por-entregar-sub" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">0 totales · 0 despachadas</span>
+          </div>
+
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-lg flex flex-col justify-between gap-sm">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-label text-label-md text-light-on-surface-variant">Alertas Stock WMS</span>
+              <span class="material-symbols-outlined text-title-md text-light-error" aria-hidden="true">warning</span>
+            </div>
+            <span id="ov-kpi-stock-alertas" class="font-headline text-headline-lg text-light-on-surface tabular-nums">0 SKUs</span>
+            <span id="ov-kpi-stock-sub" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">0 agotados · 0 bajo mínimo</span>
+          </div>
+
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-lg flex flex-col justify-between gap-sm">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-label text-label-md text-light-on-surface-variant">Auditoría IA Vouchers</span>
+              <span class="material-symbols-outlined text-title-md text-light-secondary" aria-hidden="true">verified</span>
+            </div>
+            <span id="ov-kpi-ia-pct" class="font-headline text-headline-lg text-light-on-surface tabular-nums">100% OK</span>
+            <span id="ov-kpi-ia-sub" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">0 validados · 0 por revisar</span>
+          </div>
+
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-lg flex flex-col justify-between gap-sm">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-label text-label-md text-light-on-surface-variant">Rentabilidad &amp; Talleres</span>
+              <span class="material-symbols-outlined text-title-md text-success" aria-hidden="true">trending_up</span>
+            </div>
+            <span id="ov-kpi-ventas" class="font-headline text-headline-lg text-light-on-surface tabular-nums">S/ 0.00</span>
+            <span id="ov-kpi-rentabilidad-sub" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Margen 0% · 0 talleres</span>
+          </div>
+        </section>
+
+        <!-- All 7 Modules Directory Grid -->
+        <section aria-label="Módulos del sistema" class="flex flex-col gap-md">
+          <div class="flex flex-wrap items-center justify-between gap-md">
+            <h2 class="font-headline text-headline-md text-light-on-surface">Ecosistema de Módulos</h2>
+            <span class="font-body text-body-sm text-light-on-surface-variant">Selecciona un módulo para inspeccionar su estado o abrir su consola</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-md items-stretch">
+            <!-- Module 1: OMS -->
+            <button type="button" data-go-module="pedidos" class="module-card text-left bg-light-surface-container-lowest border border-light-primary rounded-md p-lg flex flex-col justify-between gap-md hover:bg-light-surface-container-low transition-colors duration-state-change cursor-pointer">
+              <div class="flex items-start justify-between gap-sm">
+                <div class="flex items-center gap-sm">
+                  <div class="w-9 h-9 rounded bg-info-container text-on-info-container flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">shopping_bag</span>
+                  </div>
+                  <div class="flex flex-col">
+                    <span class="font-title text-title-sm text-light-on-surface">Pedidos &amp; Reservas</span>
+                    <span class="font-mono text-mono-sm text-light-on-surface-variant">OMS · Despacho</span>
+                  </div>
+                </div>
+                <span id="ov-mod-oms-badge" class="px-sm py-0.5 rounded-full bg-info-container text-on-info-container font-label text-label-sm tabular-nums">0 activas</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty">Reservas, auditoría IA de vouchers Yape/Plin, guías Shalom y post-venta.</p>
+            </button>
+
+            <!-- Module 2: WMS -->
+            <button type="button" data-go-module="inventario" class="module-card text-left bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-lg flex flex-col justify-between gap-md hover:bg-light-surface-container-low transition-colors duration-state-change cursor-pointer">
+              <div class="flex items-start justify-between gap-sm">
+                <div class="flex items-center gap-sm">
+                  <div class="w-9 h-9 rounded bg-light-error-container text-light-on-error-container flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">inventory_2</span>
+                  </div>
+                  <div class="flex flex-col">
+                    <span class="font-title text-title-sm text-light-on-surface">Inventario &amp; WMS</span>
+                    <span class="font-mono text-mono-sm text-light-on-surface-variant">Stock · EAN-13</span>
+                  </div>
+                </div>
+                <span id="ov-mod-wms-badge" class="px-sm py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm tabular-nums">0 alertas</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty">Control de stock físico, conteos cíclicos, kardex y matrícula SKU/EAN-13.</p>
+            </button>
+
+            <!-- Module 3: PIM -->
+            <button type="button" data-go-module="productos" class="module-card text-left bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-lg flex flex-col justify-between gap-md hover:bg-light-surface-container-low transition-colors duration-state-change cursor-pointer">
+              <div class="flex items-start justify-between gap-sm">
+                <div class="flex items-center gap-sm">
+                  <div class="w-9 h-9 rounded bg-light-surface-container text-light-primary flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">category</span>
+                  </div>
+                  <div class="flex flex-col">
+                    <span class="font-title text-title-sm text-light-on-surface">Catálogo PIM</span>
+                    <span class="font-mono text-mono-sm text-light-on-surface-variant">SKUs · Tienda</span>
+                  </div>
+                </div>
+                <span id="ov-mod-pim-badge" class="px-sm py-0.5 rounded-full bg-light-surface-container text-light-primary font-label text-label-sm tabular-nums">0 SKUs</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty">Fichas de producto, variantes de cerámica, precios y sincronización web.</p>
+            </button>
+
+            <!-- Module 4: BI -->
+            <button type="button" data-go-module="bi" class="module-card text-left bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-lg flex flex-col justify-between gap-md hover:bg-light-surface-container-low transition-colors duration-state-change cursor-pointer">
+              <div class="flex items-start justify-between gap-sm">
+                <div class="flex items-center gap-sm">
+                  <div class="w-9 h-9 rounded bg-success-container text-on-success-container flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">monitoring</span>
+                  </div>
+                  <div class="flex flex-col">
+                    <span class="font-title text-title-sm text-light-on-surface">BI &amp; Rentabilidad</span>
+                    <span class="font-mono text-mono-sm text-light-on-surface-variant">Márgenes · Flujo</span>
+                  </div>
+                </div>
+                <span id="ov-mod-bi-badge" class="px-sm py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm tabular-nums">0%</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty">Análisis de utilidad neta por línea artesanal, fletes y puntualidad.</p>
+            </button>
+
+            <!-- Module 5: Talleres -->
+            <button type="button" data-go-module="talleres" class="module-card text-left bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-lg flex flex-col justify-between gap-md hover:bg-light-surface-container-low transition-colors duration-state-change cursor-pointer">
+              <div class="flex items-start justify-between gap-sm">
+                <div class="flex items-center gap-sm">
+                  <div class="w-9 h-9 rounded bg-warning-container text-on-warning-container flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">handyman</span>
+                  </div>
+                  <div class="flex flex-col">
+                    <span class="font-title text-title-sm text-light-on-surface">Talleres &amp; Magic Links</span>
+                    <span class="font-mono text-mono-sm text-light-on-surface-variant">Artesanos · OT</span>
+                  </div>
+                </div>
+                <span id="ov-mod-talleres-badge" class="px-sm py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm tabular-nums">0 activos</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty">Talleres presenciales y enlaces privados para artesanos sin exponer DNI ni precios.</p>
+            </button>
+
+            <!-- Module 6: Inscripciones + Reclamaciones split -->
+            <div class="grid grid-rows-2 gap-sm">
+              <button type="button" data-go-module="registros" class="module-card text-left bg-light-surface-container-lowest border border-light-outline-variant rounded-md px-lg py-md flex items-center justify-between gap-sm hover:bg-light-surface-container-low transition-colors duration-state-change cursor-pointer">
+                <div class="flex items-center gap-sm">
+                  <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">group</span>
+                  <div class="flex flex-col">
+                    <span class="font-title text-title-sm text-light-on-surface">Inscripciones Talleres</span>
+                    <span id="ov-mod-inscripciones-sub" class="font-body text-body-sm text-light-on-surface-variant">0 inscritos registrados</span>
+                  </div>
+                </div>
+                <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+              </button>
+
+              <button type="button" data-go-module="reclamaciones" class="module-card text-left bg-light-surface-container-lowest border border-light-outline-variant rounded-md px-lg py-md flex items-center justify-between gap-sm hover:bg-light-surface-container-low transition-colors duration-state-change cursor-pointer">
+                <div class="flex items-center gap-sm">
+                  <span class="material-symbols-outlined text-title-md text-warning" aria-hidden="true">menu_book</span>
+                  <div class="flex flex-col">
+                    <span class="font-title text-title-sm text-light-on-surface">Libro Reclamaciones</span>
+                    <span id="ov-mod-reclamaciones-sub" class="font-body text-body-sm text-light-on-surface-variant">0 casos pendientes</span>
+                  </div>
+                </div>
+                <span id="ov-mod-reclamaciones-badge" class="px-sm py-0.5 rounded-full bg-warning-container text-on-warning-container font-mono text-mono-sm tabular-nums">0</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bottom Split: Live Queue + Artesanos Portal & Quick Actions -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-start">
+          <section aria-label="Actividad prioritaria y enlaces de taller" class="lg:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+            <div class="px-lg py-md border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-md">
+              <div class="flex flex-col">
+                <h3 class="font-title text-title-md text-light-on-surface">Actividad Prioritaria &amp; Portal de Artesanos</h3>
+                <span class="font-body text-body-sm text-light-on-surface-variant">Últimas órdenes en cola, alertas de inventario y enlaces de taller</span>
+              </div>
+              <button id="ov-btn-gestionar-artesanos" type="button" class="shrink-0 inline-flex items-center gap-xs px-md py-xs rounded bg-light-surface-container text-light-primary font-label text-label-md hover:bg-light-surface-container-high transition-colors duration-state-change cursor-pointer">
+                <span class="material-symbols-outlined text-title-sm" aria-hidden="true">link</span>
+                <span>Gestionar Artesanos</span>
+              </button>
+            </div>
+
+            <div id="ov-actividad-lista" class="divide-y divide-light-outline-variant">
+              <div class="px-lg py-xl text-center text-body-sm text-light-on-surface-variant">Cargando actividad operativa...</div>
+            </div>
+          </section>
+
+          <aside class="lg:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-lg flex flex-col gap-md">
+            <div class="flex items-center justify-between gap-sm">
+              <h3 class="font-title text-title-md text-light-on-surface">Acciones Rápidas &amp; Entorno</h3>
+              <span class="px-sm py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">En línea</span>
+            </div>
+
+            <div class="flex flex-col gap-sm">
+              <button id="ov-action-auditar" type="button" class="w-full flex items-center justify-between gap-sm px-md py-sm rounded border border-light-outline-variant bg-light-surface-container-low hover:bg-light-surface-container transition-colors duration-state-change cursor-pointer">
+                <div class="flex items-center gap-sm">
+                  <span class="material-symbols-outlined text-title-md text-light-secondary" aria-hidden="true">auto_awesome</span>
+                  <span class="font-label text-label-lg text-light-on-surface">Auditar Vouchers Pendientes (IA)</span>
+                </div>
+                <span id="ov-action-pendientes-ia" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">0</span>
+              </button>
+
+              <button id="ov-action-excel-oms" type="button" class="w-full flex items-center justify-between gap-sm px-md py-sm rounded border border-light-outline-variant bg-light-surface-container-low hover:bg-light-surface-container transition-colors duration-state-change cursor-pointer">
+                <div class="flex items-center gap-sm">
+                  <span class="material-symbols-outlined text-title-md text-success" aria-hidden="true">table_view</span>
+                  <span class="font-label text-label-lg text-light-on-surface">Exportar Reporte Excel OMS (.xlsx)</span>
+                </div>
+                <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">download</span>
+              </button>
+
+              <button id="ov-action-magic-link" type="button" class="w-full flex items-center justify-between gap-sm px-md py-sm rounded border border-light-outline-variant bg-light-surface-container-low hover:bg-light-surface-container transition-colors duration-state-change cursor-pointer">
+                <div class="flex items-center gap-sm">
+                  <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">add_link</span>
+                  <span class="font-label text-label-lg text-light-on-surface">Crear Magic Link de Taller</span>
+                </div>
+                <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">arrow_forward</span>
+              </button>
+            </div>
+
+            <div class="pt-md border-t border-light-outline-variant flex items-center justify-between gap-sm">
+              <div class="flex flex-col">
+                <span class="font-label text-label-md text-light-on-surface">Sesión Operativa Segura</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant">Admin · HUB MARCAS LPS</span>
+              </div>
+              <button id="ov-btn-cambiar-clave" type="button" class="px-md py-xs rounded border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change cursor-pointer">
+                Cambiar Clave
+              </button>
+            </div>
+          </aside>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
-        <a href="/" target="_blank" rel="noreferrer"
-          class="text-xs font-semibold bg-white/10 hover:bg-white/20 text-white px-3 py-2 rounded-xl border border-white/15 transition-colors inline-flex items-center gap-1.5">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5 text-[#E5B89B]"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-          <span>Ver Tienda</span>
-        </a>
-        <button id="btn-push-admin" type="button" class="text-xs font-semibold bg-[#B87352] hover:bg-[#A36244] text-white px-3 py-2 rounded-xl transition-colors cursor-pointer">
-          <span class="flex items-center gap-1.5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> Alertas Push</span>
-        </button>
-        <button id="btn-cambiar-password" type="button" class="text-xs font-semibold bg-white/10 hover:bg-white/20 text-[#F9F6F0] px-3 py-2 rounded-xl border border-white/15 transition-colors cursor-pointer">
-          Clave
-        </button>
-        <button id="btn-cerrar-sesion" type="button" class="text-xs font-bold bg-red-500/20 hover:bg-red-500/35 text-red-200 px-3 py-2 rounded-xl border border-red-400/30 transition-colors cursor-pointer">
-          Salir
-        </button>
-      </div>
-    </header>
-
-    <!-- Barra de Módulos ERP (Una sola fila horizontal limpia, sin saltos desordenados) -->
-    <nav aria-label="Módulos ERP" class="bg-white rounded-2xl border border-[#EBE5DE] p-1.5 shadow-2xs flex items-center gap-1.5 overflow-x-auto">
-      <button id="tab-btn-pedidos" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#8C7A6B] hover:text-[#4A3C31] transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
-        <span class="flex items-center gap-1.5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 text-[#B87352]"><path d="m7.5 4.27 9 5.15M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg> Pedidos &amp; Reservas</span>
-        <span id="badge-pedidos-count" class="hidden bg-[#B87352] text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold">0</span>
-      </button>
-      <button id="tab-btn-inventario" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#8C7A6B] hover:text-[#4A3C31] transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
-        <span class="flex items-center gap-1.5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 text-[#B87352]"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg> Inventario &amp; WMS</span>
-        <span id="badge-stock-alerta" class="hidden bg-red-600 text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold" title="Productos sin stock o stock crítico">0</span>
-      </button>
-      <button id="tab-btn-productos" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#8C7A6B] hover:text-[#4A3C31] transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 text-[#8C7A6B]"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
-        <span>Catálogo PIM</span>
-      </button>
-      <button id="tab-btn-bi" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#8C7A6B] hover:text-[#4A3C31] transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
-        <span class="flex items-center gap-1.5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 text-[#007A78]"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> BI &amp; Rentabilidad</span>
-      </button>
-      <button id="tab-btn-talleres" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#B87352] text-white transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        <span>Talleres</span>
-      </button>
-      <button id="tab-btn-registros" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#8C7A6B] hover:text-[#4A3C31] transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        <span>Inscripciones Talleres</span>
-      </button>
-      <button id="tab-btn-reclamaciones" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#8C7A6B] hover:text-[#4A3C31] transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 text-[#B87352]"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-        <span>Libro Reclamaciones</span>
-        <span id="badge-reclamaciones-count" class="hidden bg-red-600 text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold">0</span>
-      </button>
-    </nav>
-
-    <!-- Form cambiar contraseña -->
-    <form id="form-cambiar-password" class="hidden bg-white rounded-2xl border border-[#EBE5DE] p-6 mb-6 space-y-4 max-w-sm">
-      <div>
-        <label class="block text-sm font-medium mb-1.5">Contraseña actual</label>
-        <input type="password" id="cp-actual" required autocomplete="current-password"
-          class="w-full px-3 py-2.5 rounded-lg border border-[#D5C9BD] bg-[#F9F6F0] focus:outline-none focus:border-[#B87352]">
-        <button type="button" class="toggle-password-link text-xs font-medium text-[#B87352] hover:underline mt-1 cursor-pointer"
-          data-target="cp-actual" aria-pressed="false">Mostrar contraseña</button>
-      </div>
-      <div>
-        <label class="block text-sm font-medium mb-1.5">Contraseña nueva (mín. 8 caracteres)</label>
-        <input type="password" id="cp-nueva" required minlength="8" autocomplete="new-password"
-          class="w-full px-3 py-2.5 rounded-lg border border-[#D5C9BD] bg-[#F9F6F0] focus:outline-none focus:border-[#B87352]">
-        <button type="button" class="toggle-password-link text-xs font-medium text-[#B87352] hover:underline mt-1 cursor-pointer"
-          data-target="cp-nueva" aria-pressed="false">Mostrar contraseña</button>
-      </div>
-      <div id="cp-error" class="hidden text-sm text-red-600"></div>
-      <div id="cp-success" class="hidden text-sm text-green-700">Contraseña actualizada.</div>
-      <div class="flex gap-3">
-        <button type="submit" class="bg-[#B87352] text-white px-5 py-2.5 rounded-xl text-sm font-medium hover:bg-[#A36244] transition-colors cursor-pointer">
-          Guardar
-        </button>
-        <button type="button" id="btn-cancelar-password" class="px-5 py-2.5 rounded-xl text-sm font-medium border border-[#D5C9BD] hover:bg-[#F9F6F0] transition-colors cursor-pointer">
-          Cancelar
-        </button>
-      </div>
-    </form>
-
     <!-- Tab: Talleres -->
-    <div id="tab-talleres">
+    <div id="tab-talleres" class="hidden">
       <div class="flex flex-wrap justify-between items-end gap-3 mb-4">
         <div class="flex flex-wrap gap-3 items-end">
           <div>
@@ -437,85 +847,117 @@
     </div>
 
     <!-- Tab: Pedidos & Preventas (OMS / Módulo de Reservas) -->
-    <div id="tab-pedidos" class="hidden space-y-4">
+    <div id="tab-pedidos" class="hidden flex flex-col gap-lg">
       <datalist id="lista-artesanos-datalist"></datalist>
 
-      <!-- Barra de Búsqueda, Filtros OMS y Exportación Ejecutiva (Encapsulada estilo SAP / Shopify Orders) -->
-      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#EBE5DE] shadow-2xs space-y-3.5">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1EDE7] pb-3">
-          <div>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-[#B87352] block">OMS · Order Management System</span>
-            <h2 class="text-base sm:text-lg font-serif font-bold text-[#4A3C31]">Gestión de Pedidos, Reservas &amp; Despacho Nacional</h2>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="btn-auditar-vouchers-pendientes" type="button"
-              class="bg-[#007A78]/10 hover:bg-[#007A78] text-[#007A78] hover:text-white border border-[#007A78]/30 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors inline-flex items-center gap-1.5 cursor-pointer"
-              title="Ejecutar Visión IA en todos los comprobantes que quedaron pendientes de validación">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5">
-                <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/>
-              </svg>
-              <span>Auditar Pendientes (IA)</span>
-            </button>
-            <button id="btn-exportar-pedidos-csv" type="button"
-              class="bg-[#F9F6F0] hover:bg-[#EBE5DE] text-[#4A3C31] border border-[#D5C9BD] px-3.5 py-2 rounded-xl text-xs font-bold transition-colors inline-flex items-center gap-1.5 cursor-pointer">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
-              </svg>
-              Exportar CSV
-            </button>
-            <button id="btn-exportar-pedidos-xlsx" type="button"
-              class="bg-[#1D6F42] text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-[#155331] transition-colors inline-flex items-center gap-1.5 shadow-2xs cursor-pointer">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
-              </svg>
-              Excel OMS (.xlsx)
-            </button>
-          </div>
+      <!-- Clean Top Header (OMS Minimal) -->
+      <header class="flex flex-wrap items-center justify-between gap-md">
+        <div class="flex flex-col gap-xs">
+          <h2 class="font-headline text-headline-lg text-light-on-surface">Pedidos, Seguimiento &amp; Post-Venta</h2>
+          <p id="oms-header-sub" class="font-body text-body-sm text-light-on-surface-variant">Cargando órdenes activas y saldos...</p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
-          <div class="lg:col-span-4">
-            <label for="filtro-pedido-search" class="block text-xs font-semibold text-[#4A3C31] mb-1.5">Buscar Orden, Cliente, DNI o Guía</label>
-            <div class="relative">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 text-[#8C7A6B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
-                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-              </svg>
-              <input type="search" id="filtro-pedido-search" placeholder="Código DAP-1126-0101, DNI, nombre, celular..."
-                class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] focus:bg-white text-xs sm:text-sm font-medium focus:outline-none focus:border-[#B87352]">
-            </div>
-          </div>
-          <div class="lg:col-span-2">
-            <label for="filtro-pedido-entrega" class="block text-xs font-semibold text-[#8C7A6B] mb-1.5">Modalidad Entrega</label>
-            <select id="filtro-pedido-entrega" class="w-full px-3 py-2.5 rounded-xl border border-[#D5C9BD] bg-white text-xs sm:text-sm focus:outline-none focus:border-[#B87352]">
+        <div class="flex flex-wrap items-center gap-sm">
+          <button id="btn-auditar-vouchers-pendientes" type="button"
+            class="inline-flex items-center gap-sm px-md py-sm rounded bg-light-secondary text-light-on-secondary hover:opacity-90 transition-opacity duration-state-change cursor-pointer"
+            title="Ejecutar Visión IA en todos los comprobantes pendientes">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+            <span class="font-label text-label-lg">Auditar IA</span>
+          </button>
+          <button id="btn-exportar-pedidos-xlsx" type="button"
+            class="inline-flex items-center gap-sm px-md py-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">download</span>
+            <span class="font-label text-label-lg">Excel OMS</span>
+          </button>
+          <button id="btn-exportar-pedidos-csv" type="button"
+            class="inline-flex items-center gap-xs px-md py-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change cursor-pointer">
+            <span class="font-label text-label-md">CSV</span>
+          </button>
+          <button id="btn-oms-toggle-filtros" type="button"
+            class="inline-flex items-center gap-xs px-md py-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">tune</span>
+            <span class="font-label text-label-md">Filtros &amp; Talleres</span>
+          </button>
+          <a href="/pedido" target="_blank" rel="noreferrer"
+            class="inline-flex items-center gap-sm px-lg py-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span class="font-label text-label-lg">Nuevo Pedido</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Single Smart Search + Quick Filter Chips -->
+      <section class="flex flex-wrap items-center justify-between gap-md">
+        <div class="flex flex-wrap items-center gap-xs" role="tablist" aria-label="Vistas rápidas de pedidos">
+          <button type="button" id="btn-pedidos-vista-activos" role="tab" aria-selected="true"
+            class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-primary text-light-on-primary transition-colors duration-state-change cursor-pointer">
+            <span class="font-label text-label-md">Por Entregar</span>
+            <span id="count-pedidos-activos" class="font-mono text-mono-sm tabular-nums">0</span>
+          </button>
+          <button type="button" id="btn-pedidos-vista-transito" role="tab" aria-selected="false"
+            class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change cursor-pointer">
+            <span class="font-label text-label-md">En Tránsito</span>
+            <span id="count-pedidos-transito" class="font-mono text-mono-sm tabular-nums">0</span>
+          </button>
+          <button type="button" id="btn-pedidos-vista-postventa" role="tab" aria-selected="false"
+            class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change cursor-pointer">
+            <span class="font-label text-label-md">Post-Venta</span>
+            <span id="count-pedidos-postventa" class="font-mono text-mono-sm tabular-nums">0</span>
+          </button>
+          <button type="button" id="btn-pedidos-vista-archivados" role="tab" aria-selected="false"
+            class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change cursor-pointer">
+            <span class="font-label text-label-md">Entregados</span>
+            <span id="count-pedidos-archivados" class="font-mono text-mono-sm tabular-nums">0</span>
+          </button>
+          <button type="button" id="btn-pedidos-vista-todos" role="tab" aria-selected="false"
+            class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change cursor-pointer">
+            <span class="font-label text-label-md">Todos</span>
+            <span id="count-pedidos-todos" class="font-mono text-mono-sm tabular-nums">0</span>
+          </button>
+        </div>
+
+        <label class="relative flex items-center w-full sm:w-80">
+          <span aria-hidden="true" class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-md pointer-events-none">search</span>
+          <input type="search" id="filtro-pedido-search" placeholder="Buscar código, cliente, DNI o guía..."
+            class="w-full pl-2xl pr-md py-xs rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+        </label>
+      </section>
+
+      <!-- Panel Desplegable de Filtros Avanzados & Portal de Artesanos -->
+      <section id="oms-panel-filtros" class="hidden bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-lg space-y-md">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md items-end">
+          <div>
+            <label for="filtro-pedido-entrega" class="block font-label text-label-md text-light-on-surface-variant mb-1">Modalidad Entrega</label>
+            <select id="filtro-pedido-entrega" class="w-full px-3 py-2 rounded border border-light-outline-variant bg-white text-body-md focus:outline-none focus:border-light-primary">
               <option value="">Todas las entregas</option>
               <option value="provincia">Envío Shalom</option>
               <option value="recojo_local">Recojo Taller Trujillo</option>
             </select>
           </div>
-          <div class="lg:col-span-2">
-            <label for="filtro-pedido-pago" class="block text-xs font-semibold text-[#8C7A6B] mb-1.5">Estado de Pago</label>
-            <select id="filtro-pedido-pago" class="w-full px-3 py-2.5 rounded-xl border border-[#D5C9BD] bg-white text-xs sm:text-sm focus:outline-none focus:border-[#B87352]">
+          <div>
+            <label for="filtro-pedido-pago" class="block font-label text-label-md text-light-on-surface-variant mb-1">Estado de Pago</label>
+            <select id="filtro-pedido-pago" class="w-full px-3 py-2 rounded border border-light-outline-variant bg-white text-body-md focus:outline-none focus:border-light-primary">
               <option value="">Todos los pagos</option>
               <option value="parcial">Parcial (Adelanto Reserva)</option>
               <option value="completo">Pagado 100%</option>
               <option value="pendiente">Pendiente</option>
             </select>
           </div>
-          <div class="lg:col-span-2">
-            <label for="filtro-pedido-voucher" class="block text-xs font-semibold text-[#8C7A6B] mb-1.5">Auditoría IA Voucher</label>
-            <select id="filtro-pedido-voucher" class="w-full px-3 py-2.5 rounded-xl border border-[#D5C9BD] bg-white text-xs sm:text-sm focus:outline-none focus:border-[#B87352]">
+          <div>
+            <label for="filtro-pedido-voucher" class="block font-label text-label-md text-light-on-surface-variant mb-1">Auditoría IA Voucher</label>
+            <select id="filtro-pedido-voucher" class="w-full px-3 py-2 rounded border border-light-outline-variant bg-white text-body-md focus:outline-none focus:border-light-primary">
               <option value="">Todos los vouchers</option>
               <option value="verificado">Verificado IA</option>
               <option value="alertas">Alertas (Duplicado / Difiere)</option>
               <option value="pendiente">Pendiente revisión</option>
             </select>
           </div>
-          <div class="lg:col-span-2">
-            <div class="flex items-center justify-between mb-1.5">
-              <label for="filtro-pedido-estado" class="block text-xs font-semibold text-[#8C7A6B]">Etapa Operativa</label>
-              <button id="btn-limpiar-filtros-pedidos" type="button" class="text-[11px] font-bold text-[#B87352] hover:underline cursor-pointer">Limpiar</button>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="filtro-pedido-estado" class="block font-label text-label-md text-light-on-surface-variant">Etapa Operativa</label>
+              <button id="btn-limpiar-filtros-pedidos" type="button" class="text-label-sm text-light-primary hover:underline cursor-pointer">Limpiar</button>
             </div>
-            <select id="filtro-pedido-estado" class="w-full px-3 py-2.5 rounded-xl border border-[#D5C9BD] bg-white text-xs sm:text-sm focus:outline-none focus:border-[#B87352]">
+            <select id="filtro-pedido-estado" class="w-full px-3 py-2 rounded border border-light-outline-variant bg-white text-body-md focus:outline-none focus:border-light-primary">
               <option value="">Todas las etapas</option>
               <option value="cotizado">1. Cotizado / Solicitud</option>
               <option value="reservado">2. Reserva Confirmada</option>
@@ -529,114 +971,155 @@
             </select>
           </div>
         </div>
-      </div>
 
-      <!-- Directorio Colapsable de Artesanos Aliados & Magic Links -->
-      <details class="group bg-white rounded-2xl border border-[#EBE5DE] shadow-2xs overflow-hidden">
-        <summary class="px-5 py-3.5 cursor-pointer flex flex-wrap items-center justify-between gap-3 select-none hover:bg-[#F9F6F0]/60 transition-colors list-none">
-          <div class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-lg bg-[#B87352]/15 text-[#B87352] flex items-center justify-center shrink-0">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
-            </span>
+        <div class="pt-md border-t border-light-outline-variant space-y-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span class="text-xs sm:text-sm font-bold text-[#4A3C31] block">Portal de Artesanos Tercerizados &amp; Magic Links de Taller</span>
-              <span class="text-[11px] text-[#8C7A6B]">Despliega para crear enlaces de seguimiento privados para talleres aliados (sin exponer precios ni DNI de clientes).</span>
+              <span class="font-title text-title-sm text-light-on-surface block">Portal de Artesanos Tercerizados &amp; Magic Links de Taller</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant">Enlaces privados para talleres aliados (sin exponer DNI ni precios).</span>
             </div>
           </div>
-          <span class="text-xs font-bold text-[#B87352] bg-[#F9F6F0] px-3 py-1.5 rounded-xl border border-[#D5C9BD] group-open:bg-[#4A3C31] group-open:text-white transition-colors">
-            Gestionar Artesanos ▾
-          </span>
-        </summary>
-        <div class="p-4 sm:p-5 border-t border-[#EBE5DE] bg-[#F9F6F0]/40 space-y-3">
           <form id="form-nuevo-artesano" class="flex flex-wrap items-center gap-2">
             <input type="text" id="na-nombre" required maxlength="100" placeholder="Nombre del Artesano / Taller"
-              class="px-3 py-2 rounded-xl border border-[#D5C9BD] bg-white text-xs font-medium focus:outline-none focus:border-[#B87352] flex-1 min-w-[200px]">
+              class="px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-low text-body-md focus:bg-white focus:outline-none focus:border-light-primary flex-1 min-w-[200px]">
             <input type="tel" id="na-whatsapp" maxlength="20" placeholder="WhatsApp (ej. 987654321)"
-              class="px-3 py-2 rounded-xl border border-[#D5C9BD] bg-white text-xs font-medium focus:outline-none focus:border-[#B87352] w-48">
+              class="px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-low text-body-md focus:bg-white focus:outline-none focus:border-light-primary w-48">
             <button type="submit"
-              class="bg-[#B87352] hover:bg-[#A36244] text-white px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer">
+              class="bg-light-primary hover:bg-light-primary-container text-light-on-primary px-4 py-2 rounded font-label text-label-md transition-colors cursor-pointer">
               + Crear / Obtener Magic Link
             </button>
           </form>
           <div id="artesanos-magic-links-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-1"></div>
         </div>
-      </details>
+      </section>
 
-      <!-- Contenedor Unificado ERP: Bandeja Operativa OMS + Tabla de Alta Densidad -->
-      <div class="artesanitas-table-wrap bg-white rounded-2xl border border-[#EBE5DE] overflow-hidden shadow-2xs">
-        <!-- Header de Cola Operativa OMS (Por Entregar vs Despachados / Archivados) -->
-        <div class="px-4 sm:px-5 py-3.5 bg-[#F9F6F0]/70 border-b border-[#EBE5DE] flex flex-wrap items-center justify-between gap-3">
-          <div class="inline-flex flex-wrap items-center bg-white rounded-xl border border-[#D5C9BD] p-1 shadow-2xs gap-1">
-            <button type="button" id="btn-pedidos-vista-activos"
-              class="px-3.5 py-2 rounded-lg text-xs font-bold bg-[#4A3C31] text-white transition-all inline-flex items-center gap-2 cursor-pointer shadow-2xs">
-              <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
-              <span>Por Entregar</span>
-              <span id="count-pedidos-activos" class="bg-white/20 text-white text-[10px] px-1.5 py-0.5 rounded-full font-extrabold">0</span>
-            </button>
-            <button type="button" id="btn-pedidos-vista-archivados"
-              class="px-3.5 py-2 rounded-lg text-xs font-semibold text-[#8C7A6B] hover:text-[#4A3C31] hover:bg-[#F9F6F0] transition-all inline-flex items-center gap-1.5 cursor-pointer">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="w-3.5 h-3.5 text-[#008f6b] shrink-0"><polyline points="20 6 9 17 4 12"/></svg>
-              <span>Despachados / Archivados</span>
-              <span id="count-pedidos-archivados" class="bg-[#F1EDE7] text-[#4A3C31] text-[10px] px-1.5 py-0.5 rounded-full font-bold">0</span>
-            </button>
-            <button type="button" id="btn-pedidos-vista-todos"
-              class="px-3.5 py-2 rounded-lg text-xs font-semibold text-[#8C7A6B] hover:text-[#4A3C31] hover:bg-[#F9F6F0] transition-all inline-flex items-center gap-1.5 cursor-pointer">
-              <span>Todos</span>
-              <span id="count-pedidos-todos" class="bg-[#F1EDE7] text-[#4A3C31] text-[10px] px-1.5 py-0.5 rounded-full font-bold">0</span>
-            </button>
+      <!-- Minimalist Master-Detail Workspace -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-start">
+
+        <!-- Clean 4-Column Order List -->
+        <section class="lg:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+          <div id="pedidos-top-scroll" class="hidden overflow-x-auto border-b border-light-outline-variant bg-light-surface-container-low">
+            <div id="pedidos-top-scroll-inner" class="h-2"></div>
           </div>
-          <div class="flex items-center gap-2 text-xs">
-            <span id="pedidos-vista-resumen" class="font-semibold text-[#4A3C31] bg-white px-3 py-1.5 rounded-xl border border-[#EBE5DE]">Mostrando órdenes pendientes de entrega</span>
+          <div id="pedidos-table-scroll" class="overflow-x-auto">
+            <table id="pedidos-table" class="w-full border-collapse text-left">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th scope="col" class="px-lg py-md text-light-on-surface-variant uppercase">
+                    <span class="font-label text-label-sm">Pedido &amp; Cliente</span>
+                  </th>
+                  <th scope="col" class="px-md py-md text-light-on-surface-variant uppercase">
+                    <span class="font-label text-label-sm">Entrega</span>
+                  </th>
+                  <th scope="col" class="px-md py-md text-light-on-surface-variant uppercase">
+                    <span class="font-label text-label-sm">Total &amp; Pago</span>
+                  </th>
+                  <th scope="col" class="px-lg py-md text-right text-light-on-surface-variant uppercase">
+                    <span class="font-label text-label-sm">Estado</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="pedidos-tbody" class="divide-y divide-light-outline-variant"></tbody>
+            </table>
           </div>
-        </div>
+          <p id="pedidos-empty" class="hidden text-center text-body-sm text-light-on-surface-variant py-12">No hay pedidos ni reservas que coincidan con el filtro.</p>
 
-        <!-- Barra de scroll horizontal superior sincronizada (solo visible si la tabla excede el ancho) -->
-        <div id="pedidos-top-scroll" class="hidden overflow-x-auto border-b border-[#EBE5DE] bg-[#FAF7F2]">
-          <div id="pedidos-top-scroll-inner" class="h-3"></div>
-        </div>
+          <!-- Minimal Footer -->
+          <div class="px-lg py-md bg-light-surface-container-low border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-sm">
+            <span id="pedidos-vista-resumen" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Mostrando órdenes pendientes de entrega</span>
+            <div class="flex items-center gap-xs">
+              <button id="btn-pedidos-prev" type="button" class="px-md py-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:bg-light-surface-container cursor-pointer disabled:opacity-40">Anterior</button>
+              <button id="btn-pedidos-next" type="button" class="px-md py-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:bg-light-surface-container cursor-pointer disabled:opacity-40">Siguiente</button>
+            </div>
+          </div>
+        </section>
 
-        <div id="pedidos-table-scroll" class="overflow-auto max-h-[70vh]">
-          <table id="pedidos-table" class="artesanitas-table w-full text-sm border-collapse">
-            <thead class="sticky top-0 z-20 bg-[#FAF7F2] shadow-2xs">
-              <tr class="border-b border-[#EBE5DE] text-left text-[#8C7A6B] text-[11px] uppercase tracking-wider">
-                <th class="px-3 py-3 font-bold lg:sticky lg:left-0 lg:z-30 bg-[#FAF7F2] lg:shadow-[4px_0_8px_-4px_rgba(74,60,49,0.08)]">Orden &amp; Cliente</th>
-                <th class="px-2.5 py-3 font-bold">Contacto &amp; CX</th>
-                <th class="px-2.5 py-3 font-bold">Logística &amp; Destino</th>
-                <th class="px-2.5 py-3 font-bold">Ítems &amp; Entrega</th>
-                <th class="px-2.5 py-3 font-bold">Finanzas &amp; Auditoría IA</th>
-                <th class="px-2.5 py-3 font-bold">Etapa &amp; Orden de Trabajo (OT)</th>
-                <th class="px-2.5 py-3 font-bold text-center">Pendiente</th>
-                <th class="px-2.5 py-3 font-bold text-center">Despachado</th>
-                <th class="px-3 py-3 font-bold text-right">Acciones</th>
-              </tr>
-            </thead>
-            <tbody id="pedidos-tbody" class="divide-y divide-[#F1EDE7]"></tbody>
-          </table>
-        </div>
-        <p id="pedidos-empty" class="hidden text-center text-[#8C7A6B] py-12">No hay pedidos ni reservas que coincidan con el filtro.</p>
+        <!-- Tabbed Order Inspector (Resumen & Tracking | Finanzas & IA | Post-Venta) -->
+        <aside id="oms-inspector" class="lg:col-span-5 lg:sticky lg:top-6 bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col">
+          <div id="oms-inspector-empty" class="p-2xl text-center text-body-sm text-light-on-surface-variant">
+            Selecciona una orden de la lista para inspeccionar su seguimiento, finanzas IA y despacho.
+          </div>
+          <div id="oms-inspector-content" class="hidden flex flex-col">
+            <!-- Header -->
+            <div class="p-lg border-b border-light-outline-variant flex items-start justify-between gap-md">
+              <div class="flex flex-col gap-xs min-w-0">
+                <div class="flex items-center gap-sm">
+                  <span id="oms-insp-code" class="font-mono text-mono-md text-light-primary tabular-nums">--</span>
+                  <span id="oms-insp-date" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">--</span>
+                </div>
+                <h3 id="oms-insp-client" class="font-headline text-headline-md text-light-on-surface truncate">--</h3>
+                <span id="oms-insp-dni" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">DNI: --</span>
+              </div>
+              <a id="oms-insp-wa" href="#" target="_blank" rel="noreferrer"
+                class="shrink-0 inline-flex items-center gap-xs px-md py-xs rounded-full bg-success-container text-on-success-container hover:opacity-90">
+                <span class="material-symbols-outlined text-body-sm" aria-hidden="true">chat</span>
+                <span class="font-label text-label-sm">WhatsApp</span>
+              </a>
+            </div>
+
+            <!-- Inspector Sub-Tabs -->
+            <div role="tablist" aria-label="Secciones del pedido" class="px-lg flex items-center gap-lg border-b border-light-outline-variant bg-light-surface-container-low overflow-x-auto">
+              <button type="button" role="tab" aria-selected="true" data-oms-tab="oms-panel-tracking" class="oms-insp-tab py-md border-b-2 border-light-primary text-light-primary font-label text-label-md whitespace-nowrap cursor-pointer">Resumen &amp; Tracking</button>
+              <button type="button" role="tab" aria-selected="false" data-oms-tab="oms-panel-finanzas" class="oms-insp-tab py-md border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md whitespace-nowrap cursor-pointer">Finanzas &amp; IA</button>
+              <button type="button" role="tab" aria-selected="false" data-oms-tab="oms-panel-postventa" class="oms-insp-tab py-md border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md whitespace-nowrap cursor-pointer">Post-Venta</button>
+            </div>
+
+            <!-- TAB 1: Resumen & Tracking -->
+            <div id="oms-panel-tracking" role="tabpanel" class="oms-insp-panel p-lg flex flex-col gap-lg">
+              <div class="flex flex-col gap-sm">
+                <span class="font-label text-label-sm text-light-on-surface-variant uppercase">Seguimiento en Vivo</span>
+                <div id="oms-insp-timeline" class="grid grid-cols-4 gap-xs"></div>
+              </div>
+
+              <div class="p-md rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-xs">
+                <span class="font-label text-label-sm text-light-on-surface-variant uppercase">Ítems &amp; Agencia</span>
+                <div id="oms-insp-items" class="font-title text-title-sm text-light-on-surface space-y-1">--</div>
+                <span id="oms-insp-address" class="font-body text-body-sm text-light-on-surface mt-1">--</span>
+                <span id="oms-insp-ref" class="font-body text-body-sm text-light-on-surface-variant"></span>
+                <span id="oms-insp-entrega-meta" class="font-mono text-mono-sm text-light-primary mt-1"></span>
+              </div>
+
+              <div id="oms-insp-ot-slot" class="flex flex-col gap-sm"></div>
+            </div>
+
+            <!-- TAB 2: Finanzas & IA -->
+            <div id="oms-panel-finanzas" role="tabpanel" class="oms-insp-panel hidden p-lg flex flex-col gap-md">
+              <div id="oms-insp-finanzas-slot" class="flex flex-col gap-md"></div>
+            </div>
+
+            <!-- TAB 3: Post-Venta -->
+            <div id="oms-panel-postventa" role="tabpanel" class="oms-insp-panel hidden p-lg flex flex-col gap-md">
+              <div id="oms-insp-postventa-slot" class="flex flex-col gap-md"></div>
+            </div>
+
+            <!-- Inspector Footer -->
+            <div id="oms-insp-footer" class="px-lg py-md bg-light-surface-container-low border-t border-light-outline-variant flex items-center justify-between gap-sm"></div>
+          </div>
+        </aside>
+
       </div>
 
-      <!-- Tarjetas Métricas KPI (En la parte inferior para priorizar la operación diaria) -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div class="bg-white p-4 rounded-2xl border border-[#EBE5DE] shadow-2xs">
-          <p class="text-[11px] text-[#8C7A6B] font-bold uppercase tracking-wider">Total Órdenes</p>
-          <p id="kpi-pedidos-total" class="text-2xl font-extrabold text-[#4A3C31] mt-1">0</p>
-          <span class="text-[11px] text-[#8C7A6B]">Ventas Directas + Preventas</span>
+      <!-- Tarjetas Métricas KPI (Compactas) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-md">
+        <div class="bg-light-surface-container-lowest p-lg rounded-md border border-light-outline-variant">
+          <p class="font-label text-label-sm text-light-on-surface-variant uppercase">Total Órdenes</p>
+          <p id="kpi-pedidos-total" class="font-headline text-headline-md text-light-on-surface mt-1 tabular-nums">0</p>
+          <span class="font-body text-body-sm text-light-on-surface-variant">Ventas Directas + Preventas</span>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-[#EBE5DE] shadow-2xs">
-          <p class="text-[11px] text-[#008f6b] font-bold uppercase tracking-wider">Total Recaudado</p>
-          <p id="kpi-pedidos-recaudado" class="text-2xl font-extrabold text-[#008f6b] mt-1">S/ 0.00</p>
-          <span class="text-[11px] text-[#8C7A6B]">Plin / Yape / Mercado Pago</span>
+        <div class="bg-light-surface-container-lowest p-lg rounded-md border border-light-outline-variant">
+          <p class="font-label text-label-sm text-success uppercase">Total Recaudado</p>
+          <p id="kpi-pedidos-recaudado" class="font-headline text-headline-md text-success mt-1 tabular-nums">S/ 0.00</p>
+          <span class="font-body text-body-sm text-light-on-surface-variant">Plin / Yape / Mercado Pago</span>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-[#EBE5DE] shadow-2xs">
-          <p class="text-[11px] text-[#B87352] font-bold uppercase tracking-wider">Saldo por Cobrar</p>
-          <p id="kpi-pedidos-saldo" class="text-2xl font-extrabold text-[#B87352] mt-1">S/ 0.00</p>
-          <span class="text-[11px] text-[#8C7A6B]">Contra entrega / envío</span>
+        <div class="bg-light-surface-container-lowest p-lg rounded-md border border-light-outline-variant">
+          <p class="font-label text-label-sm text-warning uppercase">Saldo por Cobrar</p>
+          <p id="kpi-pedidos-saldo" class="font-headline text-headline-md text-warning mt-1 tabular-nums">S/ 0.00</p>
+          <span class="font-body text-body-sm text-light-on-surface-variant">Contra entrega / envío</span>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-[#EBE5DE] shadow-2xs">
-          <p class="text-[11px] text-[#742284] font-bold uppercase tracking-wider">Logística &amp; Despacho</p>
-          <p id="kpi-pedidos-envios" class="text-2xl font-extrabold text-[#742284] mt-1">0</p>
-          <span class="text-[11px] text-[#8C7A6B]">Shalom / Retiro en Taller</span>
+        <div class="bg-light-surface-container-lowest p-lg rounded-md border border-light-outline-variant">
+          <p class="font-label text-label-sm text-light-primary uppercase">Logística &amp; Despacho</p>
+          <p id="kpi-pedidos-envios" class="font-headline text-headline-md text-light-primary mt-1 tabular-nums">0</p>
+          <span class="font-body text-body-sm text-light-on-surface-variant">Shalom / Retiro en Taller</span>
         </div>
       </div>
     </div>
@@ -736,54 +1219,66 @@
     </div>
 
     <!-- Tab: Sistema de Inventarios, Conteo Físico & Matrícula SKU / EAN-13 (Shopify WMS) -->
-    <div id="tab-inventario" class="hidden space-y-6">
-      <!-- Cabecera WMS con Botones de Matrícula Masiva, Conteo Masivo y Exportación -->
-      <div class="bg-white p-5 rounded-3xl border border-[#EBE5DE] shadow-2xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
-          <span class="inline-flex items-center gap-1.5 bg-[#007A78]/10 text-[#007A78] text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-1">
-            Shopify-Grade WMS · Control de Mercadería & Códigos GS1
-          </span>
-          <h2 class="text-lg sm:text-xl font-serif font-bold text-[#4A3C31] flex items-center gap-2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 text-[#B87352]"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg> Sistema de Inventarios, Conteo Físico y Matrícula SKU / EAN-13</h2>
-          <p class="text-xs text-[#8C7A6B]">Registra entradas de mercadería, realiza conteos físicos cíclicos, matricula códigos nuevos con SKU estructurado y código de barras EAN-13 oficial e imprime etiquetas.</p>
+    <div id="tab-inventario" class="hidden flex flex-col gap-lg">
+      <!-- Clean Top Header (WMS Minimal) -->
+      <header class="flex flex-wrap items-center justify-between gap-md">
+        <div class="flex flex-col gap-xs">
+          <h2 class="font-headline text-headline-lg text-light-on-surface">Stock, Almacenes &amp; Reposición</h2>
+          <p id="wms-header-sub" class="font-body text-body-sm text-light-on-surface-variant">Cargando SKUs, alertas y valorización...</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2 shrink-0">
+
+        <div class="flex flex-wrap items-center gap-sm">
           <button type="button" id="btn-inv-matricular-masivo"
-            class="bg-[#B87352] hover:bg-[#A36244] text-white px-4 py-2.5 rounded-xl text-xs font-bold transition-colors shadow-2xs cursor-pointer">
-            <span class="flex items-center gap-1.5 justify-center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Auto-Matricular Todo el Catálogo (SKU + EAN-13)</span>
+            class="inline-flex items-center gap-sm px-md py-sm rounded bg-light-secondary text-light-on-secondary hover:opacity-90 transition-opacity duration-state-change cursor-pointer"
+            title="Auto-matricular catálogo con SKU y código de barras EAN-13">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+            <span class="font-label text-label-lg">Auto-SKU / EAN</span>
           </button>
-          <button type="button" id="btn-inv-abrir-matricula"
-            class="bg-[#4A3C31] hover:bg-[#322821] text-white px-4 py-2.5 rounded-xl text-xs font-bold transition-colors shadow-2xs cursor-pointer">
-            + Matricular Nueva Mercadería
+          <button type="button" id="btn-camara-scanner-wms"
+            class="inline-flex items-center gap-sm px-md py-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">qr_code_scanner</span>
+            <span class="font-label text-label-lg">Escáner</span>
           </button>
           <button type="button" id="btn-inv-export-xlsx"
-            class="bg-[#1D6F42] hover:bg-[#155331] text-white px-4 py-2.5 rounded-xl text-xs font-bold transition-colors shadow-2xs cursor-pointer">
-            <span class="flex items-center gap-1.5 justify-center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Excel Inventario & Kardex (.xlsx)</span>
+            class="inline-flex items-center gap-sm px-md py-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">history</span>
+            <span class="font-label text-label-lg">Kardex (.xlsx)</span>
+          </button>
+          <button type="button" id="btn-wms-toggle-filtros"
+            class="inline-flex items-center gap-xs px-md py-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">tune</span>
+            <span class="font-label text-label-md">Filtros</span>
+          </button>
+          <button type="button" id="btn-inv-abrir-matricula"
+            class="inline-flex items-center gap-sm px-lg py-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span class="font-label text-label-lg">+ Matricular</span>
           </button>
         </div>
-      </div>
+      </header>
 
-      <!-- Formulario Rápido: Matrícula de Mercadería Nueva con Generador Automático SKU + EAN-13 y Vista Previa de Código de Barras -->
-      <form id="form-matricula-mercaderia" class="hidden bg-white rounded-3xl border-2 border-[#B87352]/40 p-5 sm:p-6 space-y-4 shadow-sm">
-        <div class="flex items-center justify-between border-b border-[#EBE5DE] pb-3">
+      <!-- Formulario Rápido: Matrícula de Mercadería Nueva (se muestra al pulsar + Matricular) -->
+      <form id="form-matricula-mercaderia" class="hidden bg-light-surface-container-lowest rounded-md border-2 border-light-primary/30 p-lg space-y-md shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-sm border-b border-light-outline-variant pb-md">
           <div>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-[#B87352] block">Matrícula Oficial de Mercadería</span>
-            <h3 class="text-base font-serif font-bold text-[#4A3C31]">Matricular Producto Nuevo con SKU Interno y Código de Barras EAN-13</h3>
+            <span class="font-mono text-mono-sm uppercase text-light-primary block">Matrícula Oficial de Mercadería</span>
+            <h3 class="font-headline text-headline-md text-light-on-surface">Matricular Producto Nuevo con SKU Interno y EAN-13</h3>
           </div>
           <button type="button" id="btn-inv-regenerar-codigos"
-            class="bg-[#F9F6F0] hover:bg-[#EBE5DE] text-[#4A3C31] border border-[#D5C9BD] px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer">
-            <span class="flex items-center gap-1.5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg> Generar nuevo SKU + EAN-13</span>
+            class="bg-light-surface-container-low hover:bg-light-surface-container text-light-on-surface border border-light-outline-variant px-md py-xs rounded font-label text-label-md transition-colors cursor-pointer">
+            Generar nuevo SKU + EAN-13
           </button>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-md">
           <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-[#4A3C31] mb-1">Nombre de la Mercadería / Pieza <span class="text-red-500">*</span></label>
+            <label class="block font-label text-label-md text-light-on-surface mb-1">Nombre de la Mercadería / Pieza <span class="text-light-error">*</span></label>
             <input type="text" id="mat-nombre" required maxlength="150" placeholder="Ej: Fuente Artesanal Hortensias 30cm"
-              class="w-full px-3 py-2.5 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] text-sm focus:outline-none focus:border-[#B87352]">
+              class="w-full px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-low text-body-md focus:bg-white focus:outline-none focus:border-light-primary">
           </div>
           <div>
-            <label class="block text-xs font-semibold text-[#4A3C31] mb-1">Línea Retail</label>
-            <select id="mat-linea" class="w-full px-3 py-2.5 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] text-xs sm:text-sm focus:outline-none focus:border-[#B87352]">
+            <label class="block font-label text-label-md text-light-on-surface mb-1">Línea Retail</label>
+            <select id="mat-linea" class="w-full px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-low text-body-md focus:bg-white focus:outline-none focus:border-light-primary">
               <option value="Vajilla Artesanal">Vajilla Artesanal (VAJ)</option>
               <option value="Decoración & Maceteros">Decoración & Maceteros (DEC)</option>
               <option value="Kits Creativos">Kits Creativos (KIT)</option>
@@ -791,8 +1286,8 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-[#4A3C31] mb-1">Sub-línea</label>
-            <select id="mat-sublinea" class="w-full px-3 py-2.5 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] text-xs sm:text-sm focus:outline-none focus:border-[#B87352]">
+            <label class="block font-label text-label-md text-light-on-surface mb-1">Sub-línea</label>
+            <select id="mat-sublinea" class="w-full px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-low text-body-md focus:bg-white focus:outline-none focus:border-light-primary">
               <option value="Tazas & Mugs">Tazas & Mugs (TAZ)</option>
               <option value="Platos & Bowls">Platos & Bowls (PLA)</option>
               <option value="Teteras & Azucareras">Teteras & Azucareras (TET)</option>
@@ -803,38 +1298,38 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-6 gap-3.5 items-end">
+        <div class="grid grid-cols-1 sm:grid-cols-6 gap-md items-end">
           <div>
-            <label class="block text-xs font-semibold text-[#4A3C31] mb-1">SKU Interno</label>
+            <label class="block font-label text-label-md text-light-on-surface mb-1">SKU Interno</label>
             <input type="text" id="mat-sku" maxlength="60" placeholder="ART-VAJ-TAZ-0001"
-              class="w-full px-3 py-2.5 rounded-xl border border-[#D5C9BD] bg-white font-mono font-bold text-xs sm:text-sm text-[#4A3C31] focus:outline-none focus:border-[#B87352]">
+              class="w-full px-3 py-2 rounded border border-light-outline-variant bg-white font-mono text-mono-md text-light-on-surface focus:outline-none focus:border-light-primary">
           </div>
           <div>
-            <label class="block text-xs font-semibold text-[#007A78] mb-1">Código EAN-13 (GS1)</label>
+            <label class="block font-label text-label-md text-light-secondary mb-1">Código EAN-13 (GS1)</label>
             <input type="text" id="mat-ean" maxlength="13" placeholder="7752601000018"
-              class="w-full px-3 py-2.5 rounded-xl border border-[#007A78]/40 bg-white font-mono font-bold text-xs sm:text-sm text-[#007A78] focus:outline-none focus:border-[#007A78]">
+              class="w-full px-3 py-2 rounded border border-light-secondary/40 bg-white font-mono text-mono-md text-light-secondary focus:outline-none focus:border-light-secondary">
           </div>
           <div>
-            <label class="block text-xs font-semibold text-[#4A3C31] mb-1">Stock Inicial Contado</label>
+            <label class="block font-label text-label-md text-light-on-surface mb-1">Stock Inicial Contado</label>
             <input type="number" id="mat-stock" min="0" step="1" value="1"
-              class="w-full px-3 py-2.5 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] font-bold text-sm focus:outline-none focus:border-[#B87352]">
+              class="w-full px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-low font-mono text-mono-md focus:bg-white focus:outline-none focus:border-light-primary">
           </div>
           <div>
-            <label class="block text-xs font-semibold text-[#4A3C31] mb-1">Costo (S/)</label>
+            <label class="block font-label text-label-md text-light-on-surface mb-1">Costo (S/)</label>
             <input type="number" id="mat-costo" min="0" step="0.01" placeholder="25.00"
-              class="w-full px-3 py-2.5 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] text-sm focus:outline-none focus:border-[#B87352]">
+              class="w-full px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-low text-body-md focus:bg-white focus:outline-none focus:border-light-primary">
           </div>
           <div>
-            <label class="block text-xs font-semibold text-[#4A3C31] mb-1">Precio Venta (S/) <span class="text-red-500">*</span></label>
+            <label class="block font-label text-label-md text-light-on-surface mb-1">Precio Venta (S/) <span class="text-light-error">*</span></label>
             <input type="number" id="mat-precio" required min="0" step="0.01" placeholder="65.00"
-              class="w-full px-3 py-2.5 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] font-bold text-sm focus:outline-none focus:border-[#B87352]">
+              class="w-full px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-low font-mono text-mono-md focus:bg-white focus:outline-none focus:border-light-primary">
           </div>
           <div>
             <div class="flex items-center justify-between gap-1 mb-1">
-              <label class="block text-xs font-semibold text-[#4A3C31]">Colección</label>
-              <button type="button" data-target-coleccion="mat-coleccion" class="btn-crear-coleccion text-[10px] font-bold text-[#007A78] hover:underline cursor-pointer">+ Crear</button>
+              <label class="block font-label text-label-md text-light-on-surface">Colección</label>
+              <button type="button" data-target-coleccion="mat-coleccion" class="btn-crear-coleccion text-label-sm text-light-secondary hover:underline cursor-pointer">+ Crear</button>
             </div>
-            <select id="mat-coleccion" class="w-full px-3 py-2.5 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] text-xs sm:text-sm font-medium focus:outline-none focus:border-[#B87352]">
+            <select id="mat-coleccion" class="w-full px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-low text-body-md focus:bg-white focus:outline-none focus:border-light-primary">
               <option value="Catálogo General">Catálogo General</option>
               <option value="Colección Navidad">Colección Navidad</option>
               <option value="Colección Van Gogh">Colección Van Gogh</option>
@@ -844,61 +1339,73 @@
           </div>
         </div>
 
-        <div class="bg-[#F9F6F0] p-3.5 rounded-2xl border border-[#EBE5DE] space-y-2.5">
+        <div class="bg-light-surface-container-low p-md rounded border border-light-outline-variant space-y-sm">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <label for="mat-descripcion" class="text-xs font-semibold text-[#4A3C31]">Descripción Comercial (opcional · visible al cliente)</label>
-            <button type="button" id="btn-mat-ia-descripcion" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#007A78]/10 hover:bg-[#007A78]/20 text-[#007A78] text-[11px] font-bold border border-[#007A78]/25 transition-colors cursor-pointer">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16z"/></svg>
+            <label for="mat-descripcion" class="font-label text-label-md text-light-on-surface">Descripción Comercial (opcional · visible al cliente)</label>
+            <button type="button" id="btn-mat-ia-descripcion" class="inline-flex items-center gap-xs px-md py-xs rounded bg-success-container text-on-success-container font-label text-label-sm cursor-pointer">
               Redactar con IA según la imagen
             </button>
           </div>
-          <textarea id="mat-descripcion" rows="4" maxlength="1000" placeholder="Sube una foto abajo y haz clic en 'Redactar con IA según la imagen', o escribe la descripción manualmente..."
-            class="w-full min-h-[105px] px-3 py-2.5 rounded-xl border border-[#D5C9BD] bg-white text-xs sm:text-sm text-[#4A3C31] leading-relaxed focus:outline-none focus:border-[#B87352]"></textarea>
+          <textarea id="mat-descripcion" rows="3" maxlength="1000" placeholder="Sube una foto abajo y redacta con IA o escribe manualmente..."
+            class="w-full px-3 py-2 rounded border border-light-outline-variant bg-white text-body-md text-light-on-surface focus:outline-none focus:border-light-primary"></textarea>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
-          <div class="flex items-center gap-3">
-            <label class="text-xs font-semibold text-[#4A3C31]">Foto opcional:</label>
-            <input type="file" id="mat-imagen" accept="image/*" class="text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-md pt-xs">
+          <div class="flex items-center gap-sm">
+            <label class="font-label text-label-md text-light-on-surface">Foto opcional:</label>
+            <input type="file" id="mat-imagen" accept="image/*" class="text-body-sm">
           </div>
-          <div class="flex items-center gap-2.5">
+          <div class="flex items-center gap-sm">
             <button type="button" id="btn-inv-cancelar-matricula"
-              class="px-4 py-2.5 rounded-xl text-xs font-semibold border border-[#D5C9BD] hover:bg-[#F9F6F0] cursor-pointer">
+              class="px-md py-sm rounded font-label text-label-md border border-light-outline-variant hover:bg-light-surface-container-low cursor-pointer">
               Cancelar
             </button>
             <button type="submit" id="btn-inv-guardar-matricula"
-              class="bg-[#B87352] hover:bg-[#A36244] text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer">
-              <span class="flex items-center gap-1.5 justify-center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="w-3.5 h-3.5"><polyline points="20 6 9 17 4 12"/></svg> Matricular y Registrar Stock</span>
+              class="bg-light-primary hover:bg-light-primary-container text-light-on-primary px-lg py-sm rounded font-label text-label-md transition-colors cursor-pointer">
+              Matricular y Registrar Stock
             </button>
           </div>
         </div>
       </form>
 
-      <!-- Barra de Filtros, Lector de Código de Barras EAN-13 y Botón Guardar Conteo Físico Masivo -->
-      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#EBE5DE] space-y-3.5 shadow-2xs">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
-          <div class="lg:col-span-5">
-            <div class="flex items-center justify-between gap-3 mb-1.5">
-              <label for="filtro-inv-search" class="text-xs font-semibold text-[#4A3C31] flex items-center gap-1.5">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5 text-[#8C7A6B]"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                Buscar Producto, SKU o EAN-13
-              </label>
-              <button type="button" id="btn-camara-scanner-wms" class="text-[11px] font-bold text-[#007A78] hover:text-[#005e5c] flex items-center gap-1 cursor-pointer shrink-0">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-                Escanear con Cámara
-              </button>
-            </div>
-            <div class="relative">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 text-[#8C7A6B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
-                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-              </svg>
-              <input type="search" id="filtro-inv-search" placeholder="Nombre, SKU (1019) o código de barras EAN-13..."
-                class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] focus:bg-white text-xs sm:text-sm font-medium focus:outline-none focus:border-[#B87352] transition-colors">
-            </div>
-          </div>
-          <div class="lg:col-span-2">
-            <label for="filtro-inv-linea" class="block text-xs font-semibold text-[#8C7A6B] mb-1.5">Línea Retail</label>
-            <select id="filtro-inv-linea" class="w-full px-3 py-2.5 rounded-xl border border-[#D5C9BD] bg-white text-xs sm:text-sm focus:outline-none focus:border-[#B87352]">
+      <!-- Single Smart Search + Quick Filter Chips -->
+      <section class="flex flex-wrap items-center justify-between gap-md">
+        <div class="flex flex-wrap items-center gap-xs" role="tablist" aria-label="Filtros rápidos de inventario">
+          <button type="button" id="btn-wms-chip-criticos" role="tab" aria-selected="true"
+            class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-primary text-light-on-primary transition-colors duration-state-change cursor-pointer">
+            <span class="font-label text-label-md">Alertas Críticas</span>
+            <span id="wms-count-criticos" class="font-mono text-mono-sm tabular-nums">0</span>
+          </button>
+          <button type="button" id="btn-wms-chip-sinstock" role="tab" aria-selected="false"
+            class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change cursor-pointer">
+            <span class="font-label text-label-md">Sin Stock / Preventa</span>
+            <span id="wms-count-sinstock" class="font-mono text-mono-sm tabular-nums">0</span>
+          </button>
+          <button type="button" id="btn-wms-chip-optimo" role="tab" aria-selected="false"
+            class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change cursor-pointer">
+            <span class="font-label text-label-md">Stock Óptimo</span>
+            <span id="wms-count-optimo" class="font-mono text-mono-sm tabular-nums">0</span>
+          </button>
+          <button type="button" id="btn-wms-chip-todos" role="tab" aria-selected="false"
+            class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change cursor-pointer">
+            <span class="font-label text-label-md">Todos</span>
+            <span id="wms-count-todos" class="font-mono text-mono-sm tabular-nums">0</span>
+          </button>
+        </div>
+
+        <label class="relative flex items-center w-full sm:w-80">
+          <span aria-hidden="true" class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-md pointer-events-none">search</span>
+          <input type="search" id="filtro-inv-search" placeholder="Buscar SKU, producto, EAN o colección..."
+            class="w-full pl-2xl pr-md py-xs rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+        </label>
+      </section>
+
+      <!-- Panel Desplegable de Filtros Avanzados & Conteo Masivo -->
+      <section id="wms-panel-filtros" class="hidden bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-lg space-y-md">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-md items-end">
+          <div>
+            <label for="filtro-inv-linea" class="block font-label text-label-md text-light-on-surface-variant mb-1">Línea Retail</label>
+            <select id="filtro-inv-linea" class="w-full px-3 py-2 rounded border border-light-outline-variant bg-white text-body-md focus:outline-none focus:border-light-primary">
               <option value="">Todas las líneas</option>
               <option value="Vajilla Artesanal">Vajilla Artesanal</option>
               <option value="Decoración & Maceteros">Decoración & Maceteros</option>
@@ -906,15 +1413,18 @@
               <option value="Sets de Regalo">Sets de Regalo</option>
             </select>
           </div>
-          <div class="lg:col-span-2">
-            <label for="filtro-inv-coleccion" class="block text-xs font-semibold text-[#8C7A6B] mb-1.5">Colección</label>
-            <select id="filtro-inv-coleccion" class="w-full px-3 py-2.5 rounded-xl border border-[#D5C9BD] bg-white text-xs sm:text-sm focus:outline-none focus:border-[#B87352]">
+          <div>
+            <label for="filtro-inv-coleccion" class="block font-label text-label-md text-light-on-surface-variant mb-1">Colección</label>
+            <select id="filtro-inv-coleccion" class="w-full px-3 py-2 rounded border border-light-outline-variant bg-white text-body-md focus:outline-none focus:border-light-primary">
               <option value="">Todas las colecciones</option>
             </select>
           </div>
-          <div class="lg:col-span-3">
-            <label for="filtro-inv-stock" class="block text-xs font-semibold text-[#8C7A6B] mb-1.5">Estado de Stock</label>
-            <select id="filtro-inv-stock" class="w-full px-3 py-2.5 rounded-xl border border-[#D5C9BD] bg-white text-xs sm:text-sm focus:outline-none focus:border-[#B87352]">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="filtro-inv-stock" class="block font-label text-label-md text-light-on-surface-variant">Estado de Stock</label>
+              <button type="button" id="btn-inv-limpiar-filtros" class="text-label-sm text-light-primary hover:underline cursor-pointer">Limpiar filtros</button>
+            </div>
+            <select id="filtro-inv-stock" class="w-full px-3 py-2 rounded border border-light-outline-variant bg-white text-body-md focus:outline-none focus:border-light-primary">
               <option value="">Todos los estados</option>
               <option value="con_stock">Con Stock Físico (&gt; 0)</option>
               <option value="bajo_stock">Stock Bajo / Crítico (&le; mín.)</option>
@@ -922,96 +1432,144 @@
             </select>
           </div>
         </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#F1EDE7]">
-          <div class="flex items-center gap-3">
-            <span id="inv-filtro-count" class="text-xs font-semibold text-[#8C7A6B]">Mostrando todos los productos</span>
-            <button type="button" id="btn-inv-limpiar-filtros" class="text-xs font-bold text-[#B87352] hover:underline cursor-pointer">Limpiar filtros</button>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
+        <div class="pt-md border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-sm">
+          <span class="font-body text-body-sm text-light-on-surface-variant">Conteo masivo rápido (si editas varios ítems):</span>
+          <div class="flex flex-wrap items-center gap-sm">
             <input type="text" id="inv-motivo-masivo" placeholder="Nota conteo (ej. Inventario Mensual)"
-              class="px-3 py-2 rounded-xl border border-[#D5C9BD] bg-[#F9F6F0] text-xs w-52 focus:bg-white focus:outline-none focus:border-[#B87352]">
+              class="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-low text-body-sm w-56 focus:bg-white focus:outline-none focus:border-light-primary">
             <button type="button" id="btn-inv-guardar-conteo-masivo"
-              class="bg-[#007A78] hover:bg-[#00635D] text-white px-4 py-2 rounded-xl text-xs font-bold transition-colors shadow-2xs cursor-pointer">
-              <span class="flex items-center gap-1.5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="w-3.5 h-3.5"><polyline points="20 6 9 17 4 12"/></svg> Guardar Conteo Físico</span>
+              class="bg-light-secondary hover:opacity-90 text-light-on-secondary px-md py-xs rounded font-label text-label-md cursor-pointer">
+              Guardar Conteo Masivo
             </button>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- Tabla Principal de Inventario y Conteo Físico (Estilo Shopify Inventory) -->
-      <div class="artesanitas-table-wrap bg-white rounded-2xl border border-[#EBE5DE] overflow-x-auto shadow-2xs">
-        <table class="artesanitas-table w-full text-sm">
-          <thead>
-            <tr class="border-b border-[#EBE5DE] text-left text-[#8C7A6B] text-xs">
-              <th class="px-4 py-3 font-semibold">Producto</th>
-              <th class="px-3 py-3 font-semibold text-center">Stock</th>
-              <th class="px-3 py-3 font-semibold text-right">Costo</th>
-              <th class="px-3 py-3 font-semibold text-right">PVP</th>
-              <th class="px-4 py-3 font-semibold">Conteo / Ajuste (- / +)</th>
-              <th class="px-4 py-3 font-semibold">Vender sin Stock</th>
-              <th class="px-4 py-3 font-semibold text-right">Acciones</th>
-            </tr>
-          </thead>
-          <tbody id="inventario-tbody" class="divide-y divide-[#F1EDE7]"></tbody>
-        </table>
-        <p id="inventario-empty" class="hidden text-center text-[#8C7A6B] py-10">
-          No hay productos matriculados con este filtro. Haz clic en "Auto-Matricular Todo el Catálogo" para incorporar todas las piezas.
-        </p>
+      <!-- Minimalist Master-Detail Workspace -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-start">
+
+        <!-- Clean 4-Column Inventory Table -->
+        <section class="lg:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse text-left">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th scope="col" class="px-lg py-md text-light-on-surface-variant uppercase">
+                    <span class="font-label text-label-sm">SKU &amp; Producto</span>
+                  </th>
+                  <th scope="col" class="px-md py-md text-light-on-surface-variant uppercase">
+                    <span class="font-label text-label-sm">Colección / Línea</span>
+                  </th>
+                  <th scope="col" class="px-md py-md text-light-on-surface-variant uppercase">
+                    <span class="font-label text-label-sm">Stock / Mín.</span>
+                  </th>
+                  <th scope="col" class="px-lg py-md text-right text-light-on-surface-variant uppercase">
+                    <span class="font-label text-label-sm">Estado</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="inventario-tbody" class="divide-y divide-light-outline-variant"></tbody>
+            </table>
+          </div>
+          <p id="inventario-empty" class="hidden text-center text-body-sm text-light-on-surface-variant py-12">
+            No hay productos matriculados con este filtro. Haz clic en "Auto-SKU / EAN" para incorporar todas las piezas.
+          </p>
+
+          <!-- Minimal Footer -->
+          <div class="px-lg py-md bg-light-surface-container-low border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-sm">
+            <span id="inv-filtro-count" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Mostrando 0 SKUs</span>
+            <div class="flex items-center gap-xs">
+              <button id="btn-wms-prev" type="button" class="px-md py-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:bg-light-surface-container cursor-pointer disabled:opacity-40">Anterior</button>
+              <button id="btn-wms-next" type="button" class="px-md py-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:bg-light-surface-container cursor-pointer disabled:opacity-40">Siguiente</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tabbed SKU Inspector (Stock & Costos | Kardex & Lotes | Ajuste & Web) -->
+        <aside id="wms-inspector" class="lg:col-span-5 lg:sticky lg:top-6 bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col">
+          <div id="wms-inspector-empty" class="p-2xl text-center text-body-sm text-light-on-surface-variant">
+            Selecciona un SKU de la tabla para ver sus costos, kardex, ajustes físicos y configuración web.
+          </div>
+          <div id="wms-inspector-content" class="hidden flex flex-col">
+            <!-- Header -->
+            <div class="p-lg border-b border-light-outline-variant flex items-start justify-between gap-md">
+              <div class="flex items-start gap-md min-w-0">
+                <img id="wms-insp-img" src="/imagenes/Artesanitas/logo_artesanitas.peru.jpg" alt="Producto"
+                  class="w-12 h-12 rounded object-cover border border-light-outline-variant shrink-0 bg-light-surface-container-low">
+                <div class="flex flex-col gap-xs min-w-0">
+                  <div class="flex items-center gap-sm flex-wrap">
+                    <span id="wms-insp-sku" class="font-mono text-mono-md text-light-primary tabular-nums">--</span>
+                    <span id="wms-insp-linea" class="font-body text-body-sm text-light-on-surface-variant">--</span>
+                  </div>
+                  <h3 id="wms-insp-name" class="font-headline text-headline-md text-light-on-surface leading-snug">--</h3>
+                  <span id="wms-insp-loc" class="font-mono text-mono-sm text-light-on-surface-variant">--</span>
+                </div>
+              </div>
+              <span id="wms-insp-status" class="shrink-0 inline-flex items-center px-sm py-0.5 rounded-full font-label text-label-sm">--</span>
+            </div>
+
+            <!-- Inspector Sub-Tabs -->
+            <div role="tablist" aria-label="Secciones de SKU" class="px-lg flex items-center gap-lg border-b border-light-outline-variant bg-light-surface-container-low overflow-x-auto">
+              <button type="button" role="tab" aria-selected="true" data-wms-tab="wms-panel-stock" class="wms-insp-tab py-md border-b-2 border-light-primary text-light-primary font-label text-label-md whitespace-nowrap cursor-pointer">Stock &amp; Costos</button>
+              <button type="button" role="tab" aria-selected="false" data-wms-tab="wms-panel-kardex" class="wms-insp-tab py-md border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md whitespace-nowrap cursor-pointer">Kardex &amp; Lotes</button>
+              <button type="button" role="tab" aria-selected="false" data-wms-tab="wms-panel-reponer" class="wms-insp-tab py-md border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md whitespace-nowrap cursor-pointer">Ajuste &amp; Web</button>
+            </div>
+
+            <!-- TAB 1: Stock & Costos -->
+            <div id="wms-panel-stock" role="tabpanel" class="wms-insp-panel p-lg flex flex-col gap-md">
+              <div id="wms-insp-stock-slot" class="flex flex-col gap-md"></div>
+            </div>
+
+            <!-- TAB 2: Kardex & Lotes -->
+            <div id="wms-panel-kardex" role="tabpanel" class="wms-insp-panel hidden p-lg flex flex-col gap-sm">
+              <div id="wms-insp-kardex-slot" class="flex flex-col gap-sm"></div>
+            </div>
+
+            <!-- TAB 3: Ajuste & Web -->
+            <div id="wms-panel-reponer" role="tabpanel" class="wms-insp-panel hidden p-lg flex flex-col gap-md">
+              <div id="wms-insp-web-slot" class="flex flex-col gap-md"></div>
+            </div>
+
+            <!-- Inspector Footer -->
+            <div id="wms-insp-footer" class="px-lg py-md bg-light-surface-container-low border-t border-light-outline-variant flex items-center justify-between gap-sm"></div>
+          </div>
+        </aside>
+
       </div>
 
       <!-- 5 KPIs de Almacén y Valorización (parte inferior) -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-        <div class="bg-white p-4 rounded-2xl border border-[#EBE5DE] shadow-2xs">
-          <p class="text-[11px] font-bold text-[#8C7A6B] uppercase tracking-wider">SKUs Matriculados</p>
-          <p id="inv-kpi-skus" class="text-2xl font-extrabold text-[#4A3C31] mt-1">0</p>
-          <span class="text-[11px] text-[#8C7A6B]">Con SKU interno y EAN-13</span>
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-md">
+        <div class="bg-light-surface-container-lowest p-lg rounded-md border border-light-outline-variant">
+          <p class="font-label text-label-sm text-light-on-surface-variant uppercase">SKUs Matriculados</p>
+          <p id="inv-kpi-skus" class="font-headline text-headline-md text-light-on-surface mt-1 tabular-nums">0</p>
+          <span class="font-body text-body-sm text-light-on-surface-variant">Con SKU interno y EAN-13</span>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-[#EBE5DE] shadow-2xs">
-          <p class="text-[11px] font-bold text-[#007A78] uppercase tracking-wider">Unidades Físicas en Stock</p>
-          <p id="inv-kpi-unidades" class="text-2xl font-extrabold text-[#007A78] mt-1">0</p>
-          <span class="text-[11px] text-[#8C7A6B]">Disponibles para entrega inmediata</span>
+        <div class="bg-light-surface-container-lowest p-lg rounded-md border border-light-outline-variant">
+          <p class="font-label text-label-sm text-light-secondary uppercase">Unidades en Stock</p>
+          <p id="inv-kpi-unidades" class="font-headline text-headline-md text-light-secondary mt-1 tabular-nums">0</p>
+          <span class="font-body text-body-sm text-light-on-surface-variant">Entrega inmediata</span>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-[#EBE5DE] shadow-2xs">
-          <p class="text-[11px] font-bold text-[#742284] uppercase tracking-wider">Valorización a Costo</p>
-          <p id="inv-kpi-valor-costo" class="text-2xl font-extrabold text-[#742284] mt-1">S/ 0.00</p>
-          <span class="text-[11px] text-[#8C7A6B]">Stock × Costo</span>
+        <div class="bg-light-surface-container-lowest p-lg rounded-md border border-light-outline-variant">
+          <p class="font-label text-label-sm text-light-primary uppercase">Valorización Costo</p>
+          <p id="inv-kpi-valor-costo" class="font-headline text-headline-md text-light-primary mt-1 tabular-nums">S/ 0.00</p>
+          <span class="font-body text-body-sm text-light-on-surface-variant">Stock × Costo</span>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-[#EBE5DE] shadow-2xs">
-          <p class="text-[11px] font-bold text-[#008f6b] uppercase tracking-wider">Valorización Retail (PVP)</p>
-          <p id="inv-kpi-valor-retail" class="text-2xl font-extrabold text-[#008f6b] mt-1">S/ 0.00</p>
-          <span class="text-[11px] text-[#8C7A6B]">Stock × Precio Venta</span>
+        <div class="bg-light-surface-container-lowest p-lg rounded-md border border-light-outline-variant">
+          <p class="font-label text-label-sm text-success uppercase">Valorización PVP</p>
+          <p id="inv-kpi-valor-retail" class="font-headline text-headline-md text-success mt-1 tabular-nums">S/ 0.00</p>
+          <span class="font-body text-body-sm text-light-on-surface-variant">Stock × Precio Venta</span>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-[#EBE5DE] shadow-2xs">
-          <p class="text-[11px] font-bold text-[#B87352] uppercase tracking-wider">Stock Bajo / Preventa</p>
-          <p id="inv-kpi-alertas" class="text-2xl font-extrabold text-[#B87352] mt-1">0</p>
-          <span class="text-[11px] text-[#8C7A6B]">SKUs por reponer o a pedido</span>
+        <div class="bg-light-surface-container-lowest p-lg rounded-md border border-light-outline-variant">
+          <p class="font-label text-label-sm text-light-error uppercase">Bajo Mínimo / Preventa</p>
+          <p id="inv-kpi-alertas" class="font-headline text-headline-md text-light-error mt-1 tabular-nums">0</p>
+          <span class="font-body text-body-sm text-light-on-surface-variant">SKUs por reponer</span>
         </div>
       </div>
 
-      <!-- Kardex Auditable de Movimientos de Mercadería (oculto temporalmente; el Kardex por producto está en Ficha 360°) -->
-      <div id="inv-kardex-global-card" class="hidden bg-white rounded-3xl border border-[#EBE5DE] p-5 shadow-2xs space-y-3">
-        <div class="flex items-center justify-between border-b border-[#EBE5DE] pb-2.5">
-          <div>
-            <h3 class="text-sm sm:text-base font-serif font-bold text-[#4A3C31] flex items-center gap-2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 text-[#B87352]"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg> Kardex Auditable de Movimientos de Mercadería</h3>
-            <p class="text-xs text-[#8C7A6B]">Registro histórico de cada conteo físico, entrada de taller, ajuste y salida automática por venta web.</p>
-          </div>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs">
-            <thead>
-              <tr class="border-b border-[#EBE5DE] text-left text-[#8C7A6B]">
-                <th class="py-2 pr-3 font-semibold">Fecha / Hora</th>
-                <th class="py-2 px-2 font-semibold">SKU / Producto</th>
-                <th class="py-2 px-2 font-semibold">Tipo Movimiento</th>
-                <th class="py-2 px-2 font-semibold text-center">Anterior → Variación → Nuevo</th>
-                <th class="py-2 pl-2 font-semibold">Motivo / Referencia</th>
-              </tr>
-            </thead>
-            <tbody id="kardex-tbody" class="divide-y divide-[#F1EDE7]"></tbody>
-          </table>
-          <p id="kardex-empty" class="hidden text-center text-xs text-[#8C7A6B] py-6">Aún no hay movimientos registrados en el Kardex.</p>
-        </div>
+      <!-- Kardex global (mantiene IDs para compatibilidad con renderKardexTable) -->
+      <div id="inv-kardex-global-card" class="hidden">
+        <table><tbody id="kardex-tbody"></tbody></table>
+        <p id="kardex-empty" class="hidden"></p>
       </div>
     </div>
 
@@ -1757,6 +2315,7 @@
         <p id="reclamaciones-empty" class="hidden text-center text-xs text-[#8C7A6B] py-10">Aún no hay hojas registradas en el Libro de Reclamaciones Virtual.</p>
       </div>
     </div>
+    </main>
   </div>
 
   <!-- Modal: Actualizar monto pagado (Ultra Premium) -->
@@ -2264,12 +2823,12 @@
 
   <!-- Script modular externo al final del DOM para inicializar todos los modales -->
   <script src="/js/lps-modal.js?v=20261126_s2"></script>
-  <script src="/js/erp/erp-core.js?v=20261208_s1"></script>
+  <script src="/js/erp/erp-core.js?v=20261215_m1"></script>
   <script src="/js/erp/fin-bi.module.js?v=20261126_s1"></script>
   <script src="/js/erp/wms-scanner.module.js?v=20261126_s1"></script>
   <script src="/js/erp/pim-ai.module.js?v=20261202_s1"></script>
   <script src="/js/erp/reclamaciones.module.js?v=20261208_s1"></script>
-  <script src="/js/registros.js?v=20261208_s1"></script>
+  <script src="/js/registros.js?v=20261215_m1"></script>
 </body>
 
 </html>
