@@ -142,7 +142,7 @@
         right: 0;
         bottom: 0;
         top: 3.25rem;
-        z-index: 60;
+        z-index: 40;
         border-radius: 1rem 1rem 0 0;
         border-bottom: none;
         overflow-y: auto;
@@ -150,6 +150,23 @@
         box-shadow: 0 -12px 40px rgba(11, 28, 48, 0.25);
         animation: erpSheetSlideUp 180ms cubic-bezier(0.16, 1, 0.3, 1);
       }
+    }
+    .erp-row-selected {
+      position: relative;
+      z-index: 2;
+      background-color: #EBF3FA !important;
+      box-shadow: 0 4px 12px -2px rgba(0, 53, 95, 0.18), 0 -2px 6px -2px rgba(0, 53, 95, 0.10);
+    }
+    .erp-row-selected:hover {
+      background-color: #E1EDF8 !important;
+    }
+    .erp-row-selected > td {
+      border-top: 1px solid rgba(0, 53, 95, 0.24);
+      border-bottom: 1px solid rgba(0, 53, 95, 0.24);
+      box-shadow: inset 0 2px 4px -2px rgba(0, 53, 95, 0.10), inset 0 -2px 4px -2px rgba(0, 53, 95, 0.10);
+    }
+    .erp-row-selected > td:first-child {
+      box-shadow: inset 4px 0 0 #00355F, inset 0 2px 4px -2px rgba(0, 53, 95, 0.10), inset 0 -2px 4px -2px rgba(0, 53, 95, 0.10);
     }
     /* Armonización visual Minimal para los 5 tabs secundarios (Talleres, Inscripciones, BI, PIM, Reclamaciones) */
     #tab-talleres .bg-\[\#F9F6F0\], #tab-registros .bg-\[\#F9F6F0\], #tab-bi .bg-\[\#F9F6F0\], #tab-productos .bg-\[\#F9F6F0\], #tab-reclamaciones .bg-\[\#F9F6F0\] { background-color: #F8FAFC; }
@@ -242,9 +259,9 @@
     </div>
 
     <!-- Backdrop móvil del sidebar -->
-    <div id="erp-sidebar-backdrop" class="hidden fixed inset-0 z-40 bg-black/40 lg:hidden"></div>
+    <div id="erp-sidebar-backdrop" class="hidden fixed inset-0 z-[45] bg-black/40 lg:hidden"></div>
     <!-- Backdrop móvil del inspector (Pedidos / Inventario) -->
-    <div id="erp-mobile-insp-backdrop" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] lg:hidden" aria-hidden="true"></div>
+    <div id="erp-mobile-insp-backdrop" class="hidden fixed inset-0 z-[35] bg-slate-900/50 backdrop-blur-[1px] lg:hidden" aria-hidden="true"></div>
 
     <!-- Minimal Left ERP Sidebar (Shared Shell) -->
     <aside id="erp-sidebar" class="fixed inset-y-0 left-0 z-50 w-64 -translate-x-full lg:translate-x-0 lg:static lg:w-60 shrink-0 lg:min-h-screen bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between transition-transform duration-200">
@@ -1621,7 +1638,7 @@
 
     
     <!-- Modal Ficha Técnica Maestra 360° de Producto + Kardex Individual (Shopify Admin Product Sheet) -->
-    <div id="modal-ficha-producto" class="hidden fixed inset-0 z-50 bg-[#4A3C31]/65 backdrop-blur-xs overflow-y-auto">
+    <div id="modal-ficha-producto" class="hidden fixed inset-0 z-[70] bg-[#4A3C31]/65 backdrop-blur-xs overflow-y-auto">
       <div class="min-h-full flex items-center justify-center p-2 sm:p-4">
       <div class="bg-white rounded-3xl shadow-2xl max-w-6xl w-[96vw] p-6 sm:p-8 border border-[#EBE5DE] space-y-5 max-h-[92vh] overflow-y-auto">
         <!-- Cabecera Ficha -->
@@ -1910,7 +1927,7 @@
     </div>
 
     <!-- Modal de Etiqueta Imprimible de Código de Barras EAN-13 y SKU -->
-    <div id="modal-etiqueta-ean" class="hidden fixed inset-0 z-50 bg-[#4A3C31]/60 backdrop-blur-xs overflow-y-auto">
+    <div id="modal-etiqueta-ean" class="hidden fixed inset-0 z-[70] bg-[#4A3C31]/60 backdrop-blur-xs overflow-y-auto">
       <div class="min-h-full flex items-center justify-center p-4">
       <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 border border-[#EBE5DE] text-center space-y-4">
         <div class="flex items-center justify-between border-b border-[#EBE5DE] pb-2.5">
@@ -1939,7 +1956,7 @@
 
     
     <!-- Modal de Packing Slip / Guía de Despacho & Embalaje Artesanal (Shopify-Grade) -->
-    <div id="modal-guia-despacho" class="hidden fixed inset-0 z-50 bg-[#4A3C31]/60 backdrop-blur-xs overflow-y-auto">
+    <div id="modal-guia-despacho" class="hidden fixed inset-0 z-[70] bg-[#4A3C31]/60 backdrop-blur-xs overflow-y-auto">
       <div class="min-h-full flex items-center justify-center p-4">
       <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full p-6 sm:p-8 border border-[#EBE5DE] space-y-5 max-h-[90vh] overflow-y-auto">
         <div class="flex items-center justify-between border-b border-[#EBE5DE] pb-3">
@@ -2366,7 +2383,7 @@
   </div>
 
   <!-- Modal: Actualizar monto pagado (Ultra Premium) -->
-  <div id="modal-monto" class="hidden fixed inset-0 z-50 bg-[#4A3C31]/60 backdrop-blur-md overflow-y-auto transition-all duration-300">
+  <div id="modal-monto" class="hidden fixed inset-0 z-[70] bg-[#4A3C31]/60 backdrop-blur-md overflow-y-auto transition-all duration-300">
     <div class="min-h-full flex items-center justify-center p-4" data-modal-backdrop>
     <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 sm:p-7 border border-[#EBE5DE] relative transform transition-all duration-300 space-y-5">
       <!-- Header con botón cerrar -->
@@ -2424,7 +2441,7 @@
   </div>
 
   <!-- Modal: Confirmación Premium (Reemplaza confirm nativo) -->
-  <div id="modal-confirmacion" class="hidden fixed inset-0 z-50 bg-[#4A3C31]/60 backdrop-blur-md overflow-y-auto transition-all duration-300">
+  <div id="modal-confirmacion" class="hidden fixed inset-0 z-[80] bg-[#4A3C31]/60 backdrop-blur-md overflow-y-auto transition-all duration-300">
     <div class="min-h-full flex items-center justify-center p-4" data-modal-backdrop>
     <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 sm:p-7 border border-[#EBE5DE] relative transform transition-all duration-300 space-y-5 text-center">
       <div class="w-14 h-14 rounded-full bg-red-50 text-red-600 flex items-center justify-center mx-auto border border-red-200 shadow-xs">
@@ -2453,7 +2470,7 @@
   </div>
 
   <!-- Modal Cámara Scanner de Código de Barras EAN-13 (Shopify Mobile WMS) -->
-  <div id="modal-camara-scanner" class="fixed inset-0 z-50 hidden bg-[#4A3C31]/70 backdrop-blur-xs overflow-y-auto">
+  <div id="modal-camara-scanner" class="fixed inset-0 z-[70] hidden bg-[#4A3C31]/70 backdrop-blur-xs overflow-y-auto">
     <div class="min-h-full flex items-center justify-center p-4" data-modal-backdrop>
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-[#EBE5DE] space-y-4">
       <div class="flex items-center justify-between border-b border-[#EBE5DE] pb-3">
@@ -2494,7 +2511,7 @@
   </div>
 
   <!-- Modal Visor Seguro de Comprobante Yape/Plin (Autenticado vía JWT) -->
-  <div id="modal-visor-voucher" class="hidden fixed inset-0 z-50 bg-[#4A3C31]/70 backdrop-blur-xs overflow-y-auto">
+  <div id="modal-visor-voucher" class="hidden fixed inset-0 z-[70] bg-[#4A3C31]/70 backdrop-blur-xs overflow-y-auto">
     <div class="min-h-full flex items-center justify-center p-4" data-modal-backdrop>
     <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-[#EBE5DE] space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-3 border-b border-[#EBE5DE] pb-3">
@@ -2535,7 +2552,7 @@
   </div>
 
   <!-- Modal Descartar / Archivar Pedido Duplicado u Otro Motivo -->
-  <div id="modal-descartar-pedido" class="hidden fixed inset-0 z-50 bg-[#4A3C31]/70 backdrop-blur-xs overflow-y-auto">
+  <div id="modal-descartar-pedido" class="hidden fixed inset-0 z-[70] bg-[#4A3C31]/70 backdrop-blur-xs overflow-y-auto">
     <div class="min-h-full flex items-center justify-center p-4" data-modal-backdrop>
       <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-[#EBE5DE] space-y-4">
         <div class="flex items-start justify-between gap-3 border-b border-[#EBE5DE] pb-3">
@@ -2584,7 +2601,7 @@
   </div>
 
   <!-- Modal de Conteo Físico estilo SAP (Cantidad en Sistema vs Cantidad Física) -->
-  <div id="modal-conteo-fisico" class="hidden fixed inset-0 z-50 bg-[#2A211A]/60 backdrop-blur-xs overflow-y-auto p-4 sm:p-6">
+  <div id="modal-conteo-fisico" class="hidden fixed inset-0 z-[70] bg-[#2A211A]/60 backdrop-blur-xs overflow-y-auto p-4 sm:p-6">
     <div class="min-h-full flex items-center justify-center">
       <div class="bg-[#F9F6F0] w-full max-w-lg rounded-3xl shadow-2xl border border-[#EBE5DE] overflow-hidden">
         <div class="bg-white px-6 py-4 border-b border-[#EBE5DE] flex items-center justify-between gap-3">
@@ -2667,7 +2684,7 @@
   </div>
 
   <!-- Modal de Registro de Abonos (2° y 3° Pago Final), Comprobantes y Notas del Pedido -->
-  <div id="modal-abono-notas" class="hidden fixed inset-0 z-50 bg-[#2A211A]/60 backdrop-blur-xs overflow-y-auto p-4 sm:p-6">
+  <div id="modal-abono-notas" class="hidden fixed inset-0 z-[70] bg-[#2A211A]/60 backdrop-blur-xs overflow-y-auto p-4 sm:p-6">
     <div class="min-h-full flex items-center justify-center">
       <div class="bg-[#F9F6F0] w-full max-w-xl rounded-3xl shadow-2xl border border-[#EBE5DE] overflow-hidden">
         <div class="bg-white px-6 py-4 border-b border-[#EBE5DE] flex items-center justify-between gap-3">
@@ -2789,7 +2806,7 @@
   </div>
 
   <!-- Modal Detalle y Respuesta Formal de Hoja de Reclamación (Indecopi) -->
-  <div id="modal-reclamacion-respuesta" class="hidden fixed inset-0 z-50 bg-[#2A211A]/60 backdrop-blur-xs overflow-y-auto p-4 sm:p-6">
+  <div id="modal-reclamacion-respuesta" class="hidden fixed inset-0 z-[70] bg-[#2A211A]/60 backdrop-blur-xs overflow-y-auto p-4 sm:p-6">
     <div class="min-h-full flex items-center justify-center">
       <div class="bg-[#F9F6F0] w-full max-w-2xl rounded-3xl shadow-2xl border border-[#EBE5DE] overflow-hidden">
         <div class="bg-white px-6 py-4 border-b border-[#EBE5DE] flex items-center justify-between gap-3">
@@ -2875,7 +2892,7 @@
   <script src="/js/erp/wms-scanner.module.js?v=20261126_s1"></script>
   <script src="/js/erp/pim-ai.module.js?v=20261202_s1"></script>
   <script src="/js/erp/reclamaciones.module.js?v=20261208_s1"></script>
-  <script src="/js/registros.js?v=20261215_m3"></script>
+  <script src="/js/registros.js?v=20261215_m4"></script>
 </body>
 
 </html>

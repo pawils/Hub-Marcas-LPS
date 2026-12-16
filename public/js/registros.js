@@ -192,7 +192,8 @@
   if (erpMobileInspBackdrop) erpMobileInspBackdrop.addEventListener('click', closeMobileInspector);
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && document.querySelector('.erp-mobile-inspector.mobile-drawer-open')) {
-      closeMobileInspector();
+      const hasOpenModal = Array.from(document.querySelectorAll('[id^="modal-"]')).some(m => !m.classList.contains('hidden'));
+      if (!hasOpenModal) closeMobileInspector();
     }
   });
   window.addEventListener('resize', () => {
@@ -1943,11 +1944,11 @@
 
       return `
         <tr data-oms-row="${p.id}" aria-selected="${isSelected}"
-          class="${isSelected ? 'bg-light-surface-container hover:bg-light-surface-container-high' : 'hover:bg-light-surface-container-low'} cursor-pointer transition-colors duration-state-change">
+          class="${isSelected ? 'erp-row-selected' : 'hover:bg-light-surface-container-low'} cursor-pointer transition-all duration-state-change">
           <td class="px-lg py-md">
             <div class="flex flex-col gap-xs">
               <span class="font-mono text-mono-md text-light-primary tabular-nums">${escapeHtml(codOrden)}</span>
-              <span class="font-title text-title-sm text-light-on-surface leading-snug">${escapeHtml(p.nombre)}</span>
+              <span class="font-title text-title-sm ${isSelected ? 'text-light-primary font-semibold' : 'text-light-on-surface'} leading-snug">${escapeHtml(p.nombre)}</span>
               <span class="font-body text-body-sm text-light-on-surface-variant line-clamp-1">${escapeHtml(itemSummary)}</span>
             </div>
           </td>
@@ -3062,7 +3063,7 @@
 
       return `
         <tr data-inv-row-id="${p.id}" aria-selected="${isSelected}"
-          class="${isRecentlyUpdated ? 'bg-success-container/60 ring-1 ring-inset ring-success' : (isSelected ? 'bg-light-surface-container hover:bg-light-surface-container-high' : 'hover:bg-light-surface-container-low')} cursor-pointer transition-colors duration-state-change">
+          class="${isRecentlyUpdated ? ('bg-success-container/60 ring-1 ring-inset ring-success' + (isSelected ? ' shadow-[inset_4px_0_0_#00355F]' : '')) : (isSelected ? 'erp-row-selected' : 'hover:bg-light-surface-container-low')} cursor-pointer transition-all duration-state-change">
           <td class="px-lg py-md">
             <div class="flex items-center gap-md">
               <img src="${escapeHtml(foto)}" alt="${escapeHtml(cleanNombre)}" loading="lazy"
@@ -3070,7 +3071,7 @@
                 class="w-9 h-9 rounded object-cover border border-light-outline-variant shrink-0 bg-light-surface-container-low">
               <div class="flex flex-col gap-xs min-w-0">
                 <span class="font-mono text-mono-md text-light-primary tabular-nums">${escapeHtml(p.sku || '----')}</span>
-                <span class="font-title text-title-sm text-light-on-surface leading-snug">${escapeHtml(cleanNombre)}</span>
+                <span class="font-title text-title-sm ${isSelected ? 'text-light-primary font-semibold' : 'text-light-on-surface'} leading-snug">${escapeHtml(cleanNombre)}</span>
               </div>
             </div>
           </td>
