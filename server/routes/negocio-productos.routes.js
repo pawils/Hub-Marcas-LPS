@@ -106,7 +106,7 @@ router.get('/:negocioSlug/productos/:id/foto/:posicion', async (req, res) => {
 
         setSafeBinaryHeaders(res, foto.mime_type);
         res.setHeader('ETag', etag);
-        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
         res.send(foto.foto_data);
     } catch (error) {
         logger.error('Negocios: error sirviendo foto de producto', { error: error.message, id, posicion });
@@ -239,6 +239,7 @@ router.post('/:negocioSlug/productos', requireNegocioAuth, uploadImagenes, async
             [req.negocio.id, producto.id, stockNum, producto.costo_artesano || null, cleanUbicacion, `Matrícula SKU ${cleanSku} · EAN ${cleanEan}`]
         ).catch(() => {});
         const imagenesUrls = [];
+        const imgVer = Date.now();
 
         for (let i = 0; i < files.length; i++) {
             const f = files[i];
@@ -247,7 +248,7 @@ router.post('/:negocioSlug/productos', requireNegocioAuth, uploadImagenes, async
                  VALUES ($1, $2, $3, $4, $5)`,
                 [producto.id, req.negocio.id, i, f.mimetype || 'image/webp', f.buffer]
             );
-            imagenesUrls.push(`/api/negocios/${req.negocio.slug}/productos/${producto.id}/foto/${i}`);
+            imagenesUrls.push(`/api/negocios/${req.negocio.slug}/productos/${producto.id}/foto/${i}?v=${imgVer}`);
         }
 
         if (imagenesUrls.length > 0) {
@@ -414,6 +415,7 @@ router.patch('/:negocioSlug/productos/:id', requireNegocioAuth, uploadImagenes, 
             );
 
             const imagenesUrls = [];
+            const imgVer = Date.now();
             let dbIdx = 0;
             for (const entry of finalEntries) {
                 if (entry.kind === 'db') {
@@ -422,7 +424,7 @@ router.patch('/:negocioSlug/productos/:id', requireNegocioAuth, uploadImagenes, 
                          VALUES ($1, $2, $3, $4, $5)`,
                         [id, req.negocio.id, dbIdx, entry.mime_type || 'image/webp', entry.buffer]
                     );
-                    imagenesUrls.push(`/api/negocios/${req.negocio.slug}/productos/${id}/foto/${dbIdx}`);
+                    imagenesUrls.push(`/api/negocios/${req.negocio.slug}/productos/${id}/foto/${dbIdx}?v=${imgVer}`);
                     dbIdx += 1;
                 } else {
                     imagenesUrls.push(entry.url);

@@ -1810,6 +1810,9 @@ initSlider('slider-taza-navidad');
             staticCard.setAttribute('data-agotado', agotado ? 'true' : 'false');
             staticCard.setAttribute('data-cat', cat);
             var staticImg = staticCard.querySelector('img');
+            if (staticImg && Array.isArray(p.imagenes) && p.imagenes.length > 0 && p.imagenes[0] && !String(p.imagenes[0]).includes('logo_artesanitas.peru.jpg')) {
+              staticImg.src = p.imagenes[0];
+            }
             var oldBadge = staticCard.querySelector('.agotado-overlay-badge');
             if (agotado && !oldBadge && staticImg && staticImg.parentElement) {
               var ov = document.createElement('span');
