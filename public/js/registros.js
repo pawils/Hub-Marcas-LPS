@@ -2881,6 +2881,9 @@
     if (imgEl) {
       imgEl.src = foto;
       imgEl.onerror = function () { this.onerror = null; this.src = '/imagenes/Artesanitas/logo_artesanitas.peru.jpg'; };
+      imgEl.onclick = function () {
+        abrirVisorProductoRapido(p, 0);
+      };
     }
     const skuEl = document.getElementById('wms-insp-sku'); if (skuEl) skuEl.textContent = `SKU ${p.sku || '----'}`;
     const linEl = document.getElementById('wms-insp-linea'); if (linEl) linEl.textContent = p.linea || 'Cerámica Artesanal';
@@ -3156,9 +3159,9 @@
             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full ${badge.cls} font-label text-label-sm shrink-0">${badge.label}</span>
           </div>
           <div class="flex items-center gap-2.5 mt-2">
-            <img src="${escapeHtml(foto)}" alt="${escapeHtml(cleanNombre)}" loading="lazy"
+            <img data-inv-zoom="${p.id}" src="${escapeHtml(foto)}" alt="${escapeHtml(cleanNombre)}" loading="lazy" title="Tocar para ampliar imagen"
               onerror="this.onerror=null;this.src='/imagenes/Artesanitas/logo_artesanitas.peru.jpg';"
-              class="w-10 h-10 rounded object-cover border border-light-outline-variant shrink-0 bg-light-surface-container-low">
+              class="w-10 h-10 rounded object-cover border border-light-outline-variant shrink-0 bg-light-surface-container-low cursor-zoom-in">
             <div class="min-w-0">
               <div class="font-title text-sm font-semibold ${isSelected ? 'text-light-primary' : 'text-light-on-surface'} leading-snug line-clamp-1">${escapeHtml(cleanNombre)}</div>
               <div class="font-body text-xs text-light-on-surface-variant truncate">${escapeHtml(p.coleccion || 'Catálogo General')} · Mínimo ${stockMin} uds.</div>
@@ -3176,9 +3179,9 @@
           class="${isRecentlyUpdated ? ('bg-success-container/60 ring-1 ring-inset ring-success' + (isSelected ? ' shadow-[inset_4px_0_0_#00355F]' : '')) : (isSelected ? 'erp-row-selected' : 'hover:bg-light-surface-container-low')} cursor-pointer transition-all duration-state-change">
           <td class="px-lg py-md">
             <div class="flex items-center gap-md">
-              <img src="${escapeHtml(foto)}" alt="${escapeHtml(cleanNombre)}" loading="lazy"
+              <img data-inv-zoom="${p.id}" src="${escapeHtml(foto)}" alt="${escapeHtml(cleanNombre)}" loading="lazy" title="Tocar para ampliar imagen"
                 onerror="this.onerror=null;this.src='/imagenes/Artesanitas/logo_artesanitas.peru.jpg';"
-                class="w-9 h-9 rounded object-cover border border-light-outline-variant shrink-0 bg-light-surface-container-low">
+                class="w-9 h-9 rounded object-cover border border-light-outline-variant shrink-0 bg-light-surface-container-low cursor-zoom-in hover:ring-2 hover:ring-light-primary transition-all">
               <div class="flex flex-col gap-xs min-w-0">
                 <span class="font-mono text-mono-md text-light-primary tabular-nums">${escapeHtml(p.sku || '----')}</span>
                 <span class="font-title text-title-sm ${isSelected ? 'text-light-primary font-semibold' : 'text-light-on-surface'} leading-snug">${escapeHtml(cleanNombre)}</span>
@@ -3206,8 +3209,17 @@
 
     if (invMobileCardsEl) {
       invMobileCardsEl.innerHTML = invMobileHtml.join('');
+      invMobileCardsEl.querySelectorAll('img[data-inv-zoom]').forEach(img => {
+        img.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const pid = img.getAttribute('data-inv-zoom');
+          const prod = lista.find(x => String(x.id) === String(pid));
+          if (prod) abrirVisorProductoRapido(prod, 0);
+        });
+      });
       invMobileCardsEl.querySelectorAll('[data-inv-row-id]').forEach(card => {
-        card.addEventListener('click', () => {
+        card.addEventListener('click', (e) => {
+          if (e.target && e.target.closest('img[data-inv-zoom]')) return;
           selectedInvProdId = card.getAttribute('data-inv-row-id');
           renderInventarioTable();
           openMobileInspector('wms-inspector');
@@ -3215,9 +3227,18 @@
       });
     }
 
+    tbody.querySelectorAll('img[data-inv-zoom]').forEach(img => {
+      img.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const pid = img.getAttribute('data-inv-zoom');
+        const prod = lista.find(x => String(x.id) === String(pid));
+        if (prod) abrirVisorProductoRapido(prod, 0);
+      });
+    });
+
     tbody.querySelectorAll('tr[data-inv-row-id]').forEach(row => {
       row.addEventListener('click', (e) => {
-        if (e.target && e.target.closest('button, a, input, select, textarea, label')) return;
+        if (e.target && e.target.closest('button, a, input, select, textarea, label, img[data-inv-zoom]')) return;
         selectedInvProdId = row.getAttribute('data-inv-row-id');
         renderInventarioTable();
         openMobileInspector('wms-inspector');
@@ -3526,6 +3547,81 @@
     }
   }
 
+  function abrirVisorProductoRapido(prod, startIdx = 0) {
+    var modal = document.getElementById('modal-visor-producto');
+    var imgMain = document.getElementById('vp-img');
+    var titleEl = document.getElementById('vp-titulo');
+    var subEl = document.getElementById('vp-sub');
+    var thumbsEl = document.getElementById('vp-thumbs');
+    if (!modal || !imgMain || !prod) return;
+
+    var imgs = Array.isArray(prod.imagenes) && prod.imagenes.length > 0
+      ? prod.imagenes.filter(Boolean)
+      : ['/imagenes/Artesanitas/logo_artesanitas.peru.jpg'];
+    var activeIdx = Math.max(0, Math.min(Number(startIdx) || 0, imgs.length - 1));
+    var cleanNombre = String(prod.nombre || 'Producto').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D]/gu, '').replace(/\s+/g, ' ').trim();
+    var precioNum = (prod.precio_oferta && Number(prod.precio_oferta) > 0 && Number(prod.precio_oferta) < Number(prod.precio))
+      ? Number(prod.precio_oferta)
+      : Number(prod.precio || 0);
+
+    if (titleEl) titleEl.textContent = cleanNombre;
+    if (subEl) {
+      var parts = [];
+      if (prod.sku) parts.push('SKU ' + prod.sku);
+      if (prod.stock_actual !== undefined) parts.push('Stock: ' + Number(prod.stock_actual || 0) + ' und.');
+      if (precioNum > 0) parts.push('S/ ' + precioNum.toFixed(2));
+      subEl.textContent = parts.join(' · ') || 'Vista rápida de producto';
+    }
+
+    function setMain(idx) {
+      activeIdx = idx;
+      imgMain.src = imgs[idx] || '/imagenes/Artesanitas/logo_artesanitas.peru.jpg';
+      imgMain.onerror = function () { this.onerror = null; this.src = '/imagenes/Artesanitas/logo_artesanitas.peru.jpg'; };
+      if (thumbsEl) {
+        thumbsEl.querySelectorAll('button[data-vp-idx]').forEach(function (b) {
+          var isAct = Number(b.dataset.vpIdx) === idx;
+          b.className = 'w-14 h-14 rounded-lg overflow-hidden border-2 transition-all cursor-pointer ' +
+            (isAct ? 'border-light-primary ring-2 ring-light-primary/30' : 'border-slate-200 opacity-75 hover:opacity-100');
+        });
+      }
+    }
+
+    if (thumbsEl) {
+      if (imgs.length > 1) {
+        thumbsEl.innerHTML = imgs.map(function (src, i) {
+          return '<button type="button" data-vp-idx="' + i + '" class="w-14 h-14 rounded-lg overflow-hidden border-2 border-slate-200 cursor-pointer">' +
+            '<img src="' + escapeHtml(src) + '" alt="Foto ' + (i + 1) + '" onerror="this.onerror=null;this.src=\'/imagenes/Artesanitas/logo_artesanitas.peru.jpg\';" class="w-full h-full object-cover">' +
+            '</button>';
+        }).join('');
+        thumbsEl.querySelectorAll('button[data-vp-idx]').forEach(function (b) {
+          b.addEventListener('click', function () { setMain(Number(b.dataset.vpIdx)); });
+        });
+      } else {
+        thumbsEl.innerHTML = '';
+      }
+    }
+
+    setMain(activeIdx);
+    modal.classList.remove('hidden');
+  }
+
+  (function initVisorProductoRapido() {
+    var modal = document.getElementById('modal-visor-producto');
+    var btnClose = document.getElementById('btn-cerrar-visor-producto');
+    if (!modal) return;
+    if (btnClose) btnClose.addEventListener('click', function () { modal.classList.add('hidden'); });
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal || e.target.hasAttribute('data-vp-backdrop')) {
+        modal.classList.add('hidden');
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+        modal.classList.add('hidden');
+      }
+    });
+  })();
+
   var fichaImagenesExistentes = [];
   var fichaNuevosArchivos = [];
 
@@ -3540,8 +3636,22 @@
       items.push({ kind: 'file', src: URL.createObjectURL(file), idx: idx });
     });
 
+    function openFichaVisorAt(startIdx) {
+      var prodId = document.getElementById('ficha-prod-id')?.value;
+      var prod = (inventarioCache || []).find(function (x) { return String(x.id) === String(prodId); }) || {};
+      abrirVisorProductoRapido({
+        nombre: document.getElementById('ficha-nombre')?.value.trim() || prod.nombre || 'Producto',
+        sku: document.getElementById('ficha-sku')?.value.trim() || prod.sku || '',
+        stock_actual: prod.stock_actual,
+        precio: parseFloat(document.getElementById('ficha-precio')?.value) || prod.precio || 0,
+        precio_oferta: parseFloat(document.getElementById('ficha-oferta')?.value) || prod.precio_oferta || 0,
+        imagenes: items.map(function (it) { return it.src; })
+      }, startIdx);
+    }
+
     if (headerImg) {
       headerImg.src = items[0] ? items[0].src : '/imagenes/Artesanitas/logo_artesanitas.peru.jpg';
+      headerImg.onclick = function () { openFichaVisorAt(0); };
     }
     if (!grid) return;
     if (items.length === 0) {
@@ -3554,11 +3664,17 @@
         ? '<span class="absolute bottom-1 left-1 bg-[#4A3C31]/85 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">Principal</span>'
         : '<button type="button" data-gal-kind="' + item.kind + '" data-gal-idx="' + item.idx + '" title="Hacer foto principal" class="btn-ficha-gal-main absolute bottom-1 left-1 bg-[#00355F]/85 hover:bg-[#00355F] text-white text-[9px] font-bold px-1.5 py-0.5 rounded cursor-pointer">★ Principal</button>';
       return '<div class="relative w-16 h-16 rounded-xl overflow-hidden border border-[#D5C9BD] bg-white shrink-0 group">' +
-        '<img src="' + escapeHtml(item.src) + '" alt="Foto ' + (pos + 1) + '" class="w-full h-full object-cover">' +
+        '<img data-gal-zoom="' + pos + '" src="' + escapeHtml(item.src) + '" alt="Foto ' + (pos + 1) + '" title="Tocar para ampliar" class="w-full h-full object-cover cursor-zoom-in">' +
         badge +
         '<button type="button" data-gal-kind="' + item.kind + '" data-gal-idx="' + item.idx + '" title="Quitar imagen" class="btn-ficha-gal-remove absolute top-1 right-1 w-5 h-5 rounded-full bg-red-600/90 text-white text-[11px] font-bold flex items-center justify-center opacity-90 hover:bg-red-700 cursor-pointer">&times;</button>' +
         '</div>';
     }).join('');
+
+    grid.querySelectorAll('img[data-gal-zoom]').forEach(function (img) {
+      img.addEventListener('click', function () {
+        openFichaVisorAt(parseInt(img.dataset.galZoom, 10) || 0);
+      });
+    });
 
     grid.querySelectorAll('.btn-ficha-gal-main').forEach(function (btn) {
       btn.addEventListener('click', function () {
