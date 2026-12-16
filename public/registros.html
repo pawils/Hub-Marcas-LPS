@@ -193,7 +193,8 @@
   </div>
 
   <!-- Panel ERP Minimalista con Sidebar Izquierdo Compartido -->
-  <div id="panel" class="hidden min-h-screen flex flex-col lg:flex-row bg-light-surface">
+  <div id="panel" class="hidden">
+  <div class="min-h-screen flex flex-col lg:flex-row bg-light-surface">
 
     <!-- Topbar móvil (solo pantallas < lg) -->
     <div class="lg:hidden sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant px-4 py-3 flex items-center justify-between gap-3">
@@ -847,7 +848,7 @@
     </div>
 
     <!-- Tab: Pedidos & Preventas (OMS / Módulo de Reservas) -->
-    <div id="tab-pedidos" class="hidden flex flex-col gap-lg">
+    <div id="tab-pedidos" class="hidden space-y-lg">
       <datalist id="lista-artesanos-datalist"></datalist>
 
       <!-- Clean Top Header (OMS Minimal) -->
@@ -1039,7 +1040,7 @@
           <div id="oms-inspector-empty" class="p-2xl text-center text-body-sm text-light-on-surface-variant">
             Selecciona una orden de la lista para inspeccionar su seguimiento, finanzas IA y despacho.
           </div>
-          <div id="oms-inspector-content" class="hidden flex flex-col">
+          <div id="oms-inspector-content" class="hidden">
             <!-- Header -->
             <div class="p-lg border-b border-light-outline-variant flex items-start justify-between gap-md">
               <div class="flex flex-col gap-xs min-w-0">
@@ -1083,12 +1084,12 @@
             </div>
 
             <!-- TAB 2: Finanzas & IA -->
-            <div id="oms-panel-finanzas" role="tabpanel" class="oms-insp-panel hidden p-lg flex flex-col gap-md">
+            <div id="oms-panel-finanzas" role="tabpanel" class="oms-insp-panel hidden p-lg space-y-md">
               <div id="oms-insp-finanzas-slot" class="flex flex-col gap-md"></div>
             </div>
 
             <!-- TAB 3: Post-Venta -->
-            <div id="oms-panel-postventa" role="tabpanel" class="oms-insp-panel hidden p-lg flex flex-col gap-md">
+            <div id="oms-panel-postventa" role="tabpanel" class="oms-insp-panel hidden p-lg space-y-md">
               <div id="oms-insp-postventa-slot" class="flex flex-col gap-md"></div>
             </div>
 
@@ -1219,7 +1220,7 @@
     </div>
 
     <!-- Tab: Sistema de Inventarios, Conteo Físico & Matrícula SKU / EAN-13 (Shopify WMS) -->
-    <div id="tab-inventario" class="hidden flex flex-col gap-lg">
+    <div id="tab-inventario" class="hidden space-y-lg">
       <!-- Clean Top Header (WMS Minimal) -->
       <header class="flex flex-wrap items-center justify-between gap-md">
         <div class="flex flex-col gap-xs">
@@ -1490,7 +1491,7 @@
           <div id="wms-inspector-empty" class="p-2xl text-center text-body-sm text-light-on-surface-variant">
             Selecciona un SKU de la tabla para ver sus costos, kardex, ajustes físicos y configuración web.
           </div>
-          <div id="wms-inspector-content" class="hidden flex flex-col">
+          <div id="wms-inspector-content" class="hidden">
             <!-- Header -->
             <div class="p-lg border-b border-light-outline-variant flex items-start justify-between gap-md">
               <div class="flex items-start gap-md min-w-0">
@@ -1521,12 +1522,12 @@
             </div>
 
             <!-- TAB 2: Kardex & Lotes -->
-            <div id="wms-panel-kardex" role="tabpanel" class="wms-insp-panel hidden p-lg flex flex-col gap-sm">
+            <div id="wms-panel-kardex" role="tabpanel" class="wms-insp-panel hidden p-lg space-y-sm">
               <div id="wms-insp-kardex-slot" class="flex flex-col gap-sm"></div>
             </div>
 
             <!-- TAB 3: Ajuste & Web -->
-            <div id="wms-panel-reponer" role="tabpanel" class="wms-insp-panel hidden p-lg flex flex-col gap-md">
+            <div id="wms-panel-reponer" role="tabpanel" class="wms-insp-panel hidden p-lg space-y-md">
               <div id="wms-insp-web-slot" class="flex flex-col gap-md"></div>
             </div>
 
@@ -2316,6 +2317,7 @@
       </div>
     </div>
     </main>
+  </div>
   </div>
 
   <!-- Modal: Actualizar monto pagado (Ultra Premium) -->
