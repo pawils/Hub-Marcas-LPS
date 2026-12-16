@@ -4698,6 +4698,15 @@
       if (btn) btn.click();
     });
   }
+  const btnExpVentasXlsx = document.getElementById('btn-exportar-ventas-xlsx');
+  const ovActExcelVentas = document.getElementById('ov-action-excel-ventas');
+  [btnExpVentasXlsx, ovActExcelVentas].forEach(el => {
+    if (el) {
+      el.addEventListener('click', () => {
+        descargarExport('/ventas/export.xlsx', 'artesanitas-reporte-ventas.xlsx');
+      });
+    }
+  });
   const ovActMagic = document.getElementById('ov-action-magic-link');
   const ovBtnGestArt = document.getElementById('ov-btn-gestionar-artesanos');
   [ovActMagic, ovBtnGestArt].forEach(el => {

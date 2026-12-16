@@ -2652,6 +2652,305 @@ router.get('/:negocioSlug/pedidos/export.xlsx', requireNegocioAuth, async (req, 
     }
 });
 
+// ── 6B. Reporte de Ventas Excel (Multi-hoja: Desglose por Ítem + Resumen SKU + Conciliación por Pedido) ──
+router.get('/:negocioSlug/ventas/export.xlsx', requireNegocioAuth, async (req, res) => {
+    try {
+        const { desde, hasta } = req.query;
+        const conditions = ['negocio_id = $1', "LOWER(COALESCE(estado_pedido, '')) != 'cancelado'"];
+        const params = [req.negocio.id];
+
+        if (desde && /^\d{4}-\d{2}-\d{2}$/.test(String(desde))) {
+            params.push(String(desde));
+            conditions.push(`created_at >= $${params.length}::date`);
+        }
+        if (hasta && /^\d{4}-\d{2}-\d{2}$/.test(String(hasta))) {
+            params.push(String(hasta));
+            conditions.push(`created_at < ($${params.length}::date + INTERVAL '1 day')`);
+        }
+
+        const { rows: pedidos } = await pool.query(
+            `SELECT id, codigo_pedido, producto_slug, producto_nombre, COALESCE(cantidad, 1) AS cantidad,
+                    COALESCE(items, '[]'::jsonb) AS items, producto_precio, costo_envio, monto_pagado,
+                    GREATEST(0, producto_precio - monto_pagado) AS saldo_pendiente,
+                    tipo_entrega, fecha_entrega, fecha_despacho_courier, fecha_entrega_final,
+                    nombre, dni, estado_pago, estado_pedido, metodo_pago, origen,
+                    costo_artesano_total, artesano_nombre, created_at
+             FROM negocio_pedidos
+             WHERE ${conditions.join(' AND ')}
+             ORDER BY created_at DESC`,
+            params
+        );
+
+        const { rows: prodRows } = await pool.query(
+            'SELECT id, slug, sku, nombre, linea, coleccion, costo_artesano, precio FROM negocio_productos WHERE negocio_id = $1',
+            [req.negocio.id]
+        );
+        const prodById = new Map();
+        const prodBySlug = new Map();
+        const prodByNombre = new Map();
+        for (const pr of prodRows) {
+            if (pr.id) prodById.set(String(pr.id), pr);
+            if (pr.slug) prodBySlug.set(String(pr.slug).trim().toLowerCase(), pr);
+            if (pr.nombre) prodByNombre.set(String(pr.nombre).trim().toLowerCase(), pr);
+        }
+
+        const workbook = new ExcelJS.Workbook();
+        const sheetItems = workbook.addWorksheet('Detalle de Ventas (Ítems)');
+        const sheetSku = workbook.addWorksheet('Resumen por SKU');
+        const sheetPedidos = workbook.addWorksheet('Resumen por Pedido');
+
+        sheetItems.columns = [
+            { header: 'Código Pedido', key: 'codigoPedido', width: 17 },
+            { header: 'Ítem', key: 'itemPos', width: 8 },
+            { header: 'Fecha Compra', key: 'fechaCompra', width: 19 },
+            { header: 'Fecha Despacho', key: 'fechaDespacho', width: 19 },
+            { header: 'Fecha Entrega', key: 'fechaEntrega', width: 14 },
+            { header: 'Cliente', key: 'cliente', width: 24 },
+            { header: 'DNI', key: 'dni', width: 12 },
+            { header: 'Canal', key: 'origen', width: 13 },
+            { header: 'Tipo Entrega', key: 'tipoEntrega', width: 20 },
+            { header: 'SKU', key: 'sku', width: 18 },
+            { header: 'Producto', key: 'producto', width: 28 },
+            { header: 'Línea', key: 'linea', width: 20 },
+            { header: 'Colección', key: 'coleccion', width: 20 },
+            { header: 'Cant.', key: 'cantidad', width: 8 },
+            { header: 'Precio Unit. (S/)', key: 'precioUnit', width: 16 },
+            { header: 'Subtotal Venta (S/)', key: 'subtotalVenta', width: 18 },
+            { header: 'Costo Artesano (S/)', key: 'costoArtesano', width: 18 },
+            { header: 'Margen Bruto (S/)', key: 'margenBruto', width: 17 },
+            { header: 'Total Pedido (S/)', key: 'totalPedido', width: 16 },
+            { header: 'Abonado Pedido (S/)', key: 'abonadoPedido', width: 18 },
+            { header: 'Saldo Pedido (S/)', key: 'saldoPedido', width: 16 },
+            { header: 'Estado Pago', key: 'estadoPago', width: 13 },
+            { header: 'Estado Pedido', key: 'estadoPedido', width: 16 }
+        ];
+        sheetItems.getRow(1).font = { bold: true };
+
+        const skuMap = new Map();
+        let sumCantItems = 0;
+        let sumSubtotalItems = 0;
+        let sumCostoItems = 0;
+        let sumMargenItems = 0;
+
+        for (const r of pedidos) {
+            const rawItems = (Array.isArray(r.items) && r.items.length > 0)
+                ? r.items
+                : [{
+                    slug: r.producto_slug,
+                    nombre: r.producto_nombre,
+                    cantidad: Number(r.cantidad || 1),
+                    precio: Number(r.cantidad || 1) > 0
+                        ? Number(r.producto_precio || 0) / Number(r.cantidad || 1)
+                        : Number(r.producto_precio || 0)
+                }];
+
+            const totalUnitsOrder = rawItems.reduce((acc, it) => acc + Math.max(1, Number(it?.cantidad || 1)), 0);
+            const fechaDespacho = r.fecha_despacho_courier || r.fecha_entrega_final;
+            const codOrden = r.codigo_pedido || `ART-${r.id}`;
+
+            rawItems.forEach((it, idx) => {
+                const slugKey = String(it?.slug || it?.producto_slug || '').trim().toLowerCase();
+                const nomKey = String(it?.nombre || '').trim().toLowerCase();
+                const prod = prodById.get(String(it?.producto_id || it?.id || ''))
+                    || prodBySlug.get(slugKey)
+                    || prodByNombre.get(nomKey)
+                    || (rawItems.length === 1 ? prodBySlug.get(String(r.producto_slug || '').trim().toLowerCase()) : null)
+                    || null;
+
+                const skuVal = String(it?.sku || prod?.sku || '—').trim() || '—';
+                const prodNombre = String(it?.nombre || prod?.nombre || r.producto_nombre || 'Pieza').trim();
+                const lineaVal = String(prod?.linea || 'Vajilla Artesanal').trim();
+                const colVal = String(prod?.coleccion || 'Catálogo General').trim();
+                const cant = Math.max(1, Number(it?.cantidad || 1));
+
+                let precioUnit = 0;
+                if (it?.precio !== undefined && it?.precio !== null && Number.isFinite(Number(it.precio))) {
+                    precioUnit = Number(it.precio);
+                } else if (rawItems.length === 1) {
+                    precioUnit = Number(r.producto_precio || 0) / cant;
+                } else if (prod?.precio !== undefined && prod?.precio !== null) {
+                    precioUnit = Number(prod.precio);
+                }
+                const subtotalVenta = Number((cant * precioUnit).toFixed(2));
+
+                let costoUnit = 0;
+                if (prod?.costo_artesano !== undefined && prod?.costo_artesano !== null && Number.isFinite(Number(prod.costo_artesano))) {
+                    costoUnit = Number(prod.costo_artesano);
+                } else if (r.costo_artesano_total !== undefined && r.costo_artesano_total !== null && totalUnitsOrder > 0) {
+                    costoUnit = Number(r.costo_artesano_total) / totalUnitsOrder;
+                }
+                const costoArtesano = Number((cant * costoUnit).toFixed(2));
+                const margenBruto = Number((subtotalVenta - costoArtesano).toFixed(2));
+
+                sumCantItems += cant;
+                sumSubtotalItems += subtotalVenta;
+                sumCostoItems += costoArtesano;
+                sumMargenItems += margenBruto;
+
+                sheetItems.addRow({
+                    codigoPedido: neutralizeFormula(codOrden),
+                    itemPos: `${idx + 1}/${rawItems.length}`,
+                    fechaCompra: fmtFechaHora(r.created_at),
+                    fechaDespacho: fechaDespacho ? fmtFechaHora(fechaDespacho) : 'Pendiente',
+                    fechaEntrega: fmtFecha(r.fecha_entrega),
+                    cliente: neutralizeFormula(r.nombre || ''),
+                    dni: neutralizeFormula(r.dni || ''),
+                    origen: neutralizeFormula(r.origen || 'web'),
+                    tipoEntrega: r.tipo_entrega === 'recojo_local' ? 'Recojo Taller' : 'Shalom Provincia',
+                    sku: neutralizeFormula(skuVal),
+                    producto: neutralizeFormula(prodNombre),
+                    linea: neutralizeFormula(lineaVal),
+                    coleccion: neutralizeFormula(colVal),
+                    cantidad: cant,
+                    precioUnit: Number(precioUnit.toFixed(2)),
+                    subtotalVenta,
+                    costoArtesano,
+                    margenBruto,
+                    totalPedido: Number(r.producto_precio || 0),
+                    abonadoPedido: Number(r.monto_pagado || 0),
+                    saldoPedido: Number(r.saldo_pendiente || 0),
+                    estadoPago: r.estado_pago || '',
+                    estadoPedido: r.estado_pedido || ''
+                });
+
+                const skuMapKey = `${skuVal}::${prodNombre.toLowerCase()}`;
+                const agg = skuMap.get(skuMapKey) || {
+                    sku: skuVal,
+                    producto: prodNombre,
+                    linea: lineaVal,
+                    coleccion: colVal,
+                    unidades: 0,
+                    pedidosSet: new Set(),
+                    ventaTotal: 0,
+                    costoTotal: 0,
+                    margenTotal: 0
+                };
+                agg.unidades += cant;
+                agg.pedidosSet.add(r.id);
+                agg.ventaTotal += subtotalVenta;
+                agg.costoTotal += costoArtesano;
+                agg.margenTotal += margenBruto;
+                skuMap.set(skuMapKey, agg);
+            });
+        }
+
+        const totalItemsRow = sheetItems.addRow({
+            codigoPedido: 'TOTAL GENERAL',
+            cantidad: sumCantItems,
+            subtotalVenta: Number(sumSubtotalItems.toFixed(2)),
+            costoArtesano: Number(sumCostoItems.toFixed(2)),
+            margenBruto: Number(sumMargenItems.toFixed(2))
+        });
+        totalItemsRow.font = { bold: true };
+
+        // Hoja 2: Resumen por SKU
+        sheetSku.columns = [
+            { header: 'SKU', key: 'sku', width: 18 },
+            { header: 'Producto', key: 'producto', width: 30 },
+            { header: 'Línea', key: 'linea', width: 22 },
+            { header: 'Colección', key: 'coleccion', width: 22 },
+            { header: 'Unidades Vendidas', key: 'unidades', width: 18 },
+            { header: 'Pedidos Distintos', key: 'pedidos', width: 17 },
+            { header: 'Venta Total (S/)', key: 'ventaTotal', width: 17 },
+            { header: 'Costo Total (S/)', key: 'costoTotal', width: 17 },
+            { header: 'Margen Bruto (S/)', key: 'margenTotal', width: 18 }
+        ];
+        sheetSku.getRow(1).font = { bold: true };
+
+        const skuList = Array.from(skuMap.values()).sort((a, b) => b.ventaTotal - a.ventaTotal);
+        for (const s of skuList) {
+            sheetSku.addRow({
+                sku: neutralizeFormula(s.sku),
+                producto: neutralizeFormula(s.producto),
+                linea: neutralizeFormula(s.linea),
+                coleccion: neutralizeFormula(s.coleccion),
+                unidades: s.unidades,
+                pedidos: s.pedidosSet.size,
+                ventaTotal: Number(s.ventaTotal.toFixed(2)),
+                costoTotal: Number(s.costoTotal.toFixed(2)),
+                margenTotal: Number(s.margenTotal.toFixed(2))
+            });
+        }
+        const totalSkuRow = sheetSku.addRow({
+            sku: 'TOTAL',
+            unidades: sumCantItems,
+            ventaTotal: Number(sumSubtotalItems.toFixed(2)),
+            costoTotal: Number(sumCostoItems.toFixed(2)),
+            margenTotal: Number(sumMargenItems.toFixed(2))
+        });
+        totalSkuRow.font = { bold: true };
+
+        // Hoja 3: Conciliación por Pedido
+        sheetPedidos.columns = [
+            { header: 'Código Pedido', key: 'codigoPedido', width: 18 },
+            { header: 'Fecha Compra', key: 'fechaCompra', width: 19 },
+            { header: 'Fecha Despacho', key: 'fechaDespacho', width: 19 },
+            { header: 'Cliente', key: 'cliente', width: 24 },
+            { header: 'Cant. Ítems', key: 'cantItems', width: 12 },
+            { header: 'Productos', key: 'productos', width: 34 },
+            { header: 'Total Pedido (S/)', key: 'totalPedido', width: 17 },
+            { header: 'Costo Envío (S/)', key: 'costoEnvio', width: 16 },
+            { header: 'Abonado Caja (S/)', key: 'abonado', width: 18 },
+            { header: 'Saldo Pendiente (S/)', key: 'saldo', width: 19 },
+            { header: 'Método Pago', key: 'metodo', width: 14 },
+            { header: 'Estado Pago', key: 'estadoPago', width: 14 },
+            { header: 'Estado Pedido', key: 'estadoPedido', width: 16 }
+        ];
+        sheetPedidos.getRow(1).font = { bold: true };
+
+        let sumPedTotal = 0;
+        let sumPedEnvio = 0;
+        let sumPedAbonado = 0;
+        let sumPedSaldo = 0;
+        for (const r of pedidos) {
+            const rawItems = (Array.isArray(r.items) && r.items.length > 0) ? r.items : [];
+            const prodListTxt = rawItems.length > 0
+                ? rawItems.map(it => `${it.cantidad || 1}x ${it.nombre || 'Pieza'}`).join(' + ')
+                : `${r.cantidad || 1}x ${r.producto_nombre || 'Pieza'}`;
+            const totPed = Number(r.producto_precio || 0);
+            const envPed = Number(r.costo_envio || 0);
+            const abPed = Number(r.monto_pagado || 0);
+            const salPed = Number(r.saldo_pendiente || 0);
+            const fechaDespacho = r.fecha_despacho_courier || r.fecha_entrega_final;
+            sumPedTotal += totPed;
+            sumPedEnvio += envPed;
+            sumPedAbonado += abPed;
+            sumPedSaldo += salPed;
+
+            sheetPedidos.addRow({
+                codigoPedido: neutralizeFormula(r.codigo_pedido || `ART-${r.id}`),
+                fechaCompra: fmtFechaHora(r.created_at),
+                fechaDespacho: fechaDespacho ? fmtFechaHora(fechaDespacho) : 'Pendiente',
+                cliente: neutralizeFormula(r.nombre || ''),
+                cantItems: rawItems.length > 0 ? rawItems.reduce((a, b) => a + Math.max(1, Number(b.cantidad || 1)), 0) : Number(r.cantidad || 1),
+                productos: neutralizeFormula(prodListTxt),
+                totalPedido: totPed,
+                costoEnvio: envPed,
+                abonado: abPed,
+                saldo: salPed,
+                metodo: r.metodo_pago || 'plin_yape',
+                estadoPago: r.estado_pago || '',
+                estadoPedido: r.estado_pedido || ''
+            });
+        }
+        const totalPedRow = sheetPedidos.addRow({
+            codigoPedido: 'TOTAL CAJA',
+            totalPedido: Number(sumPedTotal.toFixed(2)),
+            costoEnvio: Number(sumPedEnvio.toFixed(2)),
+            abonado: Number(sumPedAbonado.toFixed(2)),
+            saldo: Number(sumPedSaldo.toFixed(2))
+        });
+        totalPedRow.font = { bold: true };
+
+        res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        res.setHeader('Content-Disposition', `attachment; filename="${req.negocio.slug}-reporte-ventas.xlsx"`);
+        await workbook.xlsx.write(res);
+    } catch (error) {
+        logger.error('Negocios: error exportando XLSX ventas', { error: error.message });
+        res.status(500).json({ success: false, message: 'Error interno.' });
+    }
+});
+
 // GET /api/negocios/:negocioSlug/migration-snapshot — Exportación segura HTTPS (desactivada salvo configuración explícita)
 const MIGRATION_SNAPSHOT_SECRET = String(process.env.MIGRATION_SNAPSHOT_SECRET || '').trim();
 const MIGRATION_SNAPSHOT_KEY = MIGRATION_SNAPSHOT_SECRET

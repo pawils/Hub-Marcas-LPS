@@ -644,7 +644,15 @@
               <button id="ov-action-excel-oms" type="button" class="w-full flex items-center justify-between gap-sm px-md py-sm rounded border border-light-outline-variant bg-light-surface-container-low hover:bg-light-surface-container transition-colors duration-state-change cursor-pointer">
                 <div class="flex items-center gap-sm">
                   <span class="material-symbols-outlined text-title-md text-success" aria-hidden="true">table_view</span>
-                  <span class="font-label text-label-lg text-light-on-surface">Exportar Reporte Excel OMS (.xlsx)</span>
+                  <span class="font-label text-label-lg text-light-on-surface">Exportar Pedidos por Atender (.xlsx)</span>
+                </div>
+                <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">download</span>
+              </button>
+
+              <button id="ov-action-excel-ventas" type="button" class="w-full flex items-center justify-between gap-sm px-md py-sm rounded border border-light-outline-variant bg-light-surface-container-low hover:bg-light-surface-container transition-colors duration-state-change cursor-pointer">
+                <div class="flex items-center gap-sm">
+                  <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">analytics</span>
+                  <span class="font-label text-label-lg text-light-on-surface">Exportar Reporte de Ventas (.xlsx)</span>
                 </div>
                 <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">download</span>
               </button>
@@ -1250,11 +1258,18 @@
           <h2 class="font-headline text-headline-lg text-light-on-surface">BI &amp; Rentabilidad por Línea y Artesano</h2>
           <p class="font-body text-body-sm text-light-on-surface-variant">Ventas, abonos, saldos por cobrar, costo de talleres y margen bruto real.</p>
         </div>
-        <button type="button" id="btn-refresh-bi"
-          class="inline-flex items-center gap-sm px-md py-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change cursor-pointer shrink-0">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">refresh</span>
-          <span class="font-label text-label-lg">Actualizar Métricas</span>
-        </button>
+        <div class="flex flex-wrap items-center gap-sm shrink-0">
+          <button type="button" id="btn-exportar-ventas-xlsx"
+            class="inline-flex items-center gap-sm px-md py-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-title-md text-success" aria-hidden="true">table_view</span>
+            <span class="font-label text-label-lg">Exportar Ventas (.xlsx)</span>
+          </button>
+          <button type="button" id="btn-refresh-bi"
+            class="inline-flex items-center gap-sm px-md py-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">refresh</span>
+            <span class="font-label text-label-lg">Actualizar Métricas</span>
+          </button>
+        </div>
       </header>
 
       <!-- 5 Tarjetas Financieras Principales (2x2 + destacada en móvil, 5 cols en desktop) -->
@@ -2959,7 +2974,7 @@
   <script src="/js/erp/wms-scanner.module.js?v=20261126_s1"></script>
   <script src="/js/erp/pim-ai.module.js?v=20261202_s1"></script>
   <script src="/js/erp/reclamaciones.module.js?v=20261208_s1"></script>
-  <script src="/js/registros.js?v=20261215_m6"></script>
+  <script src="/js/registros.js?v=20261215_m7"></script>
 </body>
 
 </html>
