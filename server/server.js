@@ -95,6 +95,12 @@ app.get(['/artesanitas-peru', '/artesanitas-peru.html', '/artesanitas'], (req, r
   res.redirect(301, '/' + q);
 });
 
+// URLs dedicadas de colección para campañas Meta Ads (sirve index.html conservando UTMs/fbclid)
+app.get(['/rapunzel', '/coleccion/rapunzel'], (req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
+  res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
+});
+
 // Páginas Open Graph individuales de producto (/producto/:slug y /artesanitas/producto/:slug)
 app.use('/artesanitas-peru', artesanitasRoutes);
 app.use('/artesanitas', artesanitasRoutes);

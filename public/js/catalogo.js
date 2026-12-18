@@ -1694,11 +1694,41 @@ initSlider('slider-taza-navidad');
     }
   };
 
+  function detectInitialCollectionFromUrl() {
+    try {
+      var path = String(window.location.pathname || '').toLowerCase();
+      var params = new URLSearchParams(window.location.search || '');
+      var qCol = String(params.get('coleccion') || params.get('tematica') || '').trim().toLowerCase();
+      var target = qCol;
+      if (!target) {
+        var m = path.match(/\/(?:coleccion\/)?(rapunzel|stich|stitch|vangogh|van-gogh|motor|formula-1|clasicos)\/?$/);
+        if (m && m[1]) target = m[1];
+      }
+      if (!target) return false;
+      if (target === 'rapunzel') activeTheme = 'rapunzel';
+      else if (target === 'stich' || target === 'stitch') activeTheme = 'stich';
+      else if (target === 'vangogh' || target === 'van-gogh') activeTheme = 'vangogh';
+      else if (target === 'motor' || target === 'formula-1') activeTheme = 'motor';
+      else if (target === 'clasicos') activeTheme = 'clasicos';
+      else return false;
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
   try { injectCartButtonsOnStaticCards(); } catch (e1) { if (window.console) console.warn('[Catalogo] inject', e1); }
   try { initStoreToolbar(); } catch (e2) { if (window.console) console.warn('[Catalogo] toolbar', e2); }
   try { initHeaderSearch(); } catch (e3) { if (window.console) console.warn('[Catalogo] header search', e3); }
+  var hasInitialCollection = detectInitialCollectionFromUrl();
   try { updateCartUI(); } catch (e4) { if (window.console) console.warn('[Catalogo] cart', e4); }
   try { applyCatalogFilters(); } catch (e5) { if (window.console) console.warn('[Catalogo] filters', e5); }
+  if (hasInitialCollection) {
+    setTimeout(function () {
+      var catEl = document.getElementById('catalogo');
+      if (catEl && catEl.scrollIntoView) catEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 150);
+  }
 
   var STATIC_SLUG_ALIAS = {
     'taza-piston-cup': 'taza-copa-piston',
