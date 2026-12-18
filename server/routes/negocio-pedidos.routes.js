@@ -832,7 +832,7 @@ router.get('/:negocioSlug/checkout/config', (req, res) => {
         success: true,
         mp_habilitado: mpCreds.enabled,
         mp_public_key: mpCreds.enabled ? mpCreds.publicKey : null,
-        envio_provincia: 10.00,
+        envio_provincia: 0.00,
         whatsapp: req.negocio.whatsapp_contacto || '51929938466'
     });
 });
@@ -899,9 +899,9 @@ router.post('/:negocioSlug/pedidos', pedidoLimiter, uploadComprobante, async (re
 
         if (cleanTipoEntrega === 'provincia') {
             if (!cleanSedeShalom || cleanSedeShalom.length < 3) {
-                return res.status(400).json({ success: false, message: 'Ingresa la sede de agencia Shalom para tu envío a provincia.' });
+                return res.status(400).json({ success: false, message: 'Ingresa la agencia Shalom o courier de destino para tu envío a provincia.' });
             }
-            pEnvio = 10.00;
+            pEnvio = 0.00;
         } else {
             cleanSedeShalom = 'Recojo en Local (Taller Trujillo)';
             pEnvio = 0.00;
@@ -1092,7 +1092,7 @@ router.post('/:negocioSlug/checkout/mercadopago', pedidoLimiter, async (req, res
 
         const totalCantidad = itemsValidados.reduce((sum, i) => sum + i.cantidad, 0);
         const pPrecioTotal = itemsValidados.reduce((sum, i) => sum + (i.precio * i.cantidad), 0);
-        const pEnvio = cleanTipoEntrega === 'provincia' ? 10.00 : 0.00;
+        const pEnvio = 0.00;
         const totalCobrar = Number((pPrecioTotal + pEnvio).toFixed(2));
         const pNombreResumen = itemsValidados.map(i => `${i.cantidad > 1 ? `${i.cantidad}x ` : ''}${i.nombre}`).join(' + ');
         const codigoPedido = await generarCodigoPedidoUnico(req.negocio.slug);

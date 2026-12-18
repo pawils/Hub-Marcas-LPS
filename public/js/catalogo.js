@@ -579,7 +579,7 @@ initSlider('slider-taza-navidad');
           '<div class="grid grid-cols-[125px_1fr] sm:grid-cols-[145px_1fr] gap-2 items-start"><span class="text-[#8C7A6B]">Acabado / Color:</span><span class="font-semibold text-[#4A3C31]">' + escapeHtml(prod.color) + '</span></div>' +
           '<div class="grid grid-cols-[125px_1fr] sm:grid-cols-[145px_1fr] gap-2 items-start"><span class="text-[#8C7A6B]">Detalle:</span><span class="font-semibold text-[#4A3C31]">' + escapeHtml(prod.caracteristicas) + '</span></div>' +
           (fechaEstFmt && prod.stock_actual <= 0 ? ('<div class="grid grid-cols-[125px_1fr] sm:grid-cols-[145px_1fr] gap-2 items-start"><span class="text-[#8C7A6B]">Entrega Estimada:</span><span class="font-bold text-[#B87352]">' + escapeHtml(fechaEstFmt) + '</span></div>') : '') +
-          '<div class="grid grid-cols-[125px_1fr] sm:grid-cols-[145px_1fr] gap-2 items-start"><span class="text-[#8C7A6B]">Logística:</span><span class="font-semibold text-[#4A3C31]">Envío Shalom (S/ 10) o Retiro en Taller Trujillo</span></div>';
+          '<div class="grid grid-cols-[125px_1fr] sm:grid-cols-[145px_1fr] gap-2 items-start"><span class="text-[#8C7A6B]">Logística:</span><span class="font-semibold text-[#4A3C31]">Envío Shalom / Courier (Pago en destino) o Retiro en Taller Trujillo</span></div>';
       }
 
       var mainImg = document.getElementById('qv-main-img');

@@ -565,13 +565,13 @@
               class="relative flex flex-col p-4 rounded-2xl border-2 border-[#B87352] bg-[#F9F6F0] cursor-pointer transition-all shadow-2xs hover:border-[#B87352]">
               <div class="flex items-center justify-between mb-1.5">
                 <span class="inline-flex items-center gap-1.5 text-xs font-bold text-[#742284] bg-[#742284]/10 px-2 py-0.5 rounded-full">
-                  Shalom (Agencia)
+                  Shalom / Otra Courier
                 </span>
                 <input type="radio" name="tipo_entrega" value="provincia" checked class="text-[#B87352] focus:ring-[#B87352]">
               </div>
               <span class="font-bold text-sm text-[#4A3C31]">Envío a Provincia</span>
               <span class="text-xs text-[#6B5D50] mt-0.5">Llega en <strong>2 días hábiles</strong> después de realizado el pago.</span>
-              <span class="text-xs font-semibold text-[#B87352] mt-2">+ S/ 10.00 (Flete de envío)</span>
+              <span class="text-xs font-semibold text-[#B87352] mt-2">Flete: Pago en destino (No pagas envío a Artesanitas)</span>
             </label>
 
             <!-- Opción Recojo Local -->
@@ -594,9 +594,9 @@
         <div id="shalom-fields-container" class="space-y-3 bg-[#F9F6F0]/60 p-4 rounded-2xl border border-[#EBE5DE]">
           <div>
             <label for="sede-shalom-input" class="block text-xs sm:text-sm font-semibold text-[#4A3C31] mb-1">
-              Agencia Shalom de destino <span class="text-red-500">*</span>
+              Agencia Shalom o Courier de destino <span class="text-red-500">*</span>
             </label>
-            <input type="text" id="sede-shalom-input" placeholder="Ej: Shalom Chiclayo - Av. Bolognesi o Shalom Lima - La Victoria"
+            <input type="text" id="sede-shalom-input" placeholder="Ej: Shalom Chiclayo - Av. Bolognesi / Olva Lima - La Victoria"
               class="w-full px-3.5 py-2.5 rounded-xl border border-[#D5C9BD] bg-white text-[#4A3C31] placeholder:text-[#8C7A6B]/60 focus:outline-none focus:border-[#B87352] transition-colors text-base sm:text-sm">
             <p class="text-[11px] text-[#6B5D50] mt-1">Indícanos la ciudad y sede donde retirarás tu encomienda. Tu pedido <strong>llega en 2 días hábiles después de realizado el pago</strong>.</p>
           </div>
@@ -663,7 +663,7 @@
               </div>
               <input type="radio" name="modalidad_pago" value="completo" class="mt-1 accent-[#B87352]">
             </div>
-            <p id="card-detalle-completo" class="text-xs text-[#6B5D50] mt-1.5 leading-relaxed">Cancela el 100% de tu pedido hoy (incluye flete si eliges provincia).</p>
+            <p id="card-detalle-completo" class="text-xs text-[#6B5D50] mt-1.5 leading-relaxed">Cancela el 100% de tus productos hoy (el flete courier se paga en destino).</p>
             <span id="card-monto-completo" class="text-sm font-extrabold text-[#B87352] mt-2 block">Hoy: S/ 0.00</span>
           </label>
         </div>
@@ -687,7 +687,7 @@
             </div>
             <div class="flex items-center justify-between gap-2">
               <span>Costo de envío:</span>
-              <span id="desglose-envio-txt" class="font-semibold text-[#4A3C31] text-right">S/ 10.00 (Delivery Shalom)</span>
+              <span id="desglose-envio-txt" class="font-semibold text-[#4A3C31] text-right">Pago en destino (Shalom / Courier)</span>
             </div>
             <div id="row-desglose-saldo" class="flex items-center justify-between gap-2">
               <span>Saldo restante:</span>
@@ -906,7 +906,7 @@
 
   <!-- Script modular externo con Cache-Buster -->
   <script src="/js/lps-modal.js?v=20261126_s1"></script>
-  <script src="/js/pedido.js?v=20261215_s3"></script>
+  <script src="/js/pedido.js?v=20261217_s1"></script>
 </body>
 
 </html>

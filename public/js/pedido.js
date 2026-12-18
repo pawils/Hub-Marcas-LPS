@@ -716,7 +716,7 @@
     const subtotal = itemsReserva.reduce((sum, item) => sum + (item.precio * item.cantidad), 0);
     const totalReservaBase = itemsReserva.reduce((sum, item) => sum + (item.reserva * item.cantidad), 0);
     const isProvincia = getTipoEntregaActual() === 'provincia';
-    const costoEnvio = (totalPiezas > 0 && isProvincia) ? 10.00 : 0.00;
+    const costoEnvio = 0.00;
     const montoCompletoHoy = subtotal + costoEnvio;
     const esCompleto = getModalidadPago() === 'completo';
     const montoPagarHoy = esCompleto ? montoCompletoHoy : totalReservaBase;
@@ -733,7 +733,7 @@
     }
     if (cardDetCom) {
       cardDetCom.textContent = isProvincia
-        ? 'Incluye piezas + envío Shalom (S/ 10.00) sin saldo pendiente.'
+        ? 'Pago total de tus piezas sin saldo pendiente (flete courier se paga en destino).'
         : 'Pago total con recojo gratis en Trujillo sin saldo pendiente.';
     }
 
@@ -764,13 +764,13 @@
       desgloseSubtotalTxt.textContent = `S/ ${subtotal.toFixed(2)}`;
     }
     if (desgloseEnvioTxt) {
-      desgloseEnvioTxt.textContent = isProvincia ? 'S/ 10.00 (Shalom · 2 días hábiles)' : 'S/ 0.00 (Recojo en Taller Trujillo)';
+      desgloseEnvioTxt.textContent = isProvincia ? 'Pago en destino (Shalom / Courier · 2 días hábiles)' : 'S/ 0.00 (Recojo en Taller Trujillo)';
     }
     if (desgloseSaldoTxt) {
       if (esCompleto) {
         desgloseSaldoTxt.textContent = 'S/ 0.00 (Pagado al 100%)';
       } else if (isProvincia && totalPiezas > 0) {
-        desgloseSaldoTxt.textContent = `S/ ${saldoPiezas.toFixed(2)} (+ S/ 10.00 envío Shalom)`;
+        desgloseSaldoTxt.textContent = `S/ ${saldoPiezas.toFixed(2)} (flete se paga en destino)`;
       } else {
         desgloseSaldoTxt.textContent = `S/ ${saldoPiezas.toFixed(2)} (al recoger)`;
       }
@@ -1084,11 +1084,11 @@
       }
 
       if (desgloseEnvioTxt) {
-        desgloseEnvioTxt.textContent = isProvincia ? 'S/ 10.00 (Delivery Shalom)' : 'S/ 0.00 (Recojo en Taller Trujillo)';
+        desgloseEnvioTxt.textContent = isProvincia ? 'Pago en destino (Shalom / Courier)' : 'S/ 0.00 (Recojo en Taller Trujillo)';
       }
       if (previewEntregaTxt) {
         previewEntregaTxt.innerHTML = isProvincia
-          ? '<strong>Envío:</strong> Shalom (2 días hábiles post-pago)'
+          ? '<strong>Envío:</strong> Shalom / Courier (2 días hábiles · Flete en destino)'
           : '<strong>Recojo Trujillo:</strong> 9:30am-1pm / 3pm-7pm';
       }
       actualizarTotales();
@@ -1278,17 +1278,17 @@
     win.document.write('<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;background:#F9F6F0;padding:16px;border-radius:14px;margin-top:18px;font-size:12px;">');
     win.document.write('<div><strong style="color:#8C7A6B;text-transform:uppercase;font-size:10px;">Datos del Cliente:</strong><p style="margin:4px 0 2px;font-weight:bold;font-size:14px;">' + escapeHtml(pedido.nombre || '') + '</p><p style="margin:0;color:#8C7A6B;">DNI: ' + escapeHtml(pedido.dni || '') + ' · Tel: ' + escapeHtml(pedido.whatsapp || '') + '</p></div>');
     const detalleEntregaLogistica = pedido.tipo_entrega === 'provincia'
-      ? 'Llega en 2 días hábiles después de realizado el pago.'
+      ? 'Llega en 2 días hábiles después de realizado el pago. Flete: pago en destino directo al courier.'
       : 'Horario recojo Trujillo: 9:30am a 1:00pm y tarde de 3:00pm a 7:00pm.';
-    win.document.write('<div><strong style="color:#8C7A6B;text-transform:uppercase;font-size:10px;">Modalidad de Entrega:</strong><p style="margin:4px 0 2px;font-weight:bold;">' + (pedido.tipo_entrega === 'provincia' ? 'Envío Nacional por Agencia Shalom' : 'Recojo en Taller Trujillo') + '</p><p style="margin:0;color:#8C7A6B;">Destino: ' + escapeHtml(pedido.sede_shalom || 'Taller Trujillo') + '</p><p style="margin:3px 0 0;font-size:11px;color:#4A3C31;">' + escapeHtml(detalleEntregaLogistica) + '</p></div>');
+    win.document.write('<div><strong style="color:#8C7A6B;text-transform:uppercase;font-size:10px;">Modalidad de Entrega:</strong><p style="margin:4px 0 2px;font-weight:bold;">' + (pedido.tipo_entrega === 'provincia' ? 'Envío Nacional (Shalom / Courier)' : 'Recojo en Taller Trujillo') + '</p><p style="margin:0;color:#8C7A6B;">Destino: ' + escapeHtml(pedido.sede_shalom || 'Taller Trujillo') + '</p><p style="margin:3px 0 0;font-size:11px;color:#4A3C31;">' + escapeHtml(detalleEntregaLogistica) + '</p></div>');
     win.document.write('</div>');
     win.document.write('<table><thead><tr><th>Descripción de Pieza / SKU</th><th style="text-align:center;">Cant.</th><th style="text-align:right;">P. Unit</th><th style="text-align:right;">Subtotal</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>');
     win.document.write('<div style="margin-top:20px;border-top:2px solid #EBE5DE;padding-top:16px;display:flex;justify-content:space-between;align-items:flex-start;">');
     win.document.write('<div style="font-size:11px;color:#4A3C31;background:#F9F6F0;border:1px solid #D5C9BD;padding:10px 14px;border-radius:12px;max-width:320px;"><strong>✓ Pedido Confirmado:</strong><br>Tus piezas han quedado reservadas y registradas bajo el código <strong>' + escapeHtml(pedido.codigo_pedido) + '</strong>.</div>');
     win.document.write('<div style="text-align:right;font-size:13px;min-width:220px;">');
     win.document.write('<div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="color:#8C7A6B;">Valor de las piezas:</span><strong>S/ ' + subtotal.toFixed(2) + '</strong></div>');
-    if (envio > 0) {
-      win.document.write('<div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="color:#8C7A6B;">Envío Agencia Shalom:</span><strong>S/ ' + envio.toFixed(2) + '</strong></div>');
+    if (pedido.tipo_entrega === 'provincia') {
+      win.document.write('<div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="color:#8C7A6B;">Flete (Shalom / Courier):</span><strong>' + (envio > 0 ? ('S/ ' + envio.toFixed(2)) : 'Pago en destino') + '</strong></div>');
     }
     win.document.write('<div style="display:flex;justify-content:space-between;margin-bottom:6px;color:#007A78;font-size:15px;"><span><strong>Abonado Hoy:</strong></span><strong>S/ ' + pagadoHoy.toFixed(2) + '</strong></div>');
     win.document.write('<div style="display:flex;justify-content:space-between;color:#B87352;"><span>Saldo pendiente:</span><strong>S/ ' + saldo.toFixed(2) + '</strong></div>');
@@ -1331,7 +1331,7 @@
       if (!dni || dni.length !== 8) return showError('Por favor, ingresa un DNI válido de exactamente 8 dígitos.', dniInput);
       if (!whatsapp || whatsapp.length < 8) return showError('Por favor, ingresa tu número de WhatsApp.', whatsappInput);
       if (tipoEntrega === 'provincia' && (!sedeShalom || sedeShalom.length < 3)) {
-        return showError('Por favor, indica la sede de Shalom para el envío a provincia.', sedeShalomInput);
+        return showError('Por favor, indica la agencia Shalom o courier de destino para tu envío.', sedeShalomInput);
       }
       if (!file) return showError('Por favor, adjunta la captura de tu pago de reserva por Plin.', dropzoneArea);
 
@@ -1340,7 +1340,7 @@
       const totalPiezas = itemsReserva.reduce((sum, item) => sum + item.cantidad, 0);
       const subtotalVal = itemsReserva.reduce((sum, item) => sum + (item.precio * item.cantidad), 0);
       const totalReservaVal = itemsReserva.reduce((sum, item) => sum + (item.reserva * item.cantidad), 0);
-      const montoPagoEvento = esCompleto ? (subtotalVal + (tipoEntrega === 'provincia' ? 10.00 : 0.00)) : totalReservaVal;
+      const montoPagoEvento = esCompleto ? subtotalVal : totalReservaVal;
 
       const itemsPayload = itemsReserva.map(item => ({
         slug: item.slug,

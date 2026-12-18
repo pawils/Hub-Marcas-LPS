@@ -133,13 +133,13 @@
     var totalQty = cartItems.reduce(function (s, i) { return s + Number(i.cantidad || 1); }, 0);
     var subtotal = cartItems.reduce(function (s, i) { return s + (Number(i.precio || 0) * Number(i.cantidad || 1)); }, 0);
     var esProvincia = getTipoEntrega() === 'provincia';
-    var envio = (totalQty > 0 && esProvincia) ? 10.00 : 0.00;
+    var envio = 0.00;
     var totalPagar = subtotal + envio;
 
     if (badgeEl) badgeEl.textContent = totalQty + ' ' + (totalQty === 1 ? 'pieza' : 'piezas');
     if (subEl) subEl.textContent = 'S/ ' + subtotal.toFixed(2);
     if (envEl) {
-      envEl.textContent = esProvincia ? 'S/ 10.00 (Agencia Shalom)' : 'Gratis (Retiro en Taller)';
+      envEl.textContent = esProvincia ? 'Pago en destino (Shalom / Courier)' : 'Gratis (Retiro en Taller)';
       envEl.className = esProvincia ? 'font-bold text-[#B87352]' : 'font-bold text-[#137333]';
     }
     var hasAgotado = cartItems.some(function (i) {
@@ -575,14 +575,18 @@
     win.document.write('</div>');
     win.document.write('<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;background:#F9F6F0;padding:14px;border-radius:14px;margin-top:16px;font-size:12px;">');
     win.document.write('<div><strong style="color:#8C7A6B;font-size:10px;text-transform:uppercase;">Comprador:</strong><p style="margin:4px 0 2px;font-weight:bold;">' + escapeHtml(pedido.nombre) + '</p><p style="margin:0;color:#8C7A6B;">DNI: ' + escapeHtml(pedido.dni) + ' · WhatsApp: ' + escapeHtml(pedido.whatsapp) + '</p></div>');
-    win.document.write('<div><strong style="color:#8C7A6B;font-size:10px;text-transform:uppercase;">Despacho:</strong><p style="margin:4px 0 2px;font-weight:bold;">' + (pedido.tipo_entrega === 'provincia' ? 'Envío Agencia Shalom' : 'Retiro en Taller Trujillo') + '</p><p style="margin:0;color:#8C7A6B;">' + escapeHtml(pedido.sede_shalom || 'Taller Trujillo') + '</p></div>');
+    win.document.write('<div><strong style="color:#8C7A6B;font-size:10px;text-transform:uppercase;">Despacho:</strong><p style="margin:4px 0 2px;font-weight:bold;">' + (pedido.tipo_entrega === 'provincia' ? 'Envío Nacional (Shalom / Courier)' : 'Retiro en Taller Trujillo') + '</p><p style="margin:0;color:#8C7A6B;">' + escapeHtml(pedido.sede_shalom || 'Taller Trujillo') + '</p></div>');
     win.document.write('</div>');
     win.document.write('<table><thead><tr><th>Producto / SKU</th><th style="text-align:center;">Cant.</th><th style="text-align:right;">P. Unit</th><th style="text-align:right;">Subtotal</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>');
     win.document.write('<div style="margin-top:18px;border-top:2px solid #EBE5DE;padding-top:14px;display:flex;justify-content:space-between;align-items:flex-start;">');
-    win.document.write('<div style="font-size:11px;color:#4A3C31;background:#F9F6F0;border:1px solid #D5C9BD;padding:10px 14px;border-radius:12px;max-width:310px;"><strong>✓ Pedido Confirmado:</strong><br>Tus piezas han quedado reservadas y listas para preparación y despacho.</div>');
+    var fleteAviso = pedido.tipo_entrega === 'provincia' ? '<br><strong>Flete:</strong> Pago en destino directo a Shalom / courier (no cobrado por Artesanitas).' : '';
+    win.document.write('<div style="font-size:11px;color:#4A3C31;background:#F9F6F0;border:1px solid #D5C9BD;padding:10px 14px;border-radius:12px;max-width:310px;"><strong>✓ Pedido Confirmado:</strong><br>Tus piezas han quedado reservadas y listas para preparación y despacho.' + fleteAviso + '</div>');
     win.document.write('<div style="text-align:right;font-size:13px;min-width:210px;">');
     win.document.write('<div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span>Subtotal:</span><strong>S/ ' + subtotal.toFixed(2) + '</strong></div>');
-    win.document.write('<div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span>Envío:</span><strong>S/ ' + envio.toFixed(2) + '</strong></div>');
+    var envioTexto = pedido.tipo_entrega === 'provincia'
+      ? (envio > 0 ? ('S/ ' + envio.toFixed(2)) : 'Pago en destino (Courier)')
+      : 'Gratis (Taller)';
+    win.document.write('<div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span>Flete / Envío:</span><strong>' + envioTexto + '</strong></div>');
     win.document.write('<div style="display:flex;justify-content:space-between;font-size:16px;color:#137333;"><span><strong>Total Pagado:</strong></span><strong>S/ ' + pagado.toFixed(2) + '</strong></div>');
     win.document.write('</div></div>');
     win.document.write('<div class="no-print" style="margin-top:22px;text-align:center;"><button onclick="window.print()" style="background:#333c48;color:#fff;border:none;padding:12px 24px;border-radius:99px;font-weight:bold;cursor:pointer;">Guardar PDF / Imprimir Comprobante</button></div>');
@@ -947,7 +951,7 @@
         if (dni.length !== 8) return showError('Ingresa un número de DNI válido de 8 dígitos.');
         if (whatsapp.length !== 9) return showError('Ingresa un número de celular / WhatsApp válido de 9 dígitos.');
         if (tipoEntrega === 'provincia' && sedeShalom.length < 3) {
-          return showError('Indica la ciudad y sede de agencia Shalom para el despacho.');
+          return showError('Indica la agencia Shalom o courier y sede de destino para el despacho.');
         }
 
         checkAndTrackLead();
