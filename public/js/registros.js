@@ -1450,6 +1450,39 @@
     });
   }
 
+  function resolverProductoDeItemPedido(item, fallbackOrder) {
+    const poolProds = (inventarioCache && inventarioCache.length > 0) ? inventarioCache : (productosAdminCache || []);
+    const itemSlug = String(item?.slug || item?.producto_slug || fallbackOrder?.producto_slug || '').trim().toLowerCase();
+    const itemSku = String(item?.sku || '').trim();
+    const itemId = String(item?.producto_id || item?.id || '');
+    const itemNombre = String(item?.nombre || fallbackOrder?.producto_nombre || '').trim().toLowerCase();
+
+    let prod = null;
+    if (itemId) prod = poolProds.find(x => String(x.id) === itemId);
+    if (!prod && itemSku) prod = poolProds.find(x => String(x.sku || '').trim() === itemSku);
+    if (!prod && itemSlug) prod = poolProds.find(x => String(x.slug || '').trim().toLowerCase() === itemSlug);
+    if (!prod && itemNombre) prod = poolProds.find(x => String(x.nombre || '').trim().toLowerCase() === itemNombre);
+
+    const sku = itemSku || (prod && prod.sku) || '';
+    const imgs = [];
+    if (item?.imagen && !String(item.imagen).includes('logo_artesanitas.peru.jpg')) imgs.push(item.imagen);
+    if (prod && Array.isArray(prod.imagenes)) {
+      prod.imagenes.forEach(u => {
+        if (u && !imgs.includes(u)) imgs.push(u);
+      });
+    }
+    const foto = imgs[0] || '/imagenes/Artesanitas/logo_artesanitas.peru.jpg';
+    return {
+      sku,
+      foto,
+      imagenes: imgs.length > 0 ? imgs : [foto],
+      prod,
+      nombre: item?.nombre || (prod && prod.nombre) || fallbackOrder?.producto_nombre || 'Pieza artesanal',
+      precio: item?.precio !== undefined ? Number(item.precio) : (prod ? Number(prod.precio_oferta || prod.precio || 0) : Number(fallbackOrder?.producto_precio || 0)),
+      stock_actual: prod ? prod.stock_actual : undefined
+    };
+  }
+
   function renderOmsInspector(p) {
     const emptyEl = document.getElementById('oms-inspector-empty');
     const contentEl = document.getElementById('oms-inspector-content');
@@ -1503,12 +1536,40 @@
     // Ítems & Agencia
     const itemsEl = document.getElementById('oms-insp-items');
     if (itemsEl) {
-      if (p.items && Array.isArray(p.items) && p.items.length > 0) {
-        itemsEl.innerHTML = p.items.map(it => `<div>${Number(it.cantidad || 1)}x ${escapeHtml(it.nombre)}</div>`).join('');
-      } else {
-        const q = p.cantidad && Number(p.cantidad) > 1 ? `${p.cantidad}x` : '1x';
-        itemsEl.innerHTML = `<div>${q} ${escapeHtml(p.producto_nombre || 'Pieza artesanal')}</div>`;
-      }
+      const rawOrderItems = (p.items && Array.isArray(p.items) && p.items.length > 0)
+        ? p.items
+        : [{ slug: p.producto_slug, nombre: p.producto_nombre || 'Pieza artesanal', cantidad: Number(p.cantidad || 1), precio: Number(p.producto_precio || 0) }];
+      const resolvedItems = rawOrderItems.map(it => ({
+        cant: Number(it.cantidad || 1),
+        info: resolverProductoDeItemPedido(it, p)
+      }));
+      itemsEl.innerHTML = resolvedItems.map((entry, idx) => `
+        <div class="flex items-center gap-2.5 py-1">
+          <img data-oms-item-zoom="${idx}" src="${escapeHtml(entry.info.foto)}" alt="${escapeHtml(entry.info.nombre)}" title="Tocar para ampliar foto"
+            onerror="this.onerror=null;this.src='/imagenes/Artesanitas/logo_artesanitas.peru.jpg';"
+            class="w-10 h-10 rounded object-cover border border-light-outline-variant shrink-0 bg-white cursor-zoom-in hover:ring-2 hover:ring-light-primary transition-all">
+          <div class="min-w-0 flex-1">
+            <div class="font-body text-body-sm font-medium text-light-on-surface leading-snug">${entry.cant}x ${escapeHtml(entry.info.nombre)}</div>
+            <div class="font-mono text-[11px] text-light-primary">${entry.info.sku ? 'SKU ' + escapeHtml(entry.info.sku) : 'Sin SKU'}</div>
+          </div>
+        </div>
+      `).join('');
+      itemsEl.querySelectorAll('img[data-oms-item-zoom]').forEach(img => {
+        img.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const idx = Number(img.getAttribute('data-oms-item-zoom') || 0);
+          const entry = resolvedItems[idx];
+          if (entry) {
+            abrirVisorProductoRapido({
+              nombre: entry.info.nombre,
+              sku: entry.info.sku,
+              stock_actual: entry.info.stock_actual,
+              precio: entry.info.precio,
+              imagenes: entry.info.imagenes
+            }, 0);
+          }
+        });
+      });
     }
     const addrEl = document.getElementById('oms-insp-address');
     if (addrEl) addrEl.textContent = esLocal ? 'Recojo en Local — Taller Trujillo (Gratis)' : `${p.empresa_envio || 'Agencia Shalom'} — ${p.sede_shalom || 'Por definir'}`;
@@ -1961,6 +2022,7 @@
     }
 
     const mobileCardsHtml = [];
+    const resolvedByOrderId = new Map();
     tbody.innerHTML = listaMostrar.map(p => {
       const codOrden = p.codigo_pedido || ('DAP-' + p.id);
       const isSelected = String(p.id) === String(selectedPedidoId);
@@ -1975,6 +2037,13 @@
           fechaEntrega = d.toLocaleDateString('es-PE', { day: 'numeric', month: 'short' });
         }
       }
+
+      const firstItem = (p.items && Array.isArray(p.items) && p.items.length > 0)
+        ? p.items[0]
+        : { slug: p.producto_slug, nombre: p.producto_nombre || 'Pieza', cantidad: Number(p.cantidad || 1) };
+      const mainProdInfo = resolverProductoDeItemPedido(firstItem, p);
+      resolvedByOrderId.set(String(p.id), mainProdInfo);
+      const skuBadgeTxt = mainProdInfo.sku ? `SKU ${mainProdInfo.sku}` : '';
 
       const itemSummary = (p.items && Array.isArray(p.items) && p.items.length > 0)
         ? (`${p.items[0].cantidad || 1}x ${p.items[0].nombre}` + (p.items.length > 1 ? ` +${p.items.length - 1}` : ''))
@@ -1996,9 +2065,14 @@
             </div>
             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full ${badge.cls} font-label text-label-sm shrink-0">${badge.label}</span>
           </div>
-          <div class="mt-1.5">
-            <div class="font-title text-sm font-semibold ${isSelected ? 'text-light-primary' : 'text-light-on-surface'} leading-snug">${escapeHtml(p.nombre)}</div>
-            <div class="font-body text-xs text-light-on-surface-variant mt-0.5 line-clamp-1">${escapeHtml(itemSummary)}</div>
+          <div class="mt-2 flex items-center gap-2.5">
+            <img data-oms-zoom="${p.id}" src="${escapeHtml(mainProdInfo.foto)}" alt="${escapeHtml(mainProdInfo.nombre)}" loading="lazy" title="Tocar para ampliar foto"
+              onerror="this.onerror=null;this.src='/imagenes/Artesanitas/logo_artesanitas.peru.jpg';"
+              class="w-10 h-10 rounded object-cover border border-light-outline-variant shrink-0 bg-light-surface-container-low cursor-zoom-in">
+            <div class="min-w-0 flex-1">
+              <div class="font-title text-sm font-semibold ${isSelected ? 'text-light-primary' : 'text-light-on-surface'} leading-snug">${escapeHtml(p.nombre)}</div>
+              <div class="font-body text-xs text-light-on-surface-variant mt-0.5 line-clamp-1">${skuBadgeTxt ? `<span class="font-mono text-[11px] text-light-primary font-semibold">${escapeHtml(skuBadgeTxt)}</span> · ` : ''}${escapeHtml(itemSummary)}</div>
+            </div>
           </div>
           <div class="mt-2.5 pt-2 border-t border-light-outline-variant/70 flex items-center justify-between gap-2">
             <span class="inline-flex items-center gap-1 text-xs text-light-on-surface-variant min-w-0 truncate">
@@ -2014,10 +2088,18 @@
         <tr data-oms-row="${p.id}" aria-selected="${isSelected}"
           class="${isSelected ? 'erp-row-selected' : 'hover:bg-light-surface-container-low'} cursor-pointer transition-all duration-state-change">
           <td class="px-lg py-md">
-            <div class="flex flex-col gap-xs">
-              <span class="font-mono text-mono-md text-light-primary tabular-nums">${escapeHtml(codOrden)}</span>
-              <span class="font-title text-title-sm ${isSelected ? 'text-light-primary font-semibold' : 'text-light-on-surface'} leading-snug">${escapeHtml(p.nombre)}</span>
-              <span class="font-body text-body-sm text-light-on-surface-variant line-clamp-1">${escapeHtml(itemSummary)}</span>
+            <div class="flex items-center gap-md">
+              <img data-oms-zoom="${p.id}" src="${escapeHtml(mainProdInfo.foto)}" alt="${escapeHtml(mainProdInfo.nombre)}" loading="lazy" title="Tocar para ampliar foto"
+                onerror="this.onerror=null;this.src='/imagenes/Artesanitas/logo_artesanitas.peru.jpg';"
+                class="w-9 h-9 rounded object-cover border border-light-outline-variant shrink-0 bg-light-surface-container-low cursor-zoom-in hover:ring-2 hover:ring-light-primary transition-all">
+              <div class="flex flex-col gap-xs min-w-0">
+                <div class="flex items-center gap-xs flex-wrap">
+                  <span class="font-mono text-mono-md text-light-primary tabular-nums">${escapeHtml(codOrden)}</span>
+                  ${skuBadgeTxt ? `<span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-light-surface-container text-light-on-surface-variant">${escapeHtml(skuBadgeTxt)}</span>` : ''}
+                </div>
+                <span class="font-title text-title-sm ${isSelected ? 'text-light-primary font-semibold' : 'text-light-on-surface'} leading-snug">${escapeHtml(p.nombre)}</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant line-clamp-1">${escapeHtml(itemSummary)}</span>
+              </div>
             </div>
           </td>
           <td class="px-md py-md">
@@ -2041,8 +2123,16 @@
 
     if (mobileCardsEl) {
       mobileCardsEl.innerHTML = mobileCardsHtml.join('');
+      mobileCardsEl.querySelectorAll('img[data-oms-zoom]').forEach(img => {
+        img.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const info = resolvedByOrderId.get(String(img.getAttribute('data-oms-zoom')));
+          if (info) abrirVisorProductoRapido(info, 0);
+        });
+      });
       mobileCardsEl.querySelectorAll('[data-oms-row]').forEach(card => {
-        card.addEventListener('click', () => {
+        card.addEventListener('click', (e) => {
+          if (e.target && e.target.closest('img[data-oms-zoom]')) return;
           selectedPedidoId = card.getAttribute('data-oms-row');
           renderPedidosTable();
           openMobileInspector('oms-inspector');
@@ -2050,9 +2140,17 @@
       });
     }
 
+    tbody.querySelectorAll('img[data-oms-zoom]').forEach(img => {
+      img.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const info = resolvedByOrderId.get(String(img.getAttribute('data-oms-zoom')));
+        if (info) abrirVisorProductoRapido(info, 0);
+      });
+    });
+
     tbody.querySelectorAll('tr[data-oms-row]').forEach(row => {
       row.addEventListener('click', (e) => {
-        if (e.target && e.target.closest('button, a, input, select, textarea, label')) return;
+        if (e.target && e.target.closest('button, a, input, select, textarea, label, img[data-oms-zoom]')) return;
         selectedPedidoId = row.getAttribute('data-oms-row');
         renderPedidosTable();
         openMobileInspector('oms-inspector');
@@ -2707,6 +2805,7 @@
 
       renderInventarioTable();
       renderKardexTable();
+      if (pedidosCache.length > 0 && typeof renderPedidosTable === 'function') renderPedidosTable();
       if (typeof renderOverviewDashboard === 'function') renderOverviewDashboard();
     } catch (e) {
       console.error('Error cargando inventario WMS:', e);
