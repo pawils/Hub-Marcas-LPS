@@ -1572,7 +1572,7 @@
       });
     }
     const addrEl = document.getElementById('oms-insp-address');
-    if (addrEl) addrEl.textContent = esLocal ? 'Recojo en Local — Taller Trujillo (Gratis)' : `${p.empresa_envio || 'Agencia Shalom'} — ${p.sede_shalom || 'Por definir'}`;
+    if (addrEl) addrEl.textContent = esLocal ? 'Recojo en Local — Taller Artesanitas - Trujillo (Gratis)' : `${p.empresa_envio || 'Agencia Shalom'} — ${p.sede_shalom || 'Por definir'}`;
     const refEl = document.getElementById('oms-insp-ref');
     if (refEl) refEl.textContent = p.direccion_adicional ? `Ref: ${p.direccion_adicional}` : '';
     const metaEl = document.getElementById('oms-insp-entrega-meta');
