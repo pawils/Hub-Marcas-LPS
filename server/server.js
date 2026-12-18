@@ -96,9 +96,13 @@ app.get(['/artesanitas-peru', '/artesanitas-peru.html', '/artesanitas'], (req, r
 });
 
 // Landing exclusiva de la Colección Rapunzel para campañas Meta Ads (sirve rapunzel.html conservando UTMs/fbclid)
-app.get(['/rapunzel', '/coleccion/rapunzel'], (req, res) => {
+app.get('/rapunzel', (req, res) => {
   res.setHeader('Cache-Control', 'no-cache');
   res.sendFile(path.join(PUBLIC_DIR, 'rapunzel.html'));
+});
+app.get('/coleccion/rapunzel', (req, res) => {
+  const q = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+  res.redirect(301, '/rapunzel' + q);
 });
 
 // Páginas Open Graph individuales de producto (/producto/:slug y /artesanitas/producto/:slug)
