@@ -369,11 +369,13 @@ initSlider('slider-taza-navidad');
       '</div>' +
 
       '<!-- Precio y Descuento -->' +
+      '<div data-card-price-block="' + escapeHtml(slug) + '">' +
       '<div class="pt-0.5 flex items-center gap-2">' +
       '<span class="text-lg font-extrabold text-[#333c48]">S/ ' + precioNum.toFixed(2) + '</span>' +
       (hasPromo ? '<span class="bg-[#e02020] text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded">-' + discountPct + '%</span>' : '') +
       '</div>' +
       (hasPromo ? '<div class="text-xs text-[#8C7A6B] line-through">S/ ' + precioRegular.toFixed(2) + '</div>' : '') +
+      '</div>' +
 
       '<!-- Píldoras Verdes de Entrega -->' +
       '<div class="flex flex-wrap gap-1.5 pt-1">' +
@@ -1833,6 +1835,19 @@ initSlider('slider-taza-navidad');
               var targetSkuSlug = aliasSlug || p.slug;
               var skuBadge = staticCard.querySelector('[data-card-sku="' + targetSkuSlug + '"]');
               if (skuBadge) skuBadge.textContent = 'SKU ' + p.sku;
+            }
+            var hasPromoStatic = p.precio_oferta && Number(p.precio_oferta) > 0 && Number(p.precio_oferta) < Number(p.precio);
+            var priceRegularStatic = Number(p.precio || precioEf);
+            var discountPctStatic = hasPromoStatic ? Math.round((1 - (precioEf / priceRegularStatic)) * 100) : 0;
+            var priceTargetSlug = aliasSlug || p.slug;
+            var priceBlock = staticCard.querySelector('[data-card-price-block="' + priceTargetSlug + '"]');
+            if (priceBlock) {
+              priceBlock.innerHTML =
+                '<div class="pt-0.5 flex items-center gap-2">' +
+                '<span class="text-lg font-extrabold text-[#333c48]">S/ ' + precioEf.toFixed(2) + '</span>' +
+                (hasPromoStatic ? '<span class="bg-[#e02020] text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded">-' + discountPctStatic + '%</span>' : '') +
+                '</div>' +
+                (hasPromoStatic ? '<div class="text-xs text-[#8C7A6B] line-through">S/ ' + priceRegularStatic.toFixed(2) + '</div>' : '');
             }
             staticCard.setAttribute('data-price', String(precioEf));
             staticCard.setAttribute('data-coleccion', String(p.coleccion || '').toLowerCase());
