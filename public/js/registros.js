@@ -1498,19 +1498,10 @@
     applyOmsInspectorTabState();
 
     const codOrden = p.codigo_pedido || ('DAP-' + p.id);
-    const registradoEl = new Date(p.created_at).toLocaleDateString('es-PE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const registradoEl = 'Compra: ' + (getFechaCompraPedido(p).completa || '—');
     const cleanPhone = String(p.whatsapp || '').replace(/\D/g, '');
     const esLocal = p.tipo_entrega === 'recojo_local';
-
-    let fechaEntrega = 'Por definir';
-    if (p.fecha_entrega) {
-      const rawDateStr = String(p.fecha_entrega).split('T')[0];
-      const parts = rawDateStr.split('-');
-      if (parts.length === 3) {
-        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-        fechaEntrega = d.toLocaleDateString('es-PE', { day: 'numeric', month: 'short' });
-      }
-    }
+    const infoEntregaInsp = getInfoEntregaPedido(p);
 
     const codeEl = document.getElementById('oms-insp-code'); if (codeEl) codeEl.textContent = codOrden;
     const dateEl = document.getElementById('oms-insp-date'); if (dateEl) dateEl.textContent = registradoEl;
@@ -1576,7 +1567,7 @@
     const refEl = document.getElementById('oms-insp-ref');
     if (refEl) refEl.textContent = p.direccion_adicional ? `Ref: ${p.direccion_adicional}` : '';
     const metaEl = document.getElementById('oms-insp-entrega-meta');
-    if (metaEl) metaEl.textContent = `Entrega: ${fechaEntrega} · ${esLocal ? 'Flete S/ 0.00' : `Flete S/ ${Number(p.costo_envio || 0).toFixed(2)}`}${p.guia_envio ? ` · Guía: ${p.guia_envio}` : ''}`;
+    if (metaEl) metaEl.textContent = `${infoEntregaInsp ? infoEntregaInsp.txt + ' · ' : ''}${esLocal ? 'Flete S/ 0.00' : `Flete S/ ${Number(p.costo_envio || 0).toFixed(2)}`}${p.guia_envio ? ` · Guía: ${p.guia_envio}` : ''}`;
 
     // Tab 1: Taller Aliado & OT completa
     const estadoOpts = Object.keys(ESTADO_PEDIDO_LABELS).map(k =>
@@ -1973,6 +1964,58 @@
     }
   }
 
+  // ── Fechas del pedido (estándar ERP/e-commerce) ──
+  // La fecha principal de un pedido es la de compra (created_at, hora de Lima).
+  // La fecha de entrega es secundaria y solo se muestra cuando aporta información real.
+  const LIMA_TZ = 'America/Lima';
+  function limaYmd(value) {
+    if (!value) return '';
+    const d = new Date(value);
+    if (isNaN(d.getTime())) return '';
+    return new Intl.DateTimeFormat('en-CA', { timeZone: LIMA_TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+  }
+  function fmtFechaLima(value, opts) {
+    if (!value) return '';
+    const d = new Date(value);
+    if (isNaN(d.getTime())) return '';
+    return d.toLocaleString('es-PE', Object.assign({ timeZone: LIMA_TZ }, opts));
+  }
+  function fmtYmdCorta(ymd) {
+    const parts = String(ymd || '').slice(0, 10).split('-');
+    if (parts.length !== 3) return '';
+    const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    return d.toLocaleDateString('es-PE', { day: 'numeric', month: 'short' });
+  }
+  function getFechaCompraPedido(p) {
+    return {
+      dia: fmtFechaLima(p.created_at, { day: 'numeric', month: 'short' }) || '—',
+      hora: fmtFechaLima(p.created_at, { hour: '2-digit', minute: '2-digit', hour12: false }),
+      completa: fmtFechaLima(p.created_at, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+    };
+  }
+  // Devuelve { txt, cls } con el hito de entrega relevante, o null si no hay nada útil que mostrar.
+  function getInfoEntregaPedido(p) {
+    const est = String(p.estado_pedido || '').toLowerCase();
+    if (est === 'cancelado') return null;
+    if ((est === 'entregado' || est === 'post_venta') && p.fecha_entrega_final) {
+      return { txt: `Entregado ${fmtFechaLima(p.fecha_entrega_final, { day: 'numeric', month: 'short' })}`, cls: 'text-on-success-container' };
+    }
+    if ((est === 'enviado' || est === 'entregado' || est === 'post_venta') && p.fecha_despacho_courier) {
+      return { txt: `Despachado ${fmtFechaLima(p.fecha_despacho_courier, { day: 'numeric', month: 'short' })}`, cls: 'text-light-on-surface-variant' };
+    }
+    if (est === 'entregado' || est === 'post_venta' || est === 'enviado') return null;
+    // Fecha comprometida: solo tiene sentido si es posterior al día de compra
+    // (las preventas heredaron 16-dic incluso en compras posteriores a esa fecha).
+    const comp = p.fecha_entrega ? String(p.fecha_entrega).slice(0, 10) : '';
+    const compraYmd = limaYmd(p.created_at);
+    if (!comp || !compraYmd || comp <= compraYmd) return null;
+    const vencida = comp < limaYmd(new Date());
+    return {
+      txt: `Comprometido ${fmtYmdCorta(comp)}${vencida ? ' · atrasado' : ''}`,
+      cls: vencida ? 'text-on-warning-container' : 'text-light-on-surface-variant'
+    };
+  }
+
   function renderPedidosTable() {
     const tbody = document.getElementById('pedidos-tbody');
     const empty = document.getElementById('pedidos-empty');
@@ -2027,16 +2070,8 @@
       const codOrden = p.codigo_pedido || ('DAP-' + p.id);
       const isSelected = String(p.id) === String(selectedPedidoId);
       const esLocal = p.tipo_entrega === 'recojo_local';
-
-      let fechaEntrega = 'Por definir';
-      if (p.fecha_entrega) {
-        const rawDateStr = String(p.fecha_entrega).split('T')[0];
-        const parts = rawDateStr.split('-');
-        if (parts.length === 3) {
-          const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-          fechaEntrega = d.toLocaleDateString('es-PE', { day: 'numeric', month: 'short' });
-        }
-      }
+      const fechaCompra = getFechaCompraPedido(p);
+      const infoEntrega = getInfoEntregaPedido(p);
 
       const firstItem = (p.items && Array.isArray(p.items) && p.items.length > 0)
         ? p.items[0]
@@ -2061,7 +2096,7 @@
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
               <span class="font-mono text-xs font-semibold text-light-primary tabular-nums whitespace-nowrap">${escapeHtml(codOrden)}</span>
-              <span class="font-body text-xs text-light-on-surface-variant tabular-nums whitespace-nowrap">${fechaEntrega}</span>
+              <span class="font-body text-xs text-light-on-surface-variant tabular-nums whitespace-nowrap" title="Fecha de compra: ${escapeHtml(fechaCompra.completa)}">${escapeHtml(fechaCompra.dia)}${fechaCompra.hora ? ' · ' + escapeHtml(fechaCompra.hora) : ''}</span>
             </div>
             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full ${badge.cls} font-label text-label-sm shrink-0">${badge.label}</span>
           </div>
@@ -2077,7 +2112,7 @@
           <div class="mt-2.5 pt-2 border-t border-light-outline-variant/70 flex items-center justify-between gap-2">
             <span class="inline-flex items-center gap-1 text-xs text-light-on-surface-variant min-w-0 truncate">
               <span class="material-symbols-outlined text-[15px] shrink-0" aria-hidden="true">${esLocal ? 'storefront' : 'local_shipping'}</span>
-              <span class="truncate">${escapeHtml(agenciaText)}</span>
+              <span class="truncate">${escapeHtml(agenciaText)}${infoEntrega ? ` · <span class="${infoEntrega.cls}">${escapeHtml(infoEntrega.txt)}</span>` : ''}</span>
             </span>
             <span class="font-mono text-xs font-semibold text-light-on-surface tabular-nums whitespace-nowrap">S/ ${Number(p.producto_precio || 0).toFixed(2)} <span class="${pagoColorCls} font-sans font-medium">· ${iaShort}</span></span>
           </div>
@@ -2102,10 +2137,16 @@
               </div>
             </div>
           </td>
+          <td class="px-md py-md whitespace-nowrap" title="Fecha de compra: ${escapeHtml(fechaCompra.completa)}">
+            <div class="flex flex-col gap-xs">
+              <span class="font-label text-label-md text-light-on-surface tabular-nums">${escapeHtml(fechaCompra.dia)}</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">${escapeHtml(fechaCompra.hora)}</span>
+            </div>
+          </td>
           <td class="px-md py-md">
             <div class="flex flex-col gap-xs">
-              <span class="font-label text-label-md text-light-on-surface">${esLocal ? 'Taller Trujillo' : escapeHtml(p.empresa_envio || 'Agencia Shalom')}</span>
-              <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">${fechaEntrega}${p.ciudad_destino ? ' · ' + escapeHtml(p.ciudad_destino) : ''}</span>
+              <span class="font-label text-label-md text-light-on-surface">${esLocal ? 'Taller Trujillo' : escapeHtml(p.empresa_envio || 'Agencia Shalom')}${p.ciudad_destino ? `<span class="font-body text-body-sm text-light-on-surface-variant"> · ${escapeHtml(p.ciudad_destino)}</span>` : ''}</span>
+              ${infoEntrega ? `<span class="font-body text-body-sm ${infoEntrega.cls} tabular-nums">${escapeHtml(infoEntrega.txt)}</span>` : ''}
             </div>
           </td>
           <td class="px-md py-md whitespace-nowrap">

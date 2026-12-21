@@ -894,7 +894,10 @@ router.post('/:negocioSlug/pedidos', pedidoLimiter, uploadComprobante, async (re
         const tienePreventa = itemsValidados.some(i => i.es_preventa === true || i.modalidad === 'reserva');
         const limaHoyYmd = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
         const fechaItemIso = itemsValidados.find(i => /^\d{4}-\d{2}-\d{2}$/.test(String(i.fecha_entrega_iso || '')))?.fecha_entrega_iso;
-        const pFechaEntrega = tienePreventa ? (fechaItemIso || FECHA_ENTREGA_OFICIAL) : limaHoyYmd;
+        // La fecha comprometida de una preventa nunca puede quedar antes del día de compra
+        // (evita pedidos nuevos con la fecha vencida de una campaña anterior, ej. 16-dic).
+        const fechaPreventaIso = fechaItemIso || FECHA_ENTREGA_OFICIAL;
+        const pFechaEntrega = tienePreventa && fechaPreventaIso > limaHoyYmd ? fechaPreventaIso : limaHoyYmd;
         let pEnvio = 0.00;
 
         if (cleanTipoEntrega === 'provincia') {
@@ -1626,6 +1629,7 @@ router.get('/:negocioSlug/pedidos', requireNegocioAuth, async (req, res) => {
                    nombre, dni, whatsapp, sede_shalom, ciudad_destino, direccion_adicional,
                    estado_pago, monto_pagado, estado_pedido, guia_envio, COALESCE(empresa_envio, 'Shalom') AS empresa_envio,
                    artesano_id, artesano_nombre, costo_artesano_total, fecha_encargo_artesano, fecha_compromiso_artesano, fecha_recepcion_taller,
+                   fecha_despacho_courier, fecha_entrega_final,
                    COALESCE(etapa_artesano, 'recibido') AS etapa_artesano, especificaciones_artesano,
                    COALESCE(qa_estado, 'pendiente') AS qa_estado, COALESCE(qa_checklist, '{"onzas":false,"logos":false,"colores":false,"acabados":false}'::jsonb) AS qa_checklist, qa_observaciones,
                    voucher_nro_operacion, voucher_monto_detectado, voucher_entidad_detectada, COALESCE(voucher_verificacion_ia, 'pendiente') AS voucher_verificacion_ia,
