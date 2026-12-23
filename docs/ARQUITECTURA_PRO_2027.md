@@ -47,6 +47,12 @@
     - Fotos: compresión a WebP (máx. 1600 px) en el navegador; en el servidor se valida la firma real del archivo (JPG/PNG/WEBP, ≤ 3 MB, máx. 6) y solo se conservan URLs que el producto ya tenía (no se pueden inyectar imágenes externas).
     - Datos de la BD de prueba: calidad promedio 44 %; 49 sin costo, 12 sin foto real, 31 con descripción corta.
     - Deuda etapa 6: GET de producto por id, guardado de fotos transaccional (hoy el legacy borra y reinserta sin transacción), fotos a Cloudflare R2, variantes, historial de precios, usuario real en auditoría.
+  - [x] **3.4 Entorno General (panel de inicio)** · `src/lib/dashboard/*`, `/admin`
+    - KPIs: ventas del mes vs. el **mismo tramo** del mes anterior (no contra un mes completo), por cobrar, pedidos en curso, quiebres de stock.
+    - Bandeja "Requiere atención" ordenada por gravedad: reclamos fuera de plazo o por vencer (15 días hábiles, INDECOPI), cobros por revisar, comprobantes sospechosos, entregas comprometidas vencidas, stock, preventas con fecha pasada y productos sin costo. Cada alerta enlaza a la lista filtrada.
+    - Ventas de 6 meses (SVG del servidor, sin estilos inline por la CSP, tooltip y tabla accesible), pedidos por etapa, entregas de los próximos 7 días, próximos talleres y últimos pedidos.
+    - Fuentes de solo lectura; reclamaciones y talleres son opcionales: si fallan, el panel lo indica en lugar de mostrar ceros.
+    - Hallazgo (BD de prueba, 23-dic): 13 reservas con entrega prometida al 16-dic siguen sin despachar y 14 preventas muestran fechas ya pasadas en la tienda.
 - [ ] **4. Tienda:** catálogo, producto, colecciones, carrito (100% / reserva S/ 30), rastreo, talleres, cumpleaños, inscripciones
 - [ ] **5. Checklist de Railway** (servicio nuevo, `*.railway.internal`, switch final por el usuario)
 - [ ] **6. Backend aditivo y seguridad** (ver documento propio)
