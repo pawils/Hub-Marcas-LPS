@@ -2777,19 +2777,26 @@ router.get('/:negocioSlug/ventas/export.xlsx', requireNegocioAuth, async (req, r
                 }
                 const subtotalVenta = Number((cant * precioUnit).toFixed(2));
 
-                let costoUnit = 0;
-                if (prod?.costo_artesano !== undefined && prod?.costo_artesano !== null && Number.isFinite(Number(prod.costo_artesano))) {
-                    costoUnit = Number(prod.costo_artesano);
-                } else if (r.costo_artesano_total !== undefined && r.costo_artesano_total !== null && totalUnitsOrder > 0) {
-                    costoUnit = Number(r.costo_artesano_total) / totalUnitsOrder;
+                // costo_artesano (producto) y costo_artesano_total (pedido) valen 0 por
+                // defecto: 0 significa "sin registrar", no "costo cero". Sin costo, la celda
+                // queda vacía y no entra en los totales (antes daba margen = 100 % de la venta).
+                let costoUnit = null;
+                const costoProd = Number(prod?.costo_artesano);
+                const costoPedido = Number(r.costo_artesano_total);
+                if (Number.isFinite(costoProd) && costoProd > 0) {
+                    costoUnit = costoProd;
+                } else if (Number.isFinite(costoPedido) && costoPedido > 0 && totalUnitsOrder > 0) {
+                    costoUnit = costoPedido / totalUnitsOrder;
                 }
-                const costoArtesano = Number((cant * costoUnit).toFixed(2));
-                const margenBruto = Number((subtotalVenta - costoArtesano).toFixed(2));
+                const costoArtesano = costoUnit === null ? null : Number((cant * costoUnit).toFixed(2));
+                const margenBruto = costoArtesano === null ? null : Number((subtotalVenta - costoArtesano).toFixed(2));
 
                 sumCantItems += cant;
                 sumSubtotalItems += subtotalVenta;
-                sumCostoItems += costoArtesano;
-                sumMargenItems += margenBruto;
+                if (costoArtesano !== null) {
+                    sumCostoItems += costoArtesano;
+                    sumMargenItems += margenBruto;
+                }
 
                 sheetItems.addRow({
                     codigoPedido: neutralizeFormula(codOrden),
@@ -2827,13 +2834,17 @@ router.get('/:negocioSlug/ventas/export.xlsx', requireNegocioAuth, async (req, r
                     pedidosSet: new Set(),
                     ventaTotal: 0,
                     costoTotal: 0,
-                    margenTotal: 0
+                    margenTotal: 0,
+                    conCosto: false
                 };
                 agg.unidades += cant;
                 agg.pedidosSet.add(r.id);
                 agg.ventaTotal += subtotalVenta;
-                agg.costoTotal += costoArtesano;
-                agg.margenTotal += margenBruto;
+                if (costoArtesano !== null) {
+                    agg.costoTotal += costoArtesano;
+                    agg.margenTotal += margenBruto;
+                    agg.conCosto = true;
+                }
                 skuMap.set(skuMapKey, agg);
             });
         }
@@ -2871,8 +2882,8 @@ router.get('/:negocioSlug/ventas/export.xlsx', requireNegocioAuth, async (req, r
                 unidades: s.unidades,
                 pedidos: s.pedidosSet.size,
                 ventaTotal: Number(s.ventaTotal.toFixed(2)),
-                costoTotal: Number(s.costoTotal.toFixed(2)),
-                margenTotal: Number(s.margenTotal.toFixed(2))
+                costoTotal: s.conCosto ? Number(s.costoTotal.toFixed(2)) : null,
+                margenTotal: s.conCosto ? Number(s.margenTotal.toFixed(2)) : null
             });
         }
         const totalSkuRow = sheetSku.addRow({
