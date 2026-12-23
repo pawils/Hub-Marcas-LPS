@@ -20,7 +20,7 @@ import {
 import { enlaceWhatsapp, soles } from '@/lib/tienda/marca'
 import { CLIENTE_KEY, ClienteGuardadoSchema, ErrorLegacySchema, MpPreferenciaSchema, PedidoCreadoSchema, SeguimientoSchema } from '@/lib/tienda/schema'
 import { PagoQr } from '../../_components/pago-qr'
-import { compra, conversion, cookiesMeta } from '@/lib/tienda/pixel'
+import { cookiesMeta, medir, type ItemMedido } from '@/lib/tienda/analitica'
 
 export type RetornoMp = { codigo: string; estado: 'approved' | 'pending' | 'failure' }
 
@@ -87,12 +87,7 @@ function Formulario({
   useEffect(() => {
     if (checkoutIniciado.current || !lineas.length) return
     checkoutIniciado.current = true
-    conversion('InitiateCheckout', {
-      content_ids: lineas.map((l) => l.producto.slug),
-      num_items: lineas.reduce((n, l) => n + l.cantidad, 0),
-      value: lineas.reduce((t, l) => t + l.producto.precioCents * l.cantidad, 0) / 100,
-      currency: 'PEN',
-    })
+    medir.iniciarCheckout(lineas.map(itemMedido))
   }, [lineas])
 
   if (!lineas.length)
@@ -308,6 +303,8 @@ async function mensajeDeError(res: Response, porDefecto: string): Promise<string
   return r.success ? r.data.message : porDefecto
 }
 
+const itemMedido = (l: Linea): ItemMedido => ({ slug: l.producto.slug, nombre: l.producto.nombre, precioSoles: l.producto.precioCents / 100, cantidad: l.cantidad })
+
 async function registrarPedido(lineas: Linea[], modo: ModoPago, d: DatosCliente, sede: string, voucher: File): Promise<Confirmacion> {
   const items = itemsParaPedido(lineas, modo)
   const fd = new FormData()
@@ -336,7 +333,7 @@ async function registrarPedido(lineas: Linea[], modo: ModoPago, d: DatosCliente,
   if (!r.success) throw new Error('Tu pedido pudo haberse registrado, pero no recibimos la confirmación. Escríbenos por WhatsApp antes de reintentar.')
   vaciarCarrito()
   const p = r.data.pedido
-  compra(p.codigo_pedido, p.monto_pagado, items.map((i) => i.slug))
+  medir.compra(p.codigo_pedido, p.monto_pagado, lineas.map(itemMedido))
   return {
     codigo: p.codigo_pedido,
     totalCents: Math.round(p.precio_total * 100),
@@ -386,7 +383,7 @@ function RetornoMercadoPago({ retorno, onListo }: { retorno: RetornoMp; onListo:
         if (!p) return setError(true)
         if (retorno.estado === 'approved') {
           vaciarCarrito()
-          if (p.monto_pagado > 0) compra(p.codigo_pedido, p.monto_pagado, p.items.map((i) => i.slug))
+          if (p.monto_pagado > 0) medir.compra(p.codigo_pedido, p.monto_pagado, p.items.map((i) => ({ slug: i.slug, nombre: i.nombre, precioSoles: i.precio, cantidad: i.cantidad })))
         }
         onListo({
           codigo: p.codigo_pedido,

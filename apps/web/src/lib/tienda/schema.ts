@@ -107,7 +107,7 @@ export const SeguimientoSchema = z.object({
         estado_pago: z.string().catch(''),
         tipo_entrega: z.string().catch(''),
         fecha_entrega: z.string().nullable().catch(null),
-        items: z.array(z.object({ slug: z.string() }).loose()).catch([]),
+        items: z.array(z.object({ slug: z.string(), nombre: z.string().catch(''), precio: z.coerce.number().catch(0), cantidad: z.coerce.number().int().positive().catch(1) }).loose()).catch([]),
       })
       .loose(),
   ),

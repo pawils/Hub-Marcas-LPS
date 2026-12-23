@@ -10,7 +10,7 @@ import { BotonAgregar } from '../../_components/boton-agregar'
 import { Precio } from '../../_components/precio'
 import { Disponibilidad, TarjetaProducto } from '../../_components/tarjeta-producto'
 import { Galeria } from './galeria'
-import { PixelVista } from '../../_components/meta-pixel'
+import { VistaProducto } from '../../_components/analitica'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -85,7 +85,7 @@ export default async function Page({ params }: Props) {
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
-      <PixelVista datos={{ content_ids: [p.slug], content_name: p.nombre, content_type: 'product', value: p.precioCents / 100, currency: 'PEN' }} />
+      <VistaProducto slug={p.slug} nombre={p.nombre} precioSoles={p.precioCents / 100} />
       <Link href="/#catalogo" className="inline-flex items-center gap-1 text-sm text-brand-muted hover:text-brand-terracota">
         <ArrowLeft aria-hidden="true" className="size-4" /> Catálogo
       </Link>

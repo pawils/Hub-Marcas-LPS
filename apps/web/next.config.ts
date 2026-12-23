@@ -13,7 +13,7 @@ const shopCsp = [
   `default-src 'self'`,
   `script-src 'self' 'unsafe-inline'${isDev ? ` 'unsafe-eval'` : ''} https://www.googletagmanager.com https://connect.facebook.net https://sdk.mercadopago.com`,
   `style-src 'self' 'unsafe-inline'`,
-  `img-src 'self' blob: data: https://www.facebook.com https://www.googletagmanager.com`,
+  `img-src 'self' blob: data: https://www.facebook.com https://www.googletagmanager.com https://*.google-analytics.com`,
   `font-src 'self'`,
   `connect-src 'self'${isDev ? ' ws:' : ''} https://www.google-analytics.com https://*.google-analytics.com https://www.facebook.com https://api.mercadopago.com`,
   `frame-src https://www.googletagmanager.com https://*.mercadopago.com https://*.mercadopago.com.pe`,

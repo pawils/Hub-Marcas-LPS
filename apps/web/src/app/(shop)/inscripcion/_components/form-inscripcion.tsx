@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { formatYmd } from '@/lib/pedidos/domain'
 import { ADELANTO_TALLER_CENTS, formDataInscripcion, validarInscripcion, type CampoInscripcion, type TallerPublico } from '@/lib/tienda/experiencias'
 import { enlaceWhatsapp, soles } from '@/lib/tienda/marca'
-import { conversion } from '@/lib/tienda/pixel'
+import { medir } from '@/lib/tienda/analitica'
 import { ErrorLegacySchema } from '@/lib/tienda/schema'
 import { PagoQr } from '../../_components/pago-qr'
 
@@ -49,7 +49,7 @@ export function FormInscripcion({ talleres, inicial }: { talleres: TallerPublico
         const m = ErrorLegacySchema.safeParse(await res.json().catch(() => null))
         return setErrores({ general: res.status === 429 ? 'Hiciste varios intentos seguidos. Espera 15 minutos o escríbenos por WhatsApp.' : m.success ? m.data.message : 'No se pudo registrar tu inscripción. Intenta de nuevo.' })
       }
-      conversion('Lead', { content_name: taller!.nombre, value: montoCents / 100, currency: 'PEN' })
+      medir.inscripcion(taller!.nombre, montoCents / 100)
       setListo({ taller: taller!, nombre: r.datos.nombre, montoCents })
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch {

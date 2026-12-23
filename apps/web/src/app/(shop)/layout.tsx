@@ -3,7 +3,7 @@ import { Inter, Playfair_Display } from 'next/font/google'
 import { MARCA } from '@/lib/tienda/marca'
 import { Suspense } from 'react'
 import { Encabezado } from './_components/encabezado'
-import { MetaPixel } from './_components/meta-pixel'
+import { Analitica } from './_components/analitica'
 import { Pie } from './_components/pie'
 import './shop.css'
 
@@ -36,7 +36,7 @@ export default function ShopRootLayout({ children }: { children: React.ReactNode
         </main>
         <Pie />
         <Suspense fallback={null}>
-          <MetaPixel />
+          <Analitica />
         </Suspense>
       </body>
     </html>

@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from 'react'
 import { ItemCarritoSchema, type ItemCarrito } from './schema'
-import { conversion } from './pixel'
+import { medir } from './analitica'
 
 /**
  * Carrito en `localStorage`, con la MISMA clave y forma que la tienda legacy: así la
@@ -81,7 +81,7 @@ export function agregar(p: ProductoParaCarrito, cantidad = 1) {
   if (i >= 0) items[i] = { ...items[i], precio, reserva, modalidad, cantidad: Math.min(tope, items[i].cantidad + cantidad) }
   else items.push({ slug: p.slug, sku: p.sku ?? '', nombre: p.nombre, precio, reserva, modalidad, cantidad: Math.min(tope, cantidad), imagen: p.imagen })
   escribir(items)
-  conversion('AddToCart', { content_ids: [p.slug], content_name: p.nombre, content_type: 'product', value: Math.round(precio * cantidad * 100) / 100, currency: 'PEN' })
+  medir.agregarCarrito({ slug: p.slug, nombre: p.nombre, precioSoles: precio, cantidad })
 }
 
 export function cambiarCantidad(slug: string, delta: number) {
