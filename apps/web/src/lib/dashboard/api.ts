@@ -6,7 +6,9 @@ import { erpFetch } from '@/lib/legacy/erp'
 import { listPedidos } from '@/lib/pedidos/api'
 import { listProductosPim } from '@/lib/pim/api'
 import { toItemPim } from '@/lib/pim/domain'
-import { ReclamacionesResponseSchema, TalleresResponseSchema, type Reclamacion, type Taller } from './schema'
+import { listReclamos } from '@/lib/reclamaciones/api'
+import type { ReclamoView } from '@/lib/reclamaciones/domain'
+import { TalleresResponseSchema, type Taller } from './schema'
 
 /** Fuente opcional: si falla, el panel sigue y la marca como "sin datos" (null), nunca como cero. */
 async function opcional<T>(nombre: string, fn: () => Promise<T>): Promise<T | null> {
@@ -27,7 +29,7 @@ export async function cargarPanel(auth: AuthContext) {
   const [pedidos, productos, reclamaciones, talleres] = await Promise.all([
     listPedidos(auth, {}),
     listProductosPim(auth),
-    opcional<Reclamacion[]>('reclamaciones', async () => (await erpFetch(auth, 'reclamaciones/admin', { schema: ReclamacionesResponseSchema })).reclamaciones),
+    opcional<ReclamoView[]>('reclamaciones', async () => (await listReclamos(auth)).reclamos),
     opcional<Taller[]>('talleres', async () => (await erpFetch(auth, 'talleres/admin', { schema: TalleresResponseSchema })).talleres),
   ])
   return {

@@ -3,7 +3,8 @@ import { dateOnly, ESTADOS_ARCHIVADOS, type PedidoView } from '@/lib/pedidos/dom
 import type { EstadoPedido } from '@/lib/pedidos/schema'
 import type { ItemPim } from '@/lib/pim/domain'
 import type { Tone } from '@/lib/pedidos/labels'
-import type { Reclamacion, Taller } from './schema'
+import type { ReclamoView } from '@/lib/reclamaciones/domain'
+import type { Taller } from './schema'
 
 /** Suma días a una fecha calendario "YYYY-MM-DD" (sin zona horaria). */
 export function sumarDias(ymd: string, dias: number): string {
@@ -123,7 +124,7 @@ export interface FuentesAlertas {
   inventario: readonly ItemInventario[]
   pim: readonly ItemPim[]
   /** null = la fuente no respondió (no se inventan ceros). */
-  reclamaciones: readonly Reclamacion[] | null
+  reclamaciones: readonly ReclamoView[] | null
   hoyYmd: string
 }
 
@@ -137,9 +138,8 @@ export function alertas(f: FuentesAlertas): Alerta[] {
   const out: Alerta[] = []
 
   if (f.reclamaciones) {
-    const abiertas = f.reclamaciones.filter((r) => r.estado !== 'respondido')
-    const vencidas = abiertas.filter((r) => (r.dias_habiles_restantes ?? 0) < 0)
-    const porVencer = abiertas.filter((r) => (r.dias_habiles_restantes ?? 99) >= 0 && (r.dias_habiles_restantes ?? 99) <= 5)
+    const vencidas = f.reclamaciones.filter((r) => r.plazo === 'vencido')
+    const porVencer = f.reclamaciones.filter((r) => r.plazo === 'vence_hoy' || r.plazo === 'urgente')
     if (vencidas.length)
       out.push({ id: 'reclamos-vencidos', tone: 'error', titulo: plural(vencidas.length, 'reclamo fuera de plazo', 'reclamos fuera de plazo'), detalle: 'El plazo legal de respuesta (15 días hábiles) ya venció. Riesgo de multa de INDECOPI.', href: '/admin/reclamaciones' })
     if (porVencer.length)

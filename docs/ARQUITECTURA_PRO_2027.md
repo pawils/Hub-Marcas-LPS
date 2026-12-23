@@ -53,6 +53,14 @@
     - Ventas de 6 meses (SVG del servidor, sin estilos inline por la CSP, tooltip y tabla accesible), pedidos por etapa, entregas de los próximos 7 días, próximos talleres y últimos pedidos.
     - Fuentes de solo lectura; reclamaciones y talleres son opcionales: si fallan, el panel lo indica en lugar de mostrar ceros.
     - Hallazgo (BD de prueba, 23-dic): 13 reservas con entrega prometida al 16-dic siguen sin despachar y 14 preventas muestran fechas ya pasadas en la tienda.
+  - [x] **3.5 Libro de Reclamaciones** · `src/lib/reclamaciones/*`, `/admin/reclamaciones`, `/admin/reclamaciones/[id]`
+    - Plazo legal recalculado en el BFF (`plazos.ts`): 15 días hábiles desde el día siguiente a la presentación (hora de Lima), fines de semana, feriados fijos y Jueves/Viernes Santo. Ante discrepancia con la fecha registrada se usa la **más temprana**.
+    - Estados: fuera de plazo, vence hoy, por vencer (≤ 5 días hábiles), en plazo, respondido a tiempo / fuera de plazo; KPI de cumplimiento.
+    - Respuesta formal: texto plano, mínimo 40 caracteres, **confirmación explícita** (el legacy envía correo al consumidor) y bloqueo tras responder; el servidor revisa el estado real antes de escribir (sin correos duplicados). El resultado del envío se muestra siempre (si el correo no sale, se indica comunicarlo por otro medio).
+    - Evidencia (solo imágenes, CSP sandbox) y exportación Excel (descarga, lista blanca de tipo) vía BFF; datos del proveedor editables (solo afectan hojas nuevas).
+    - **Bugs del legacy corregidos** (commit aparte, pendiente de llevar a `main`): el PATCH de respuesta fallaba siempre en PostgreSQL (42P08) → nadie podía responder ni cambiar estado; la fecha límite salía como "Fri Jan 15" y los días restantes siempre 0 (también en la consulta pública y en el Excel para INDECOPI).
+    - Dato a corregir: la dirección fiscal guardada contiene un texto pegado ("…TRUJILLOerú · Establecimiento Virtual…").
+    - Sesión: `await io()` antes de que iron-session lea el reloj (elimina el aviso de Cache Components en todas las rutas).
 - [ ] **4. Tienda:** catálogo, producto, colecciones, carrito (100% / reserva S/ 30), rastreo, talleres, cumpleaños, inscripciones
 - [ ] **5. Checklist de Railway** (servicio nuevo, `*.railway.internal`, switch final por el usuario)
 - [ ] **6. Backend aditivo y seguridad** (ver documento propio)

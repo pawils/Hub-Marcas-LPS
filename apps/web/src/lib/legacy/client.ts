@@ -93,8 +93,10 @@ export async function legacyFetch<T extends z.ZodType>(path: string, req: Legacy
   return parsed.data
 }
 
-/** Tipos de archivo que el ERP acepta reenviar al navegador (comprobantes). */
-const SAFE_BINARY_TYPES = /^(image\/(jpeg|png|webp|gif|heic|heif)|application\/pdf)$/
+/** Tipos de archivo que el ERP acepta reenviar al navegador (comprobantes, evidencias). */
+export const SAFE_BINARY_TYPES = /^(image\/(jpeg|png|webp|gif|heic|heif)|application\/pdf)$/
+/** Exportaciones Excel (siempre como descarga, nunca inline). */
+export const XLSX_TYPE = /^application\/vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet$/
 
 export interface LegacyBinary {
   body: ArrayBuffer
@@ -106,7 +108,7 @@ export interface LegacyBinary {
  * tipos de imagen/PDF de una lista blanca: un tipo inesperado (p. ej. HTML)
  * se rechaza para que nunca se sirva contenido ejecutable desde nuestro origen.
  */
-export async function legacyFetchBinary(path: string, token: string, maxBytes = 10 * 1024 * 1024): Promise<LegacyBinary> {
+export async function legacyFetchBinary(path: string, token: string, maxBytes = 10 * 1024 * 1024, allowed: RegExp = SAFE_BINARY_TYPES): Promise<LegacyBinary> {
   if (!path.startsWith('/')) throw new Error(`Ruta legacy inválida: ${path}`)
   let res: Response
   try {
@@ -122,7 +124,7 @@ export async function legacyFetchBinary(path: string, token: string, maxBytes = 
   if (!res.ok) throw new LegacyApiError(`Error ${res.status}`, res.status, path)
 
   const contentType = (res.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase()
-  if (!SAFE_BINARY_TYPES.test(contentType)) throw new LegacyApiError('Tipo de archivo no permitido.', 415, path)
+  if (!allowed.test(contentType)) throw new LegacyApiError('Tipo de archivo no permitido.', 415, path)
 
   const declared = Number(res.headers.get('content-length') ?? 0)
   if (declared > maxBytes) throw new LegacyApiError('Archivo demasiado grande.', 413, path)

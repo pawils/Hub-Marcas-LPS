@@ -3,7 +3,9 @@ import type { ItemInventario } from '@/lib/inventario/domain'
 import type { PedidoView } from '@/lib/pedidos/domain'
 import type { ItemPim } from '@/lib/pim/domain'
 import { alertas, comparativoMes, embudo, entregasVencidas, proximasEntregas, proximosTalleres, sumarDias, ventasPorMes } from './domain'
-import { ReclamacionSchema, TallerSchema } from './schema'
+import { HojaSchema } from '@/lib/reclamaciones/schema'
+import { toReclamoView } from '@/lib/reclamaciones/domain'
+import { TallerSchema } from './schema'
 
 function pedido(over: Partial<PedidoView> & { total?: number } = {}): PedidoView {
   const { total = 100, ...rest } = over
@@ -96,15 +98,16 @@ describe('operación', () => {
 describe('bandeja de alertas', () => {
   const inv = (estado: ItemInventario['estado'], fechaPreventa: string | null = null) => ({ estado, fechaPreventa }) as ItemInventario
   const pim = (faltantes: ItemPim['faltantes']) => ({ activo: true, faltantes }) as ItemPim
-  const reclamo = (estado: string, dias: number) =>
-    ReclamacionSchema.parse({ id: dias, estado, dias_habiles_restantes: dias, created_at: '2026-12-01T00:00:00Z' })
+  // Presentado el 22-nov → vence el 15-dic (fuera de plazo al 23-dic); presentado el 4-dic → vence el 30-dic (por vencer).
+  const reclamo = (estado: string, creado: string) =>
+    toReclamoView(HojaSchema.parse({ id: 1, numero_hoja: 'X', consumidor_nombre: 'C', tipo_reclamacion: 'reclamo', estado, created_at: creado }), HOY)
 
   it('ordena por gravedad: reclamos vencidos primero', () => {
     const a = alertas({
       pedidos: [pedido({ alertaCobranza: 'Revisar' }), pedido({ id: 2, fechaComprometida: '2026-12-01' })],
       inventario: [inv('agotado'), inv('bajo'), inv('preventa', '2026-12-15')],
       pim: [pim(['costo'])],
-      reclamaciones: [reclamo('pendiente', -2), reclamo('pendiente', 3), reclamo('respondido', -10)],
+      reclamaciones: [reclamo('pendiente', '2026-11-22T15:00:00Z'), reclamo('en_proceso', '2026-12-04T15:00:00Z'), reclamo('respondido', '2026-11-01T15:00:00Z')],
       hoyYmd: HOY,
     })
     expect(a.map((x) => x.id)).toEqual(['reclamos-vencidos', 'reclamos-por-vencer', 'cobranza', 'entregas-vencidas', 'stock', 'preventa', 'costos'])

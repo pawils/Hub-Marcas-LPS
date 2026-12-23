@@ -44,7 +44,7 @@ export function proxy(request: NextRequest) {
 
   // Archivos privados (comprobantes): su Route Handler define una CSP más
   // estricta (`sandbox`) y su caché; el proxy no debe sobrescribirlas.
-  if (pathname.endsWith('/comprobante')) {
+  if (/\/(comprobante|evidencia|exportar)$/.test(pathname)) {
     const response = NextResponse.next()
     response.headers.set('X-Robots-Tag', 'noindex, nofollow')
     return response

@@ -1,4 +1,5 @@
 import 'server-only'
+import { io } from 'next/cache'
 import { cookies } from 'next/headers'
 import { getIronSession, type SessionOptions } from 'iron-session'
 import { env } from '@/env'
@@ -46,5 +47,9 @@ const sessionOptions: SessionOptions = {
 }
 
 export async function getSession() {
-  return getIronSession<ErpSession>(await cookies(), sessionOptions)
+  const store = await cookies()
+  // iron-session consulta el reloj (Date.now) para validar el vencimiento:
+  // io() indica a Cache Components que es un valor por petición, no del shell estático.
+  await io()
+  return getIronSession<ErpSession>(store, sessionOptions)
 }
