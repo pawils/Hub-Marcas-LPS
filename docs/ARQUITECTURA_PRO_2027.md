@@ -90,7 +90,11 @@
     - **Legacy aditivo:** regla única `esPreventaServidor()` (la usa el alta de pedidos) publicada como `es_preventa` en `GET /productos`; `PUBLIC_SITE_URL` opcional para las back_urls y el webhook de Mercado Pago cuando Next esté delante (sin la variable, igual que antes).
     - **Bug del legacy detectado:** la tienda actual muestra "reserva S/ 30" para todo producto con "vender sin stock", pero el servidor solo acepta reserva para su lista de preventa o sin stock. Con *Taza Feliz Navidad* y *Tazas Caspianas* (con stock) el cliente paga S/ 30 y el pedido queda como **pagado al 100 %**. La tienda Next usa `es_preventa`. **Corregido en producción** el 23-dic-2026 (`main` 7798ab0 + dc65844): la tienda actual solo ofrece la reserva si el servidor la acepta y reconcilia los carritos guardados.
     - Pendiente para 4.4: evento Purchase del Meta Pixel en el navegador (CAPI del servidor sí se envía).
-  - [ ] 4.3 rastreo, landings (Rapunzel, talleres, cumpleaños), `/pedido`, inscripción, libro · 4.4 redirects 301, SEO, Meta Pixel
+  - [ ] **4.3 Páginas públicas restantes** (en curso)
+    - [x] **Rastreo** `/seguimiento` · `src/lib/tienda/seguimiento.ts`. Misma API pública (`GET /pedidos/seguimiento?q=`) y mismas 5 etapas. Busca por código (también los antiguos `ART-AAAA-XXXX`) o DNI; solo el código queda en la URL (`?codigo=`, que ya usan los enlaces del ERP y las notificaciones; `?dni=` se acepta y se quita). Pago del saldo con Mercado Pago (si está activo, host validado) y avisos push con el `sw.js` del legacy.
+    - [x] **Libro de Reclamaciones** `/libro-de-reclamaciones` · `src/lib/tienda/reclamaciones.ts`. Mismos campos y validaciones que `POST /reclamaciones` (documento según tipo, apoderado si es menor, evidencia opcional ≤ 5 MB), todos los errores a la vez. Hoja oficial (Anexo I) en la página y se imprime/guarda en PDF sin ventana emergente. Consulta por N.º de hoja + documento. Datos del proveedor desde `GET /reclamaciones/proveedor` (caché 1 min). *Dato pendiente del dueño:* la dirección fiscal guardada se ve cortada ("…TRUJILLOerú · Establecimiento Virtual…"); se corrige en el ERP → Reclamaciones → Proveedor.
+    - [ ] Landings (Rapunzel, talleres, cumpleaños), `/pedido` (con 100 % por defecto), inscripción
+  - [ ] 4.4 redirects 301, SEO, Meta Pixel
 - [ ] **5. Checklist de Railway** (servicio nuevo, `*.railway.internal`, switch final por el usuario)
 - [ ] **6. Backend aditivo y seguridad** (ver documento propio)
 

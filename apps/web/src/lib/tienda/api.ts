@@ -4,6 +4,7 @@ import { legacyFetch, negocioPath } from '@/lib/legacy/client'
 import { limaYmd } from '@/lib/pedidos/domain'
 import { toProductoTienda, type ProductoTienda } from './domain'
 import { CheckoutConfigSchema, PausadosSchema, ProductosPublicosSchema } from './schema'
+import { ProveedorPublicoSchema } from './reclamaciones'
 
 export const TAG_CATALOGO = 'catalogo'
 
@@ -44,5 +45,18 @@ export async function obtenerConfigCheckout(): Promise<{ mpHabilitado: boolean }
   } catch {
     cacheLife('seconds')
     return { mpHabilitado: false }
+  }
+}
+
+/** Datos del proveedor para el encabezado de la Hoja de Reclamación (Anexo I). */
+export async function obtenerProveedor(): Promise<{ razon_social: string; ruc: string; direccion_fiscal: string; codigo_establecimiento: string } | null> {
+  'use cache'
+  try {
+    const { proveedor: p } = await legacyFetch(negocioPath('reclamaciones/proveedor'), { schema: ProveedorPublicoSchema })
+    cacheLife('minutes')
+    return { razon_social: p.razon_social, ruc: p.ruc, direccion_fiscal: p.direccion_fiscal, codigo_establecimiento: p.codigo_establecimiento }
+  } catch {
+    cacheLife('seconds')
+    return null
   }
 }
