@@ -6,6 +6,7 @@ import { Suspense } from 'react'
 import { obtenerCatalogo } from '@/lib/tienda/api'
 import { esRapunzel, filtrarRapunzel, parseVistaRapunzel, VISTAS_RAPUNZEL, type VistaRapunzel } from '@/lib/tienda/experiencias'
 import { TarjetaProducto } from '../_components/tarjeta-producto'
+import { PixelVista } from '../_components/meta-pixel'
 
 const FOTO = '/imagenes/Artesanitas/Fotos/Taza_Rapunzel_Morada_con_plato_1.jpeg'
 
@@ -21,6 +22,7 @@ type SP = Promise<Record<string, string | string[] | undefined>>
 export default function RapunzelPage({ searchParams }: { searchParams: SP }) {
   return (
     <>
+      <PixelVista general datos={{ content_name: 'Colección Rapunzel', content_category: 'Tazas Artesanales' }} />
       <section className="bg-gradient-to-b from-brand-sand/70 to-brand-cream">
         <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 sm:px-6 md:grid-cols-2 md:py-14">
           <div>

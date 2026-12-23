@@ -198,6 +198,7 @@ function TarjetaPedido({ p }: { p: PedidoSeguimiento }) {
                 <dt>Saldo pendiente</dt>
                 <dd className={saldo > 0 ? 'tabular-nums text-brand-terracota' : 'text-brand-teal'}>{saldo > 0 ? soles(saldo) : '¡Pagado al 100 %!'}</dd>
               </div>
+              {saldo > 0 ? <p className="text-xs text-brand-ink">Preparamos y despachamos tu pedido cuando el saldo esté pagado al 100 %.</p> : null}
               {!local ? <p className="text-xs text-brand-muted">El flete de Shalom se paga al recoger en la agencia.</p> : null}
             </dl>
             <div className="mt-auto flex flex-col gap-2">

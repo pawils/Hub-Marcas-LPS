@@ -2,7 +2,7 @@
 
 import { AlertTriangle, CheckCircle2, Copy, Loader2, Store, Truck } from 'lucide-react'
 import Link from 'next/link'
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { formatYmd } from '@/lib/pedidos/domain'
 import { guardarCarrito, useCarrito, vaciarCarrito } from '@/lib/tienda/carrito'
 import {
@@ -20,6 +20,7 @@ import {
 import { enlaceWhatsapp, soles } from '@/lib/tienda/marca'
 import { CLIENTE_KEY, ClienteGuardadoSchema, ErrorLegacySchema, MpPreferenciaSchema, PedidoCreadoSchema, SeguimientoSchema } from '@/lib/tienda/schema'
 import { PagoQr } from '../../_components/pago-qr'
+import { compra, conversion, cookiesMeta } from '@/lib/tienda/pixel'
 
 export type RetornoMp = { codigo: string; estado: 'approved' | 'pending' | 'failure' }
 
@@ -82,6 +83,17 @@ function Formulario({
   const resumen = resumenPago(lineas, modo)
   const reservaPosible = resumenPago(lineas, 'reserva')
   const usaMp = mpHabilitado && metodo === 'mercadopago' && modo === 'completo'
+  const checkoutIniciado = useRef(false)
+  useEffect(() => {
+    if (checkoutIniciado.current || !lineas.length) return
+    checkoutIniciado.current = true
+    conversion('InitiateCheckout', {
+      content_ids: lineas.map((l) => l.producto.slug),
+      num_items: lineas.reduce((n, l) => n + l.cantidad, 0),
+      value: lineas.reduce((t, l) => t + l.producto.precioCents * l.cantidad, 0) / 100,
+      currency: 'PEN',
+    })
+  }, [lineas])
 
   if (!lineas.length)
     return (
@@ -200,10 +212,10 @@ function Formulario({
               <legend className="mb-2 text-sm font-semibold text-brand-ink">Tu pedido incluye piezas en preventa. ¿Cómo quieres pagar?</legend>
               <div className="grid gap-3">
                 <Opcion name="modo_pago" value="completo" checked={modo === 'completo'} onChange={() => setModo('completo')} titulo={`Pagar el 100 % ahora · ${soles(reservaPosible.totalCents)}`} destacado="Recomendado">
-                  Listo y sin saldos pendientes: al estar tus piezas, solo las recoges o te las enviamos.
+                  Sin saldos pendientes: apenas estén tus piezas, las preparamos y te las enviamos o avisamos para recoger.
                 </Opcion>
                 <Opcion name="modo_pago" value="reserva" checked={modo === 'reserva'} onChange={() => setModo('reserva')} titulo={`Reservar hoy con ${soles(reservaPosible.hoyCents)}`}>
-                  S/ 30 por pieza en preventa{resumen.mixto ? ' (las piezas en stock se pagan completas)' : ''}. Pagas el saldo de {soles(reservaPosible.saldoCents)} al recibir tus piezas.
+                  S/ 30 por pieza en preventa{resumen.mixto ? ' (las piezas en stock se pagan completas)' : ''}. Pagas el saldo de {soles(reservaPosible.saldoCents)} antes de que preparemos tu pedido: lo enviamos o te avisamos para recoger cuando esté pagado al 100 %.
                 </Opcion>
               </div>
             </fieldset>
@@ -256,7 +268,7 @@ function Formulario({
             </div>
             {resumen.saldoCents > 0 ? (
               <div className="flex justify-between text-brand-terracota">
-                <dt>Saldo al recibir</dt>
+                <dt>Saldo (antes del envío o recojo)</dt>
                 <dd className="tabular-nums">{soles(resumen.saldoCents)}</dd>
               </div>
             ) : null}
@@ -310,6 +322,8 @@ async function registrarPedido(lineas: Linea[], modo: ModoPago, d: DatosCliente,
   fd.append('sede_shalom', sede)
   if (d.direccion_adicional) fd.append('direccion_adicional', d.direccion_adicional)
   fd.append('comprobante', voucher)
+  // Cookies del píxel: la CAPI del servidor ya las lee de `req.body` (mejor coincidencia del Purchase).
+  for (const [k, v] of Object.entries(cookiesMeta(document.cookie))) fd.append(k, v)
 
   let res: Response
   try {
@@ -322,6 +336,7 @@ async function registrarPedido(lineas: Linea[], modo: ModoPago, d: DatosCliente,
   if (!r.success) throw new Error('Tu pedido pudo haberse registrado, pero no recibimos la confirmación. Escríbenos por WhatsApp antes de reintentar.')
   vaciarCarrito()
   const p = r.data.pedido
+  compra(p.codigo_pedido, p.monto_pagado, items.map((i) => i.slug))
   return {
     codigo: p.codigo_pedido,
     totalCents: Math.round(p.precio_total * 100),
@@ -369,7 +384,10 @@ function RetornoMercadoPago({ retorno, onListo }: { retorno: RetornoMp; onListo:
         const p = SeguimientoSchema.safeParse(data).data?.pedidos[0]
         if (!vivo) return
         if (!p) return setError(true)
-        if (retorno.estado === 'approved') vaciarCarrito()
+        if (retorno.estado === 'approved') {
+          vaciarCarrito()
+          if (p.monto_pagado > 0) compra(p.codigo_pedido, p.monto_pagado, p.items.map((i) => i.slug))
+        }
         onListo({
           codigo: p.codigo_pedido,
           totalCents: Math.round(p.producto_precio * 100),
@@ -438,7 +456,7 @@ function PedidoConfirmado({ c }: { c: Confirmacion }) {
         </div>
         {saldo > 0 ? (
           <div>
-            <dt className="text-brand-muted">Saldo al recibir</dt>
+            <dt className="text-brand-muted">Saldo por pagar</dt>
             <dd className="font-semibold tabular-nums text-brand-terracota">{soles(saldo)}</dd>
           </div>
         ) : null}
@@ -450,6 +468,11 @@ function PedidoConfirmado({ c }: { c: Confirmacion }) {
           </dd>
         </div>
       </dl>
+      {saldo > 0 ? (
+        <p className="rounded-xl bg-brand-terracota/10 p-3 text-sm text-brand-ink">
+          Antes de preparar tu pedido necesitamos el pago del saldo de <strong>{soles(saldo)}</strong>. Cuando esté pagado al 100 %, lo despachamos por Shalom o te avisamos para recogerlo en el taller. Puedes pagarlo por Yape o Plin y avisarnos por WhatsApp.
+        </p>
+      ) : null}
       <div className="flex flex-wrap gap-3 print:hidden">
         <a href={`/seguimiento?codigo=${encodeURIComponent(c.codigo)}`} className="inline-flex h-11 items-center rounded-full bg-brand-ink px-5 text-sm font-semibold text-brand-cream hover:bg-brand-terracota">
           Rastrear mi pedido

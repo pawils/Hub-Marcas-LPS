@@ -10,6 +10,7 @@ import { BotonAgregar } from '../../_components/boton-agregar'
 import { Precio } from '../../_components/precio'
 import { Disponibilidad, TarjetaProducto } from '../../_components/tarjeta-producto'
 import { Galeria } from './galeria'
+import { PixelVista } from '../../_components/meta-pixel'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -84,6 +85,7 @@ export default async function Page({ params }: Props) {
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+      <PixelVista datos={{ content_ids: [p.slug], content_name: p.nombre, content_type: 'product', value: p.precioCents / 100, currency: 'PEN' }} />
       <Link href="/#catalogo" className="inline-flex items-center gap-1 text-sm text-brand-muted hover:text-brand-terracota">
         <ArrowLeft aria-hidden="true" className="size-4" /> Catálogo
       </Link>
@@ -98,7 +100,7 @@ export default async function Page({ params }: Props) {
             <p className="rounded-2xl bg-brand-terracota/10 p-4 text-sm text-brand-ink">
               <strong>Pieza en preventa</strong>
               {p.fechaEntrega ? `, entrega estimada: ${formatYmd(p.fechaEntrega)}` : ', te confirmamos la fecha de entrega'}. Al pagar puedes abonar el 100 % o, si
-              prefieres, reservarla con {soles(Math.min(RESERVA_CENTS, p.precioCents))}.
+              prefieres, reservarla con {soles(Math.min(RESERVA_CENTS, p.precioCents))} y pagar el saldo antes de que la preparemos para envío o recojo.
             </p>
           ) : null}
           <div className="flex flex-col gap-2 sm:max-w-sm">

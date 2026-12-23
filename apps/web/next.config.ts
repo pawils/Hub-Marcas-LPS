@@ -77,6 +77,27 @@ const nextConfig: NextConfig = {
    * Mercado Pago y el portal de artesanos) e imágenes. `fallback` hace que
    * primero se busquen las rutas de Next.
    */
+  /**
+   * 301 de URLs antiguas (los mismos que hoy responde Express, más los `.html`
+   * que el legacy aún servía con las páginas viejas). Next conserva la query
+   * (UTMs, fbclid, ?codigo=, ?producto=). `/registros` y `/taller-artesano` siguen en el legacy.
+   */
+  async redirects() {
+    const a = (destination: string, ...sources: string[]) => sources.map((source) => ({ source, destination, statusCode: 301 as const }))
+    return [
+      ...a('/', '/index.html', '/artesanitas', '/artesanitas-peru', '/artesanitas-peru.html'),
+      ...a('/pedido', '/pedido.html', '/artesanitas-pedido', '/artesanitas-pedido.html', '/artesanitas/pedido'),
+      ...a('/checkout', '/checkout.html', '/artesanitas-checkout', '/artesanitas-checkout.html', '/artesanitas/checkout'),
+      ...a('/seguimiento', '/seguimiento.html', '/artesanitas-seguimiento', '/artesanitas-seguimiento.html', '/artesanitas/seguimiento'),
+      ...a('/inscripcion', '/inscripcion.html', '/artesanitas-inscripcion', '/artesanitas-inscripcion.html', '/artesanitas/inscripcion'),
+      ...a('/rapunzel', '/rapunzel.html', '/coleccion/rapunzel'),
+      ...a('/libro-de-reclamaciones', '/libro-de-reclamaciones.html', '/reclamaciones', '/libro-reclamaciones', '/artesanitas-reclamaciones', '/artesanitas/libro-de-reclamaciones'),
+      ...a('/talleres', '/cumpleanos', '/talleres-de-ceramica'),
+      ...a('/registros', '/artesanitas-registros', '/artesanitas-registros.html', '/artesanitas/registros'),
+      ...a('/producto/:slug', '/artesanitas/producto/:slug', '/artesanitas-peru/producto/:slug'),
+    ]
+  },
+
   async rewrites() {
     return {
       beforeFiles: [],

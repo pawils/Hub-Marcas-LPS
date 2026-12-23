@@ -1,16 +1,42 @@
 import { Brush, ShieldCheck, Truck, X } from 'lucide-react'
+import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Suspense } from 'react'
 import { obtenerCatalogo } from '@/lib/tienda/api'
 import { CATEGORIAS, facetas, filtrarCatalogo, ORDENES, RANGOS_PRECIO, type FiltrosCatalogo, type Orden } from '@/lib/tienda/domain'
 import { catalogoHref, parseFiltrosCatalogo } from '@/lib/tienda/filters'
+import { MARCA } from '@/lib/tienda/marca'
+import { AnclasAntiguas } from './_components/anclas-antiguas'
 import { CatalogoOrden } from './_components/catalogo-orden'
 import { TarjetaProducto } from './_components/tarjeta-producto'
+
+/** Los filtros (?categoria=…) son vistas de la misma página: una sola URL canónica. */
+export const metadata: Metadata = { alternates: { canonical: '/' } }
+
+/** Datos de negocio para buscadores (tienda con taller en Trujillo). */
+const TIENDA_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'Store',
+  name: MARCA.nombre,
+  description: 'Cerámica artesanal pintada a mano: tazas, sets y talleres en Trujillo, con envíos a todo el Perú.',
+  url: MARCA.url,
+  logo: `${MARCA.url}${MARCA.logo}`,
+  image: `${MARCA.url}${MARCA.logo}`,
+  telephone: `+${MARCA.whatsapp}`,
+  email: MARCA.email,
+  sameAs: [MARCA.instagram],
+  address: { '@type': 'PostalAddress', addressLocality: 'Trujillo', addressRegion: 'La Libertad', addressCountry: 'PE' },
+  areaServed: 'PE',
+  currenciesAccepted: 'PEN',
+  paymentAccepted: 'Yape, Plin',
+}
 
 export default function HomePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   return (
     <>
+      <AnclasAntiguas />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(TIENDA_LD).replace(/</g, '\\u003c') }} />
       <section className="relative isolate overflow-hidden">
         <Image src="/imagenes/Artesanitas/Fotos/tetera_corazon_2.jpeg" alt="" fill priority sizes="100vw" className="-z-10 object-cover" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-ink/80 via-brand-ink/50 to-transparent" />
