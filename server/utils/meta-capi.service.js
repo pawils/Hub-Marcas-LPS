@@ -35,7 +35,9 @@ async function sendMetaCapiOrderEvent({ negocio, pedido, req, montoEvento }) {
         const firstName = parts[0] || '';
         const lastName = parts.slice(1).join(' ') || '';
 
-        const clientIp = (req && (req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.ip)) || undefined;
+        // req.ip ya resuelve X-Forwarded-For con 'trust proxy' (la IP que añade Railway, no
+        // falsificable). La primera entrada del encabezado la puede inventar el cliente.
+        const clientIp = (req && req.ip) || undefined;
         const userAgent = (req && req.headers['user-agent']) || undefined;
         const fbp = (req && req.body && req.body.fbp) || undefined;
         const fbc = (req && req.body && req.body.fbc) || undefined;
@@ -62,7 +64,8 @@ async function sendMetaCapiOrderEvent({ negocio, pedido, req, montoEvento }) {
                     event_time: Math.floor(Date.now() / 1000),
                     event_id: eventId,
                     action_source: 'website',
-                    event_source_url: req ? `${req.protocol}://${req.get('host')}/pedido` : 'https://artesanitas.lospilares.pe/pedido',
+                    // Con la tienda Next delante, el Host que llega es el interno: se usa la URL pública.
+                    event_source_url: `${String(process.env.PUBLIC_SITE_URL || 'https://artesanitas.lospilares.pe').replace(/\/+$/, '')}/checkout`,
                     user_data: userData,
                     custom_data: {
                         currency: 'PEN',

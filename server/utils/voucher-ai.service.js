@@ -57,6 +57,10 @@ Devuelve ÚNICAMENTE un objeto JSON válido sin markdown con las siguientes clav
         });
 
         const models = ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-3-flash-preview'];
+        // Tope total: el pedido espera este análisis y la tienda Next corta el reenvío a los 60 s.
+        // Si se agota, el comprobante queda 'pendiente' (revisión manual), como cuando falla la IA.
+        const limite = Date.now() + (Number(process.env.VOUCHER_IA_TIMEOUT_MS) || 15000);
+        const restante = () => limite - Date.now();
         const triedModels = new Set();
         let data = null;
         let lastStatus = 502;
@@ -64,13 +68,15 @@ Devuelve ÚNICAMENTE un objeto JSON válido sin markdown con las siguientes clav
         async function callGemini(modelName) {
             const cleanModel = String(modelName || '').replace(/^models\//, '');
             if (!cleanModel || triedModels.has(cleanModel)) return null;
+            if (restante() <= 500) return { ok: false, status: 408 };
             triedModels.add(cleanModel);
 
             const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${cleanModel}:generateContent?key=${encodeURIComponent(apiKey)}`;
             const response = await fetch(endpoint, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: payload
+                body: payload,
+                signal: AbortSignal.timeout(restante())
             });
             if (response.ok) {
                 return { ok: true, data: await response.json() };
@@ -87,11 +93,13 @@ Devuelve ÚNICAMENTE un objeto JSON válido sin markdown con las siguientes clav
                 break;
             }
             lastStatus = attempt.status;
-            if (lastStatus === 401 || lastStatus === 403) break;
+            if (lastStatus === 401 || lastStatus === 403 || lastStatus === 408) break;
         }
 
         if (!data && (lastStatus === 404 || lastStatus === 400)) {
-            const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`).catch(() => null);
+            const listRes = restante() > 1000
+                ? await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`, { signal: AbortSignal.timeout(restante()) }).catch(() => null)
+                : null;
             if (listRes && listRes.ok) {
                 const listJson = await listRes.json().catch(() => ({}));
                 const available = (listJson.models || [])
@@ -110,7 +118,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido sin markdown con las siguientes clav
                         break;
                     }
                     lastStatus = retry.status;
-                    if (lastStatus === 401 || lastStatus === 403) break;
+                    if (lastStatus === 401 || lastStatus === 403 || lastStatus === 408) break;
                 }
             }
         }
