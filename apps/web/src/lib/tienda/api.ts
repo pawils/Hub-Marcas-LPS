@@ -1,0 +1,35 @@
+import 'server-only'
+import { cacheLife, cacheTag } from 'next/cache'
+import { legacyFetch, negocioPath } from '@/lib/legacy/client'
+import { limaYmd } from '@/lib/pedidos/domain'
+import { toProductoTienda, type ProductoTienda } from './domain'
+import { PausadosSchema, ProductosPublicosSchema } from './schema'
+
+export const TAG_CATALOGO = 'catalogo'
+
+export type Catalogo = { ok: true; productos: ProductoTienda[] } | { ok: false }
+
+/**
+ * Catálogo público, en caché (~1 min) y etiquetado: el PIM lo invalida al guardar.
+ * Respeta los productos "pausados" del legacy (activos en BD pero ocultos en la tienda).
+ * Si el legacy no responde, devuelve `{ ok: false }` con vida corta: la página
+ * muestra un aviso y se vuelve a intentar en la siguiente visita (nunca rompe el build).
+ */
+export async function obtenerCatalogo(): Promise<Catalogo> {
+  'use cache'
+  cacheTag(TAG_CATALOGO)
+  try {
+    const [{ productos }, pausados] = await Promise.all([
+      legacyFetch(negocioPath('productos'), { schema: ProductosPublicosSchema }),
+      legacyFetch(negocioPath('productos-estaticos-pausados'), { schema: PausadosSchema }).catch(() => ({ slugs: [] as string[] })),
+    ])
+    const ocultos = new Set(pausados.slugs.map((s) => s.toLowerCase()))
+    cacheLife('minutes')
+    const hoy = limaYmd(new Date())
+    return { ok: true, productos: productos.filter((p) => !ocultos.has(p.slug.toLowerCase())).map((p) => toProductoTienda(p, hoy)) }
+  } catch (err) {
+    console.error('[tienda] catálogo no disponible', err instanceof Error ? err.message : err)
+    cacheLife('seconds')
+    return { ok: false }
+  }
+}

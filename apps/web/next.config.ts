@@ -24,6 +24,12 @@ const shopCsp = [
   ...(isDev ? [] : ['upgrade-insecure-requests']),
 ].join('; ')
 
+/**
+ * Páginas que aún sirve el legacy (vía `fallback` abajo). Tienen scripts y fuentes
+ * propias, así que NO reciben la CSP de la tienda Next. Al migrar una, se quita de aquí.
+ */
+const LEGACY_PAGES = ['checkout', 'pedido', 'seguimiento', 'rapunzel', 'inscripcion', 'libro-de-reclamaciones', 'registros', 'taller-artesano', 'artesanitas', 'js/', 'sw\\.js', 'manifest\\.json']
+
 const securityHeaders = [
   { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -42,6 +48,13 @@ const nextConfig: NextConfig = {
     },
   },
   partialPrefetching: true,
+  images: {
+    // Solo las fotos estáticas del legacy y sin query string (evita abuso del optimizador).
+    // Las subidas desde el PIM ya llegan comprimidas a WebP: se sirven sin optimizar.
+    localPatterns: [{ pathname: '/imagenes/**', search: '' }],
+    formats: ['image/avif', 'image/webp'],
+    minimumCacheTTL: 60 * 60 * 24,
+  },
   poweredByHeader: false,
   turbopack: {
     rules: {
@@ -54,8 +67,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
-      // Todo excepto /admin (que recibe su CSP con nonce desde el proxy).
-      { source: '/((?!admin).*)', headers: [{ key: 'Content-Security-Policy', value: shopCsp }] },
+      // Todo excepto /admin (CSP con nonce desde el proxy) y las páginas que aún sirve el legacy.
+      { source: `/((?!admin|${LEGACY_PAGES.join('|')}).*)`, headers: [{ key: 'Content-Security-Policy', value: shopCsp }] },
     ]
   },
   /**
@@ -71,6 +84,9 @@ const nextConfig: NextConfig = {
       fallback: [
         { source: '/api/negocios/:path*', destination: `${legacyApiUrl}/api/negocios/:path*` },
         { source: '/imagenes/:path*', destination: `${legacyApiUrl}/imagenes/:path*` },
+        // Lo que Next aún no implementa (checkout, reserva, rastreo, landings, ERP antiguo,
+        // scripts): lo responde el legacy en el mismo dominio, con el carrito compartido.
+        { source: '/:path*', destination: `${legacyApiUrl}/:path*` },
       ],
     }
   },

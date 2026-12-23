@@ -1,11 +1,12 @@
 'use server'
 
-import { refresh } from 'next/cache'
+import { refresh, updateTag } from 'next/cache'
 import { unstable_rethrow } from 'next/navigation'
 import { z } from 'zod'
 import { requireAuth } from '@/lib/auth/dal'
 import { LegacyApiError } from '@/lib/legacy/client'
 import { erpFetch } from '@/lib/legacy/erp'
+import { TAG_CATALOGO } from '@/lib/tienda/api'
 import type { ActionState } from '@/lib/pedidos/actions'
 import { MovimientoResponseSchema } from './schema'
 
@@ -61,6 +62,7 @@ export async function registrarMovimiento(_prev: ActionState, formData: FormData
     console.error('[inventario] movimiento fallido', err instanceof Error ? err.message : err)
     return { ok: false, message: 'No se pudo registrar el movimiento.', at: Date.now() }
   }
+  updateTag(TAG_CATALOGO) // la tienda pública muestra el cambio al instante
   refresh()
   return { ok: true, message: 'Movimiento registrado en el kardex.', at: Date.now() }
 }

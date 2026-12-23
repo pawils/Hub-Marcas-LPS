@@ -1,11 +1,12 @@
 'use server'
 
-import { refresh } from 'next/cache'
+import { refresh, updateTag } from 'next/cache'
 import { redirect, unstable_rethrow } from 'next/navigation'
 import { z } from 'zod'
 import { requireAuth } from '@/lib/auth/dal'
 import { LegacyApiError } from '@/lib/legacy/client'
 import { erpFetch } from '@/lib/legacy/erp'
+import { TAG_CATALOGO } from '@/lib/tienda/api'
 import { getProductoPim } from './api'
 import { FichaInput, ProductoGuardadoSchema, type FichaData } from './schema'
 
@@ -87,6 +88,7 @@ export async function guardarFicha(_prev: FichaState, formData: FormData): Promi
   } catch (err) {
     return fallo(err, 'No se pudo guardar la ficha.')
   }
+  updateTag(TAG_CATALOGO) // la tienda pública muestra el cambio al instante
   refresh()
   return { ok: true, message: 'Ficha guardada. La tienda refleja los cambios al instante.', at: Date.now() }
 }
@@ -111,6 +113,7 @@ export async function crearProducto(_prev: FichaState, formData: FormData): Prom
   } catch (err) {
     return fallo(err, 'No se pudo crear el producto.')
   }
+  updateTag(TAG_CATALOGO)
   redirect(`/admin/pim/${nuevoId}?creado=1`)
 }
 
@@ -167,6 +170,7 @@ export async function actualizarFotos(_prev: FichaState, formData: FormData): Pr
   } catch (err) {
     return fallo(err, 'No se pudieron guardar las fotos.')
   }
+  updateTag(TAG_CATALOGO) // la tienda pública muestra el cambio al instante
   refresh()
   return { ok: true, message: 'Fotos actualizadas.', at: Date.now() }
 }
