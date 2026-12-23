@@ -77,7 +77,12 @@ router.get('/:negocioSlug/productos', async (req, res) => {
         );
         // Endpoint público: sin datos internos (costo del artesano = margen del negocio,
         // ubicación de almacén y parámetros de inventario). El ERP usa /productos/admin.
-        const productos = rows.map(({ costo_artesano, ubicacion_almacen, stock_minimo, ultimo_conteo_at, ...publico }) => publico);
+        // `es_preventa` (aditivo): misma regla con la que el alta de pedidos acepta reservas de S/ 30.
+        const { esPreventaServidor } = require('./negocio-pedidos.routes');
+        const productos = rows.map(({ costo_artesano, ubicacion_almacen, stock_minimo, ultimo_conteo_at, ...publico }) => ({
+            ...publico,
+            es_preventa: esPreventaServidor(publico.slug, publico)
+        }));
         res.json({ success: true, productos });
     } catch (error) {
         logger.error('Negocios: error listando productos', { error: error.message });
