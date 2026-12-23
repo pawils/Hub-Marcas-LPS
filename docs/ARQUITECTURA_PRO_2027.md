@@ -39,6 +39,14 @@
     - **Solo endpoints de lectura sin efectos**: `/productos/admin` y `/inventario/producto/:id/ficha`. No se usa `GET /inventario/resumen`, que asigna SKU/EAN, desactiva duplicados y cambia políticas de preventa al leer.
     - Datos: 49 de 62 SKUs activos sin costo → la valorización a costo es parcial (se indica en el KPI). Las ventas web descuentan stock desde el 15-dic.
     - Deuda etapa 6: movimiento transaccional (UPDATE + INSERT en una transacción con bloqueo de fila), columna de usuario real, kardex global paginado de solo lectura, stock comprometido por reservas, multi-almacén/ubicaciones.
+  - [x] **3.3 Catálogo PIM (v1)** · `src/lib/pim/*`, `/admin/pim`, `/admin/pim/[id]`, `/admin/pim/nuevo`
+    - Listado con calidad de ficha (foto real, descripción ≥ 60, costo, características, medidas, clasificación), filtros por colección/calidad/publicación y KPIs.
+    - Alta y edición de ficha con errores por campo (Zod): oferta < precio, preventa exige fecha, texto plano (se eliminan etiquetas HTML y caracteres de control).
+    - El PIM **no** toca stock (solo kardex en Inventario) ni SKU/EAN (vínculo con pedidos). Los productos se ocultan, no se borran. Un alta entra con stock 0.
+    - `vender_sin_stock` solo se envía si cambia: el legacy reescribe `politica_sin_stock` al recibirlo. `costo_artesano` es NOT NULL: “sin costo” = 0.
+    - Fotos: compresión a WebP (máx. 1600 px) en el navegador; en el servidor se valida la firma real del archivo (JPG/PNG/WEBP, ≤ 3 MB, máx. 6) y solo se conservan URLs que el producto ya tenía (no se pueden inyectar imágenes externas).
+    - Datos de la BD de prueba: calidad promedio 44 %; 49 sin costo, 12 sin foto real, 31 con descripción corta.
+    - Deuda etapa 6: GET de producto por id, guardado de fotos transaccional (hoy el legacy borra y reinserta sin transacción), fotos a Cloudflare R2, variantes, historial de precios, usuario real en auditoría.
 - [ ] **4. Tienda:** catálogo, producto, colecciones, carrito (100% / reserva S/ 30), rastreo, talleres, cumpleaños, inscripciones
 - [ ] **5. Checklist de Railway** (servicio nuevo, `*.railway.internal`, switch final por el usuario)
 - [ ] **6. Backend aditivo y seguridad** (ver documento propio)
