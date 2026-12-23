@@ -239,6 +239,8 @@ export interface PedidoView {
   conNombresActualizados: boolean
   notas: string | null
   origen: string | null
+  /** Costo real del artesano registrado en el pedido (null si no se registró). */
+  costoArtesanoCents: number | null
 }
 
 export function toPedidoView(pedido: PedidoLegacy, catalog: CatalogIndex): PedidoView {
@@ -279,6 +281,7 @@ export function toPedidoView(pedido: PedidoLegacy, catalog: CatalogIndex): Pedid
     conNombresActualizados: lineas.some((l) => l.nombreOriginal !== null),
     notas: pedido.notas,
     origen: pedido.origen,
+    costoArtesanoCents: toCents(pedido.costo_artesano_total) > 0 ? toCents(pedido.costo_artesano_total) : null,
   }
 }
 

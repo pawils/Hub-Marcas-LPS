@@ -17,14 +17,15 @@ function barra(x: number, y: number, w: number, h: number): string {
  * Ventas por mes (una serie: sin leyenda). Etiquetas de valor solo en el mes
  * actual y en el máximo; el resto, al pasar el cursor (<title>) y en la tabla.
  */
-export function VentasChart({ meses }: { meses: VentasMes[] }) {
+export function VentasChart({ meses, enCurso = true }: { meses: VentasMes[]; enCurso?: boolean }) {
   const max = Math.max(1, ...meses.map((m) => m.ventasCents))
   const iMax = meses.findIndex((m) => m.ventasCents === max)
   const slot = W / meses.length
   const bw = Math.min(56, slot * 0.5)
   const base = H - BOTTOM
   const alto = base - TOP
-  const actual = meses.length - 1
+  const ultimo = meses.length - 1
+  const actual = enCurso ? ultimo : -1
 
   return (
     <figure className="flex flex-col gap-2">
@@ -33,7 +34,7 @@ export function VentasChart({ meses }: { meses: VentasMes[] }) {
         {meses.map((m, i) => {
           const h = Math.round((m.ventasCents / max) * alto)
           const x = i * slot + (slot - bw) / 2
-          const etiqueta = i === actual || i === iMax
+          const etiqueta = i === ultimo || i === iMax
           return (
             <g key={m.ym} className="group">
               <title>{`${m.label}${i === actual ? ' (en curso)' : ''}: ${formatSoles(m.ventasCents)} · ${m.pedidos} pedidos`}</title>
@@ -52,7 +53,7 @@ export function VentasChart({ meses }: { meses: VentasMes[] }) {
           )
         })}
       </svg>
-      <figcaption className="text-body-sm text-on-surface-variant">* Mes en curso. Ventas de productos sin cancelados; el flete se paga en destino.</figcaption>
+      <figcaption className="text-body-sm text-on-surface-variant">{enCurso ? '* Mes en curso. ' : ''}Ventas de productos sin cancelados; el flete se paga en destino.</figcaption>
       <table className="sr-only">
         <caption>Ventas por mes</caption>
         <thead>

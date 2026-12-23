@@ -77,6 +77,8 @@ export const PedidoLegacySchema = z
     guia_envio: Texto,
     empresa_envio: Texto,
     artesano_nombre: Texto,
+    /** Costo pagado al artesano por el pedido. El legacy guarda 0.00 por defecto: 0 = desconocido. */
+    costo_artesano_total: Monto.optional(),
     fecha_despacho_courier: Texto,
     fecha_entrega_final: Texto,
     voucher_nro_operacion: Texto,

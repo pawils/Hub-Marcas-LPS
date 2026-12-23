@@ -66,7 +66,13 @@
     - Inscripciones: búsqueda (sin tildes), filtros por taller y pago, paginación, exportación Excel vía BFF, registro manual (WhatsApp/Instagram/TikTok/llamada) con las mismas reglas que el formulario público (acompañante obligatorio en talleres para niños, WhatsApp único por taller).
     - Pagos: se registra el **monto acumulado** y el estado (pendiente / adelanto / pagado) se **deriva** del monto frente al precio, en el servidor; no puede superar el precio. Eliminación en dos pasos.
     - Legacy: campo aditivo `taller_id` en `GET /inscripciones` (si falta, el BFF empareja por nombre + fecha).
-    - **Bugs del legacy corregidos** (commit aparte `fix(talleres)`, pendiente de llevar a `main`): el formulario público mostraba "Invalid Date" en cada taller; el Excel de inscripciones podía mostrar la fecha del taller un día antes en un servidor UTC.
+    - **Bugs del legacy corregidos** (commit aparte `fix(talleres)`; publicado en `main` como 42e2857 el 23-dic-2026): el formulario público mostraba "Invalid Date" en cada taller; el Excel de inscripciones podía mostrar la fecha del taller un día antes en un servidor UTC.
+  - [x] **3.7 BI & Rentabilidad** · `src/lib/bi/*`, `/admin/bi`
+    - Calculado en el BFF desde pedidos + catálogo (no se usa `GET /bi-resumen`: toma el `0.00` por defecto de costo como costo real y da márgenes ~100 %).
+    - Períodos: este mes (vs. mismo tramo del mes anterior), mes anterior, 90 días, año, todo. Ventas = productos sin flete ni cancelados, repartidas entre líneas sin perder céntimos.
+    - Costo por línea: el registrado en el pedido (si > 0) repartido por venta; si no, costo actual del producto × unidades; si tampoco, **desconocido**. Margen solo sobre ventas con costo + **cobertura** visible; aviso con enlace al PIM para completar costos.
+    - Rentabilidad por línea / colección, top 25 productos, serie mensual (un mes se grafica con 5 de contexto). Exporta el reporte de ventas del legacy para el período.
+    - **Bug del legacy corregido** (commit aparte `fix(bi)`, pendiente de llevar a `main`): el Excel de ventas mostraba margen = venta completa en productos sin costo.
 - [ ] **4. Tienda:** catálogo, producto, colecciones, carrito (100% / reserva S/ 30), rastreo, talleres, cumpleaños, inscripciones
 - [ ] **5. Checklist de Railway** (servicio nuevo, `*.railway.internal`, switch final por el usuario)
 - [ ] **6. Backend aditivo y seguridad** (ver documento propio)
