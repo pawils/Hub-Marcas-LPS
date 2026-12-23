@@ -72,7 +72,7 @@
     - Períodos: este mes (vs. mismo tramo del mes anterior), mes anterior, 90 días, año, todo. Ventas = productos sin flete ni cancelados, repartidas entre líneas sin perder céntimos.
     - Costo por línea: el registrado en el pedido (si > 0) repartido por venta; si no, costo actual del producto × unidades; si tampoco, **desconocido**. Margen solo sobre ventas con costo + **cobertura** visible; aviso con enlace al PIM para completar costos.
     - Rentabilidad por línea / colección, top 25 productos, serie mensual (un mes se grafica con 5 de contexto). Exporta el reporte de ventas del legacy para el período.
-    - **Bug del legacy corregido** (commit aparte `fix(bi)`, pendiente de llevar a `main`): el Excel de ventas mostraba margen = venta completa en productos sin costo.
+    - **Bug del legacy corregido** (commit aparte `fix(bi)`; publicado en `main` como 47c9c7e el 23-dic-2026): el Excel de ventas mostraba margen = venta completa en productos sin costo.
 - [ ] **4. Tienda:** catálogo, producto, colecciones, carrito (100% / reserva S/ 30), rastreo, talleres, cumpleaños, inscripciones
   - [x] **4.1 Catálogo, ficha y carrito** · `src/lib/tienda/*`, `app/(shop)/`
     - Convivencia: Next responde `/` y `/producto/[slug]` (misma URL que el legacy); todo lo demás (checkout, `/pedido`, seguimiento, landings, libro, scripts) lo sirve el legacy por el rewrite `fallback` en el mismo dominio. Esas páginas no reciben la CSP de la tienda (`LEGACY_PAGES` en `next.config.ts`).
@@ -80,7 +80,7 @@
     - Fichas prerenderizadas con `generateStaticParams`; metadatos OG, canónica y JSON-LD `Product` (sin valoraciones inventadas). Un slug inexistente muestra un 404 propio con `noindex` (con Cache Components el estado HTTP es 200, documentado por Next).
     - Filtros por URL (disponibilidad, categoría, colección, precio, búsqueda sin tildes, orden) con conteos por faceta; agotados al final; fotos estáticas optimizadas por `next/image` (AVIF/WebP, solo `/imagenes/**` sin query).
     - Carrito compartido con el legacy (`localStorage artesanitas_cart_v1`, mismo formato): la preventa siempre se reserva con S/ 30; un carrito mixto son **dos pedidos** (`/checkout` cobra la entrega inmediata y deja la preventa; `/pedido` la reserva), como en el legacy. Fechas de entrega ya pasadas se muestran "por confirmar".
-    - **Fuga corregida en el legacy** (commit aparte `fix(security)`, pendiente de llevar a `main`): `GET /productos` público devolvía `costo_artesano`, `ubicacion_almacen`, `stock_minimo` y `ultimo_conteo_at`.
+    - **Fuga corregida en el legacy** (commit aparte `fix(security)`; publicado en `main` como 169f3aa el 23-dic-2026, verificado en producción): `GET /productos` público devolvía `costo_artesano`, `ubicacion_almacen`, `stock_minimo` y `ultimo_conteo_at`.
   - [ ] 4.2 Checkout y reserva en Next (Mercado Pago, vouchers) · 4.3 rastreo, landings, inscripción, libro · 4.4 redirects 301, SEO, Meta Pixel
 - [ ] **5. Checklist de Railway** (servicio nuevo, `*.railway.internal`, switch final por el usuario)
 - [ ] **6. Backend aditivo y seguridad** (ver documento propio)
