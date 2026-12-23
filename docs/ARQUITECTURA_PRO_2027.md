@@ -15,7 +15,11 @@
 
 ## Etapas (orden aprobado)
 - [x] **1. Auditoría:** `docs/db/esquema_actual.sql` (esquema real), `docs/API_LEGACY.md` (70 endpoints), `docs/INVESTIGACION_CAPACIDADES_2027.md`, `docs/SEGURIDAD_Y_ETAPA6.md`
-- [ ] **2. Base Next.js** en `apps/web` (independiente del legacy) + BFF hacia Express + login con cookie httpOnly
+- [x] **2. Base Next.js** en `apps/web` (independiente del legacy) + BFF hacia Express + login con cookie httpOnly
+  - Next 16.5 + React 19.3 + Tailwind 4.3 + Zod 4 + iron-session; CSP con nonce en `/admin`, estática en la tienda
+  - Verificado contra `artesanitas_test`: login correcto/incorrecto, redirección sin sesión, cookie no legible por JS, XSS por atributo bloqueado por CSP, cookie falsificada rechazada sin filtrar contenido
+  - CI (`.github/workflows/web-ci.yml`): audit, lint, typecheck, tests, build · Dependabot semanal
+  - Pendiente para la etapa 5: verificar en Railway que la IP real llegue al rate limit del legacy a través de los rewrites
 - [ ] **3. ERP:** layout → Pedidos & Reservas (+ venta asistida y link de pago) → Inventario & WMS → Catálogo PIM → Entorno General → BI → Talleres → Inscripciones → Reclamaciones
 - [ ] **4. Tienda:** catálogo, producto, colecciones, carrito (100% / reserva S/ 30), rastreo, talleres, cumpleaños, inscripciones
 - [ ] **5. Checklist de Railway** (servicio nuevo, `*.railway.internal`, switch final por el usuario)

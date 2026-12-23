@@ -1,0 +1,111 @@
+@import 'tailwindcss';
+
+/*
+ * Sistema de diseño del ERP: tema azul neutro (#00355F), estándar para todas las
+ * empresas que usen el ERP. Tokens portados 1:1 desde public/registros.html.
+ * Las fuentes se inyectan como variables desde next/font (autohospedadas: sin
+ * peticiones a Google en runtime y compatibles con la CSP estricta).
+ */
+@theme {
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-dm-sans), var(--font-geist), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  /* Marca del ERP */
+  --color-primary: #00355f;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #0f4c81;
+  --color-on-primary-container: #ffffff;
+  --color-secondary: #006a61;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #ccfbf1;
+  --color-on-secondary-container: #004d46;
+  --color-tertiary: #532800;
+  --color-tertiary-container: #ffede3;
+  --color-on-tertiary-container: #4e2600;
+
+  /* Estados */
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+  --color-success: #0f766e;
+  --color-success-container: #ccfbf1;
+  --color-on-success-container: #115e59;
+  --color-warning: #b45309;
+  --color-warning-container: #fef3c7;
+  --color-on-warning-container: #92400e;
+  --color-info: #0369a1;
+  --color-info-container: #e0f2fe;
+  --color-on-info-container: #075985;
+
+  /* Superficies */
+  --color-background: #f4f6f9;
+  --color-on-background: #0b1c30;
+  --color-surface: #f4f6f9;
+  --color-surface-dim: #e2e8f0;
+  --color-surface-lowest: #ffffff;
+  --color-surface-low: #f8fafc;
+  --color-surface-container: #eff4ff;
+  --color-surface-high: #e5eeff;
+  --color-surface-highest: #dce9ff;
+  --color-on-surface: #0b1c30;
+  --color-on-surface-variant: #42474f;
+  --color-outline: #64748b;
+  --color-outline-variant: #cbd5e1;
+  --color-inverse-surface: #1e293b;
+  --color-inverse-on-surface: #f8fafc;
+
+  /* Tipografía */
+  --text-headline-lg: 24px;
+  --text-headline-lg--line-height: 32px;
+  --text-headline-lg--letter-spacing: -0.4px;
+  --text-headline-lg--font-weight: 700;
+  --text-headline-md: 18px;
+  --text-headline-md--line-height: 24px;
+  --text-headline-md--letter-spacing: -0.2px;
+  --text-headline-md--font-weight: 600;
+  --text-title-md: 15px;
+  --text-title-md--line-height: 20px;
+  --text-title-md--font-weight: 600;
+  --text-title-sm: 13px;
+  --text-title-sm--line-height: 18px;
+  --text-title-sm--font-weight: 600;
+  --text-body-md: 13px;
+  --text-body-md--line-height: 18px;
+  --text-body-sm: 12px;
+  --text-body-sm--line-height: 16px;
+  --text-label-lg: 13px;
+  --text-label-lg--line-height: 18px;
+  --text-label-lg--font-weight: 500;
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-md--letter-spacing: 0.1px;
+  --text-label-md--font-weight: 500;
+  --text-label-sm: 11px;
+  --text-label-sm--line-height: 14px;
+  --text-label-sm--letter-spacing: 0.4px;
+  --text-label-sm--font-weight: 600;
+
+  /*
+   * Radios. El espaciado usa la escala numérica estándar de Tailwind (1 = 4px):
+   * los nombres xs/sm/md/lg del ERP antiguo chocarían con max-w-sm, w-lg, etc.
+   * Equivalencias: xs=1, sm=2, md=3, lg=4, xl=6, 2xl=8.
+   */
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  body {
+    @apply bg-background font-sans text-body-md text-on-surface antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary-container;
+  }
+}

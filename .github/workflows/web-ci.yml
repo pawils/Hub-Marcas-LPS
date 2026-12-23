@@ -1,0 +1,44 @@
+name: web-ci
+
+# Calidad y seguridad de la nueva plataforma (apps/web). No despliega nada:
+# Railway sigue desplegando el legacy desde main como hasta ahora.
+on:
+  pull_request:
+    paths: ['apps/web/**', '.github/workflows/web-ci.yml']
+  push:
+    branches: [pro-2027]
+    paths: ['apps/web/**', '.github/workflows/web-ci.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/web
+    env:
+      # Valores ficticios solo para compilar; nunca secretos reales en CI.
+      SESSION_SECRET: ci-only-not-a-real-secret-0123456789abcdef
+      LEGACY_API_URL: http://localhost:3000
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+      - name: Auditoría de dependencias (producción)
+        run: npm audit --omit=dev --audit-level=high
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build

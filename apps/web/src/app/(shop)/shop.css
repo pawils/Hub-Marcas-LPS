@@ -1,0 +1,30 @@
+@import 'tailwindcss';
+
+/*
+ * Tema de la tienda: paleta cálida de la marca (brand.config.json de Artesanitas).
+ * Cada empresa tendrá su propia paleta; estos son los valores de Artesanitas.
+ */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-playfair), ui-serif, Georgia, serif;
+
+  --color-brand-terracota: #b87352;
+  --color-brand-teal: #007a78;
+  --color-brand-cream: #f9f6f0;
+  --color-brand-sand: #ebe5de;
+  --color-brand-beige: #d5c9bd;
+  --color-brand-ink: #4a3c31;
+  --color-brand-muted: #8c7a6b;
+}
+
+@layer base {
+  body {
+    @apply bg-brand-cream font-sans text-brand-ink antialiased;
+  }
+  ::selection {
+    @apply bg-brand-beige;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-terracota;
+  }
+}
