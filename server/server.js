@@ -156,13 +156,29 @@ process.on('uncaughtException', (err) => {
   console.error('[UncaughtException Intercepted]', err && err.message ? err.message : err);
 });
 
-app.listen(PORT, '0.0.0.0', () => {
+// Escucha en '::' (IPv4 + IPv6): la red privada de Railway (`web.railway.internal`), por la que
+// la tienda Next llega a este servidor, puede ser solo IPv6. Si el contenedor no tuviera IPv6,
+// vuelve a '0.0.0.0' como antes. HOST permite fijarlo a mano.
+function escuchar(port, host, alListo) {
+  const server = app.listen(port, host, alListo);
+  server.on('error', (err) => {
+    if (host === '::' && !process.env.HOST && ['EAFNOSUPPORT', 'EADDRNOTAVAIL'].includes(err.code)) {
+      console.warn(`[Artesanitas LPS] Sin IPv6 (${err.code}); escuchando en 0.0.0.0:${port}`);
+      app.listen(port, '0.0.0.0', alListo);
+      return;
+    }
+    throw err;
+  });
+}
+const HOST = process.env.HOST || '::';
+
+escuchar(PORT, HOST, () => {
   console.log(`[Artesanitas LPS] Servidor activo en puerto ${PORT}`);
   runMigrations().catch((err) => console.error('[Migrate Error]', err.message));
 });
 
 if (Number(PORT) !== 3000) {
-  app.listen(3000, '0.0.0.0', () => {
+  escuchar(3000, HOST, () => {
     console.log('[Artesanitas LPS] Escuchando también en puerto 3000 para Custom Domain de Railway');
   });
 }
