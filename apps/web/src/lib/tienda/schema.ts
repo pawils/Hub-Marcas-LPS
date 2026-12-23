@@ -16,6 +16,8 @@ export const ProductoPublicoSchema = z
     stock_actual: z.coerce.number().int().catch(0),
     politica_sin_stock: Texto,
     vender_sin_stock: z.boolean().nullable().optional().transform((v) => v === true),
+    /** Aditivo del legacy: el servidor acepta reservar esta pieza con S/ 30. */
+    es_preventa: z.boolean().optional(),
     fecha_entrega_estimada: Texto,
     linea: Texto,
     sublinea: Texto,
@@ -56,3 +58,58 @@ export const ItemCarritoSchema = z.object({
   descripcion: z.string().max(2000).optional(),
 })
 export type ItemCarrito = z.infer<typeof ItemCarritoSchema>
+
+/** `GET /checkout/config` (público). */
+export const CheckoutConfigSchema = z.object({
+  success: z.literal(true),
+  mp_habilitado: z.boolean().catch(false),
+})
+
+/** Datos del cliente guardados en el navegador (misma clave y forma que el legacy). */
+export const CLIENTE_KEY = 'artesanitas_customer_v1'
+export const ClienteGuardadoSchema = z
+  .object({
+    nombre: z.string().max(120).catch(''),
+    dni: z.string().max(8).catch(''),
+    whatsapp: z.string().max(15).catch(''),
+    tipo_entrega: z.enum(['local', 'provincia']).catch('local'),
+    sede_shalom: z.string().max(160).catch(''),
+    direccion_adicional: z.string().max(200).catch(''),
+  })
+  .partial()
+
+/** Respuesta de `POST /pedidos` (solo lo que muestra la confirmación). */
+export const PedidoCreadoSchema = z.object({
+  success: z.literal(true),
+  pedido: z
+    .object({
+      codigo_pedido: z.string().min(1),
+      precio_total: z.coerce.number(),
+      monto_pagado: z.coerce.number(),
+      estado_pago: z.string().catch(''),
+      tipo_entrega: z.string().catch(''),
+      fecha_entrega: z.string().nullable().catch(null),
+    })
+    .loose(),
+})
+
+export const MpPreferenciaSchema = z.object({ success: z.literal(true), init_point: z.url(), codigo_pedido: z.string() })
+
+/** `GET /pedidos/seguimiento?codigo=` tras volver de Mercado Pago. */
+export const SeguimientoSchema = z.object({
+  success: z.literal(true),
+  pedidos: z.array(
+    z
+      .object({
+        codigo_pedido: z.string(),
+        producto_precio: z.coerce.number(),
+        monto_pagado: z.coerce.number(),
+        estado_pago: z.string().catch(''),
+        tipo_entrega: z.string().catch(''),
+        fecha_entrega: z.string().nullable().catch(null),
+      })
+      .loose(),
+  ),
+})
+
+export const ErrorLegacySchema = z.object({ message: z.string().max(400) }).loose()

@@ -25,7 +25,7 @@ export function BotonAgregar({ producto, agotado, ancho = true }: { producto: Pr
           {enCarrito.cantidad}
           <span className="sr-only sm:not-sr-only"> en carrito</span>
         </span>
-        <button type="button" onClick={() => agregar(producto)} disabled={enCarrito.cantidad >= 50} aria-label="Agregar una más" className="grid size-9 place-items-center rounded-full hover:bg-white/15 disabled:opacity-40">
+        <button type="button" onClick={() => agregar(producto)} disabled={enCarrito.cantidad >= Math.min(50, producto.max)} aria-label="Agregar una más" className="grid size-9 place-items-center rounded-full hover:bg-white/15 disabled:opacity-40">
           <Plus aria-hidden="true" className="size-4" />
         </button>
       </div>
@@ -33,7 +33,7 @@ export function BotonAgregar({ producto, agotado, ancho = true }: { producto: Pr
   return (
     <button type="button" onClick={() => agregar(producto)} className={`${base} bg-brand-ink text-brand-cream hover:bg-brand-terracota`}>
       <ShoppingBag aria-hidden="true" className="size-4" />
-      {producto.preventa ? 'Reservar' : 'Agregar al carrito'}
+      Agregar al carrito
     </button>
   )
 }

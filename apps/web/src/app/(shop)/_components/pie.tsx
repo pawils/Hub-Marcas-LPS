@@ -11,7 +11,7 @@ async function Anio() {
 
 export function Pie() {
   return (
-    <footer className="mt-16 border-t border-brand-sand bg-brand-sand/60">
+    <footer className="mt-16 print:hidden border-t border-brand-sand bg-brand-sand/60">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 text-sm sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
         <div>
           <p className="font-serif text-xl text-brand-ink">Artesanitas</p>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { categoria, facetas, filtrarCatalogo, limpiarNombre, LOGO, pagoHoyCents, relacionados, toProductoTienda } from './domain'
+import { categoria, facetas, filtrarCatalogo, limpiarNombre, LOGO, maxCantidad, relacionados, reservaCents, toProductoTienda } from './domain'
 import { parseFiltrosCatalogo, catalogoHref } from './filters'
 import { ProductoPublicoSchema, ProductosPublicosSchema } from './schema'
 
@@ -14,19 +14,28 @@ describe('producto de tienda', () => {
     expect(toProductoTienda(crudo({ precio_oferta: '59.00', etiqueta_promo: 'Navidad' }))).toMatchObject({ precioCents: 5900, precioRegularCents: 6900, etiquetaPromo: 'Navidad' })
     expect(toProductoTienda(crudo({ precio_oferta: '79.00' }))).toMatchObject({ precioCents: 6900, precioRegularCents: null })
   })
-  it('preventa (vender sin stock o política preventa) nunca está agotada; sin stock y sin preventa sí', () => {
-    expect(toProductoTienda(crudo({ stock_actual: 0, vender_sin_stock: true }))).toMatchObject({ preventa: true, agotado: false })
-    expect(toProductoTienda(crudo({ stock_actual: 0, politica_sin_stock: 'preventa' }))).toMatchObject({ preventa: true, agotado: false })
-    expect(toProductoTienda(crudo({ stock_actual: 0 }))).toMatchObject({ preventa: false, agotado: true })
+  it('preventa = se vende sin stock Y el servidor acepta reservarla (es_preventa)', () => {
+    expect(toProductoTienda(crudo({ stock_actual: 0, vender_sin_stock: true, es_preventa: true }))).toMatchObject({ preventa: true, aPedido: false, agotado: false })
+    // Con stock y fuera de la lista de preventa del servidor: se cobra completo (caso Taza Feliz Navidad)
+    expect(toProductoTienda(crudo({ stock_actual: 2, vender_sin_stock: true, politica_sin_stock: 'preventa', es_preventa: false }))).toMatchObject({ preventa: false, agotado: false })
+    // Sin stock, vendible, pero el servidor no acepta reserva: a pedido, pago completo
+    expect(toProductoTienda(crudo({ stock_actual: 0, politica_sin_stock: 'preventa', es_preventa: false }))).toMatchObject({ preventa: false, aPedido: true, agotado: false })
+    expect(toProductoTienda(crudo({ stock_actual: 0 }))).toMatchObject({ preventa: false, aPedido: false, agotado: true })
+  })
+  it('sin es_preventa (legacy antiguo) solo asume preventa si no hay stock', () => {
+    expect(toProductoTienda(crudo({ stock_actual: 3, vender_sin_stock: true })).preventa).toBe(false)
+    expect(toProductoTienda(crudo({ stock_actual: 0, vender_sin_stock: true })).preventa).toBe(true)
   })
   it('no muestra fechas de entrega ya pasadas', () => {
     expect(toProductoTienda(crudo({ fecha_entrega_estimada: '2026-12-16' }), '2026-12-23').fechaEntrega).toBeNull()
     expect(toProductoTienda(crudo({ fecha_entrega_estimada: '2027-01-10' }), '2026-12-23').fechaEntrega).toBe('2027-01-10')
   })
-  it('preventa se reserva con S/ 30 aunque tenga stock (regla del checkout legacy)', () => {
-    expect(pagoHoyCents({ preventa: true, precioCents: 6900 })).toBe(3000)
-    expect(pagoHoyCents({ preventa: true, precioCents: 2500 })).toBe(2500)
-    expect(pagoHoyCents({ preventa: false, precioCents: 6900 })).toBe(6900)
+  it('reserva opcional de S/ 30 y tope de cantidad por stock', () => {
+    expect(reservaCents({ preventa: true, precioCents: 6900 })).toBe(3000)
+    expect(reservaCents({ preventa: true, precioCents: 2500 })).toBe(2500)
+    expect(reservaCents({ preventa: false, precioCents: 6900 })).toBe(6900)
+    expect(maxCantidad({ preventa: false, aPedido: false, stock: 3 })).toBe(3)
+    expect(maxCantidad({ preventa: true, aPedido: false, stock: 0 })).toBe(50)
   })
   it('descarta el logo y rutas externas como foto; usa el logo solo como respaldo', () => {
     const p = toProductoTienda(crudo({ imagenes: [LOGO, '//evil.example/x.jpg', 'https://x/y.jpg'] }))

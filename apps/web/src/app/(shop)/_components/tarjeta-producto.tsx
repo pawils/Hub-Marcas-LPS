@@ -1,6 +1,5 @@
 import Link from 'next/link'
-import { type ProductoTienda } from '@/lib/tienda/domain'
-import { soles } from '@/lib/tienda/marca'
+import { maxCantidad, type ProductoTienda } from '@/lib/tienda/domain'
 import { formatYmd } from '@/lib/pedidos/domain'
 import { BotonAgregar } from './boton-agregar'
 import { Foto } from './foto'
@@ -9,12 +8,8 @@ import { Precio } from './precio'
 export function Disponibilidad({ p }: { p: ProductoTienda }) {
   if (p.agotado) return <span className="text-xs font-medium text-brand-muted">Agotado por ahora</span>
   if (p.preventa)
-    return (
-      <span className="text-xs font-medium text-brand-terracota">
-        Preventa · reserva con {soles(Math.min(3000, p.precioCents))}
-        {p.fechaEntrega ? ` · entrega ${formatYmd(p.fechaEntrega)}` : ' · fecha por confirmar'}
-      </span>
-    )
+    return <span className="text-xs font-medium text-brand-terracota">Preventa · entrega {p.fechaEntrega ? formatYmd(p.fechaEntrega) : 'por confirmar'}</span>
+  if (p.aPedido) return <span className="text-xs font-medium text-brand-terracota">A pedido · te confirmamos la fecha</span>
   return <span className="text-xs font-medium text-brand-teal">{p.stock <= 3 ? `¡Últimas ${p.stock}!` : 'En stock'} · envío inmediato</span>
 }
 
@@ -36,7 +31,7 @@ export function TarjetaProducto({ p, prioridad = false }: { p: ProductoTienda; p
         <Precio cents={p.precioCents} regularCents={p.precioRegularCents} />
         <Disponibilidad p={p} />
         <div className="mt-auto pt-2">
-          <BotonAgregar agotado={p.agotado} producto={{ slug: p.slug, sku: p.sku, nombre: p.nombre, precioCents: p.precioCents, preventa: p.preventa, imagen: p.imagenes[0] }} />
+          <BotonAgregar agotado={p.agotado} producto={{ slug: p.slug, sku: p.sku, nombre: p.nombre, precioCents: p.precioCents, preventa: p.preventa, imagen: p.imagenes[0], max: maxCantidad(p) }} />
         </div>
       </div>
     </article>

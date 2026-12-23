@@ -1,13 +1,14 @@
 'use client'
 
 import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react'
+import Link from 'next/link'
 import { useRef } from 'react'
 import { cambiarCantidad, quitar, totales, useCarrito } from '@/lib/tienda/carrito'
 import { soles } from '@/lib/tienda/marca'
 
 /**
  * Botón del carrito + panel lateral (<dialog> nativo: foco atrapado, Esc cierra).
- * El pago lo hace aún el checkout legacy (/checkout o /pedido), que lee este mismo carrito.
+ * El pago se completa en /checkout (Next), que contrasta el carrito con el catálogo.
  */
 export function CarritoPanel() {
   const items = useCarrito()
@@ -58,7 +59,7 @@ export function CarritoPanel() {
                   </a>
                   <p className="text-sm text-brand-muted">
                     {soles(Math.round(i.precio * 100))}
-                    {i.modalidad === 'reserva' ? ` · reservas con ${soles(Math.round(i.reserva * 100))} c/u` : ''}
+                    {i.modalidad === 'reserva' ? ' · preventa' : ''}
                   </p>
                   <div className="mt-1 flex items-center gap-2">
                     <div className="inline-flex items-center rounded-full border border-brand-beige" role="group" aria-label={`Cantidad de ${i.nombre}`}>
@@ -81,34 +82,19 @@ export function CarritoPanel() {
 
           {items.length ? (
             <footer className="flex flex-col gap-3 border-t border-brand-sand bg-white px-5 py-4 text-sm">
-              {t.mixto ? <p className="text-brand-muted">Tu carrito tiene dos pedidos que se completan por separado:</p> : null}
-              {t.directoCents > 0 ? (
-                <div className="flex flex-col gap-2">
-                  <div className="flex justify-between font-semibold">
-                    <span>{t.mixto ? '1. Entrega inmediata' : 'Total'}</span>
-                    <span className="tabular-nums">{soles(t.directoCents)}</span>
-                  </div>
-                  <a href="/checkout" className="inline-flex h-12 items-center justify-center rounded-full bg-brand-terracota font-semibold text-white hover:bg-brand-ink">
-                    Ir a pagar
-                  </a>
-                </div>
-              ) : null}
-              {t.reservaTotalCents > 0 ? (
-                <div className="flex flex-col gap-2">
-                  <div className="flex justify-between font-semibold">
-                    <span>{t.mixto ? '2. Preventa: reservas hoy' : 'Reservas hoy'}</span>
-                    <span className="tabular-nums">{soles(t.reservaHoyCents)}</span>
-                  </div>
-                  {t.saldoCents > 0 ? <p className="text-xs text-brand-muted">Saldo de {soles(t.saldoCents)} al recibir tus piezas.</p> : null}
-                  <a
-                    href="/pedido"
-                    className={`inline-flex h-12 items-center justify-center rounded-full font-semibold ${t.mixto ? 'border border-brand-ink text-brand-ink hover:bg-brand-sand' : 'bg-brand-terracota text-white hover:bg-brand-ink'}`}
-                  >
-                    Completar mi reserva
-                  </a>
-                </div>
-              ) : null}
+              <div className="flex justify-between text-base font-semibold">
+                <span>Total</span>
+                <span className="tabular-nums">{soles(t.totalCents)}</span>
+              </div>
+              {t.hayPreventa ? <p className="text-xs text-brand-muted">Incluye piezas en preventa: al pagar eliges abonar el 100 % o reservarlas.</p> : null}
               <p className="text-xs text-brand-muted">Recojo gratis en el taller de Trujillo; envíos con Shalom pagados en destino.</p>
+              <Link
+                href="/checkout"
+                onClick={() => dialogo.current?.close()}
+                className="inline-flex h-12 items-center justify-center rounded-full bg-brand-terracota font-semibold text-white hover:bg-brand-ink"
+              >
+                Ir a pagar
+              </Link>
             </footer>
           ) : (
             <div className="p-5">

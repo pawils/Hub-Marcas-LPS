@@ -3,7 +3,7 @@ import { cacheLife, cacheTag } from 'next/cache'
 import { legacyFetch, negocioPath } from '@/lib/legacy/client'
 import { limaYmd } from '@/lib/pedidos/domain'
 import { toProductoTienda, type ProductoTienda } from './domain'
-import { PausadosSchema, ProductosPublicosSchema } from './schema'
+import { CheckoutConfigSchema, PausadosSchema, ProductosPublicosSchema } from './schema'
 
 export const TAG_CATALOGO = 'catalogo'
 
@@ -31,5 +31,18 @@ export async function obtenerCatalogo(): Promise<Catalogo> {
     console.error('[tienda] catálogo no disponible', err instanceof Error ? err.message : err)
     cacheLife('seconds')
     return { ok: false }
+  }
+}
+
+/** ¿Está activo Mercado Pago? (`GET /checkout/config`). Ante error: solo Yape/Plin. */
+export async function obtenerConfigCheckout(): Promise<{ mpHabilitado: boolean }> {
+  'use cache'
+  try {
+    const cfg = await legacyFetch(negocioPath('checkout/config'), { schema: CheckoutConfigSchema })
+    cacheLife('minutes')
+    return { mpHabilitado: cfg.mp_habilitado }
+  } catch {
+    cacheLife('seconds')
+    return { mpHabilitado: false }
   }
 }

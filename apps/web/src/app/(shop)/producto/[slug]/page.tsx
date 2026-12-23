@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { formatYmd } from '@/lib/pedidos/domain'
 import { obtenerCatalogo } from '@/lib/tienda/api'
-import { CATEGORIAS, relacionados, RESERVA_CENTS } from '@/lib/tienda/domain'
+import { CATEGORIAS, maxCantidad, relacionados, RESERVA_CENTS } from '@/lib/tienda/domain'
 import { enlaceWhatsapp, MARCA, soles } from '@/lib/tienda/marca'
 import { BotonAgregar } from '../../_components/boton-agregar'
 import { Precio } from '../../_components/precio'
@@ -69,7 +69,7 @@ export default async function Page({ params }: Props) {
       url: `${MARCA.url}/producto/${p.slug}`,
       priceCurrency: 'PEN',
       price: (p.precioCents / 100).toFixed(2),
-      availability: p.agotado ? 'https://schema.org/OutOfStock' : p.preventa ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock',
+      availability: p.agotado ? 'https://schema.org/OutOfStock' : p.preventa || p.aPedido ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock',
     },
   }
   const detalles = [
@@ -94,14 +94,15 @@ export default async function Page({ params }: Props) {
           <h1 className="font-serif text-3xl leading-tight text-brand-ink md:text-4xl">{p.nombre}</h1>
           <Precio cents={p.precioCents} regularCents={p.precioRegularCents} grande />
           <Disponibilidad p={p} />
-          {p.preventa && !p.agotado ? (
+          {p.preventa ? (
             <p className="rounded-2xl bg-brand-terracota/10 p-4 text-sm text-brand-ink">
-              <strong>Pieza en preventa.</strong> Hoy pagas {soles(Math.min(RESERVA_CENTS, p.precioCents))} por pieza para reservarla y el saldo de {soles(Math.max(0, p.precioCents - RESERVA_CENTS))} al recibirla
-              {p.fechaEntrega ? ` (entrega estimada: ${formatYmd(p.fechaEntrega)})` : ''}.
+              <strong>Pieza en preventa</strong>
+              {p.fechaEntrega ? `, entrega estimada: ${formatYmd(p.fechaEntrega)}` : ', te confirmamos la fecha de entrega'}. Al pagar puedes abonar el 100 % o, si
+              prefieres, reservarla con {soles(Math.min(RESERVA_CENTS, p.precioCents))}.
             </p>
           ) : null}
           <div className="flex flex-col gap-2 sm:max-w-sm">
-            <BotonAgregar agotado={p.agotado} producto={{ slug: p.slug, sku: p.sku, nombre: p.nombre, precioCents: p.precioCents, preventa: p.preventa, imagen: p.imagenes[0] }} />
+            <BotonAgregar agotado={p.agotado} producto={{ slug: p.slug, sku: p.sku, nombre: p.nombre, precioCents: p.precioCents, preventa: p.preventa, imagen: p.imagenes[0], max: maxCantidad(p) }} />
             <a
               href={enlaceWhatsapp(`Hola Artesanitas, tengo una consulta sobre ${p.nombre}${p.sku ? ` (SKU ${p.sku})` : ''}`)}
               target="_blank"

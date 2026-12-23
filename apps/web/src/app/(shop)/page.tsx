@@ -1,4 +1,4 @@
-import { Brush, Gift, Truck, X } from 'lucide-react'
+import { Brush, ShieldCheck, Truck, X } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Suspense } from 'react'
@@ -34,7 +34,7 @@ export default function HomePage({ searchParams }: { searchParams: Promise<Recor
         {[
           { icon: Brush, t: 'Hecho a mano', d: 'Cada pieza se modela y pinta en el taller.' },
           { icon: Truck, t: 'Envíos a todo el Perú', d: 'Shalom (pago en destino) o recojo gratis en Trujillo.' },
-          { icon: Gift, t: 'Preventa con S/ 30', d: 'Reserva tu pieza y paga el saldo al recibirla.' },
+          { icon: ShieldCheck, t: 'Paga seguro', d: 'Yape o Plin al instante; te confirmamos por WhatsApp.' },
         ].map(({ icon: Icon, t, d }) => (
           <li key={t} className="flex items-start gap-3 rounded-2xl bg-white/70 p-4">
             <Icon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-brand-terracota" />
@@ -102,7 +102,7 @@ async function Catalogo({ searchParams }: { searchParams: Promise<Record<string,
         <summary className="cursor-pointer font-semibold text-brand-ink">Disponibilidad</summary>
         <ul className="mt-2 space-y-0.5">
           {opcion({ entrega: 'stock' }, 'En stock · envío inmediato', fx.entrega.get('stock'), f.entrega === 'stock')}
-          {opcion({ entrega: 'preventa' }, 'Preventa · reserva S/ 30', fx.entrega.get('preventa'), f.entrega === 'preventa')}
+          {opcion({ entrega: 'preventa' }, 'Preventa', fx.entrega.get('preventa'), f.entrega === 'preventa')}
         </ul>
       </details>
       <details open>

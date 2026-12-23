@@ -7,7 +7,7 @@ import { CarritoPanel } from './carrito-panel'
 
 export function Encabezado() {
   return (
-    <header className="sticky top-0 z-30 border-b border-brand-sand bg-brand-cream/95 backdrop-blur">
+    <header className="sticky top-0 z-30 print:hidden border-b border-brand-sand bg-brand-cream/95 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:gap-5 sm:px-6">
         <Link href="/" className="flex shrink-0 items-center gap-2" aria-label={`${MARCA.nombre}, inicio`}>
           <Image src={MARCA.logo} alt="" width={40} height={40} className="size-10 rounded-full" priority />
@@ -56,7 +56,7 @@ export function Encabezado() {
               Talleres
             </a>
           </li>
-          <li className="ml-auto hidden text-brand-beige lg:block">Preventa: reserva con S/ 30</li>
+          <li className="ml-auto hidden text-brand-beige lg:block">Recojo gratis en Trujillo</li>
         </ul>
       </nav>
     </header>

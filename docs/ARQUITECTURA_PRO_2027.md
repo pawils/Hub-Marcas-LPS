@@ -81,7 +81,16 @@
     - Filtros por URL (disponibilidad, categoría, colección, precio, búsqueda sin tildes, orden) con conteos por faceta; agotados al final; fotos estáticas optimizadas por `next/image` (AVIF/WebP, solo `/imagenes/**` sin query).
     - Carrito compartido con el legacy (`localStorage artesanitas_cart_v1`, mismo formato): la preventa siempre se reserva con S/ 30; un carrito mixto son **dos pedidos** (`/checkout` cobra la entrega inmediata y deja la preventa; `/pedido` la reserva), como en el legacy. Fechas de entrega ya pasadas se muestran "por confirmar".
     - **Fuga corregida en el legacy** (commit aparte `fix(security)`; publicado en `main` como 169f3aa el 23-dic-2026, verificado en producción): `GET /productos` público devolvía `costo_artesano`, `ubicacion_almacen`, `stock_minimo` y `ultimo_conteo_at`.
-  - [ ] 4.2 Checkout y reserva en Next (Mercado Pago, vouchers) · 4.3 rastreo, landings, inscripción, libro · 4.4 redirects 301, SEO, Meta Pixel
+  - [x] **4.2 Checkout en Next** · `/checkout`, `src/lib/tienda/checkout.ts`
+    - **Decisión del dueño (23-dic-2026): pago al 100 % por defecto.** La reserva de S/ 30 por pieza en preventa queda como opción secundaria (reduce el seguimiento de saldos). La tienda ya no titula "reserva con S/ 30".
+    - **Un checkout = un pedido**, aunque mezcle piezas en stock y en preventa (el legacy ya lo soporta: calcula el adelanto por ítem). Un pedido mixto se entrega junto cuando está lista la preventa (se avisa al cliente).
+    - El carrito guardado se contrasta con el catálogo vigente: precio y modalidad salen del catálogo; se quitan piezas retiradas/agotadas y se ajusta la cantidad al stock, con avisos.
+    - Envío desde el navegador a `POST /pedidos` y `POST /checkout/mercadopago` del legacy (mismo formato), a través del rewrite: el límite antispam por IP y Meta CAPI siguen viendo al cliente real. Yape/Plin con QR + captura obligatoria (JPG/PNG/WEBP/GIF/HEIC ≤ 5 MB); Mercado Pago solo si `checkout/config` lo habilita (hoy no). Retorno de MP (`?codigo&mp=`) muestra la confirmación o el error conservando el carrito.
+    - Datos del cliente recordados en el navegador (`artesanitas_customer_v1`, formato legacy). DNI 8 dígitos, celular peruano (acepta +51), agencia obligatoria para Shalom.
+    - **Legacy aditivo:** regla única `esPreventaServidor()` (la usa el alta de pedidos) publicada como `es_preventa` en `GET /productos`; `PUBLIC_SITE_URL` opcional para las back_urls y el webhook de Mercado Pago cuando Next esté delante (sin la variable, igual que antes).
+    - **Bug del legacy detectado:** la tienda actual muestra "reserva S/ 30" para todo producto con "vender sin stock", pero el servidor solo acepta reserva para su lista de preventa o sin stock. Con *Taza Feliz Navidad* y *Tazas Caspianas* (con stock) el cliente paga S/ 30 y el pedido queda como **pagado al 100 %**. La tienda Next usa `es_preventa` y no tiene este problema; la corrección en producción está pendiente de decisión.
+    - Pendiente para 4.4: evento Purchase del Meta Pixel en el navegador (CAPI del servidor sí se envía).
+  - [ ] 4.3 rastreo, landings (Rapunzel, talleres, cumpleaños), `/pedido`, inscripción, libro · 4.4 redirects 301, SEO, Meta Pixel
 - [ ] **5. Checklist de Railway** (servicio nuevo, `*.railway.internal`, switch final por el usuario)
 - [ ] **6. Backend aditivo y seguridad** (ver documento propio)
 

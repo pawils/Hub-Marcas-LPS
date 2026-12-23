@@ -44,8 +44,13 @@ export interface ProductoTienda {
   precioRegularCents: number | null
   etiquetaPromo: string | null
   stock: number
-  /** Preventa: se reserva con S/ 30 por pieza y se paga el saldo al entregar. */
+  /**
+   * Preventa: se vende sin stock y el servidor acepta reservarla (S/ 30 por pieza).
+   * En el checkout el pago por defecto es el 100 %; la reserva es opcional.
+   */
   preventa: boolean
+  /** Sin stock, se vende igual pero a pago completo (el servidor no acepta reserva). */
+  aPedido: boolean
   agotado: boolean
   fechaEntrega: string | null
   categoria: Categoria
@@ -64,7 +69,11 @@ export function toProductoTienda(p: ProductoPublico, hoyYmd = ''): ProductoTiend
   const precio = toCents(p.precio)
   const oferta = toCents(p.precio_oferta)
   const hayOferta = oferta > 0 && oferta < precio
-  const preventa = p.vender_sin_stock || p.politica_sin_stock === 'preventa'
+  const permiteSinStock = p.vender_sin_stock || p.politica_sin_stock === 'preventa'
+  // `es_preventa` lo calcula el legacy con la MISMA regla con la que acepta reservas al crear
+  // el pedido. Si falta (legacy antiguo), solo se asume preventa sin stock y vendible.
+  const reservable = p.es_preventa ?? (p.vender_sin_stock && p.stock_actual <= 0)
+  const preventa = permiteSinStock && reservable
   const reales = (p.imagenes ?? []).filter((src) => typeof src === 'string' && src.startsWith('/') && !src.startsWith('//') && !src.includes('logo_artesanitas'))
   const nombre = limpiarNombre(p.nombre)
   return {
@@ -78,7 +87,8 @@ export function toProductoTienda(p: ProductoPublico, hoyYmd = ''): ProductoTiend
     etiquetaPromo: hayOferta ? p.etiqueta_promo?.trim() || null : null,
     stock: Math.max(0, p.stock_actual),
     preventa,
-    agotado: p.stock_actual <= 0 && !preventa,
+    aPedido: !preventa && permiteSinStock && p.stock_actual <= 0,
+    agotado: p.stock_actual <= 0 && !permiteSinStock,
     fechaEntrega: ((f) => (f && f >= hoyYmd ? f : null))(dateOnly(p.fecha_entrega_estimada)),
     categoria: categoria(p.slug, nombre, p.descripcion),
     linea: p.linea?.trim() || null,
@@ -90,12 +100,14 @@ export function toProductoTienda(p: ProductoPublico, hoyYmd = ''): ProductoTiend
   }
 }
 
-/**
- * Monto que se paga hoy por una pieza. Igual que el checkout legacy: un producto en
- * preventa SIEMPRE se reserva con S/ 30 (aunque tenga stock); el resto se paga completo.
- */
-export function pagoHoyCents(p: Pick<ProductoTienda, 'preventa' | 'precioCents'>): number {
+/** Adelanto por pieza si el cliente elige reservar una pieza en preventa. */
+export function reservaCents(p: Pick<ProductoTienda, 'preventa' | 'precioCents'>): number {
   return p.preventa ? Math.min(RESERVA_CENTS, p.precioCents) : p.precioCents
+}
+
+/** Cuántas piezas se pueden pedir: sin tope de stock si se vende sin stock. */
+export function maxCantidad(p: Pick<ProductoTienda, 'preventa' | 'aPedido' | 'stock'>): number {
+  return p.preventa || p.aPedido ? 50 : Math.min(50, p.stock)
 }
 
 export type Disponibilidad = 'stock' | 'preventa' | 'agotado'
