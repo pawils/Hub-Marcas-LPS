@@ -1,4 +1,4 @@
-import { ArrowLeft, ExternalLink, History, MessageCircle } from 'lucide-react'
+import { ArrowLeft, ExternalLink, History, MessageCircle, TriangleAlert } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -9,7 +9,7 @@ import { formatFechaHora, formatSoles, formatYmd, toCents, type PedidoView } fro
 import { ENTREGA_INFO, ESTADO_PAGO_INFO, ESTADO_PEDIDO_INFO, VOUCHER_INFO } from '@/lib/pedidos/labels'
 import type { PagoAdicional } from '@/lib/pedidos/schema'
 import { Badge } from '../../../_components/ui'
-import { DespachoForm, EstadoForm, NotasForm, PagoForm } from './_components/acciones'
+import { AbonoForm, DespachoForm, EstadoForm, NotasForm, PagoForm } from './_components/acciones'
 
 export const metadata: Metadata = { title: 'Detalle de pedido' }
 
@@ -48,10 +48,19 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 
           <section className="rounded-md border border-outline-variant bg-surface-lowest p-4">
             <h2 className="mb-3 font-display text-title-sm text-on-surface">Cobranza</h2>
+            {pedido.alertaCobranza ? (
+              <p role="alert" className="mb-3 flex items-start gap-2 rounded bg-warning-container p-3 text-body-sm text-on-warning-container">
+                <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                {pedido.alertaCobranza}
+              </p>
+            ) : null}
             <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
               <Dato label="Productos" value={formatSoles(totales.productosCents)} />
-              <Dato label="Envío" value={formatSoles(totales.envioCents)} />
-              <Dato label="Total" value={formatSoles(totales.totalCents)} strong />
+              <Dato
+                label="Flete"
+                value={totales.flete === 'gratis' ? 'Recojo gratis' : totales.flete === 'destino' ? 'Pago en destino' : `Cobrado ${formatSoles(totales.envioCobradoCents)}`}
+              />
+              <Dato label="Total a cobrar" value={formatSoles(totales.totalCents)} strong />
               <Dato label="Pagado" value={formatSoles(totales.pagadoCents)} />
               <Dato label="Saldo" value={formatSoles(totales.saldoCents)} strong warn={totales.saldoCents > 0} />
             </dl>
@@ -60,7 +69,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             <ul className="divide-y divide-outline-variant rounded border border-outline-variant">
               <li className="flex flex-wrap items-center justify-between gap-2 p-3 text-body-sm">
                 <div>
-                  <p className="text-on-surface">Pago inicial</p>
+                  <p className="text-on-surface">Pago inicial (checkout) · {formatSoles(totales.reservaCents)}</p>
                   <p className="text-on-surface-variant">
                     {pedido.voucher.entidad ?? 'Entidad no detectada'}
                     {pedido.voucher.operacion ? ` · Op. ${pedido.voucher.operacion}` : ''}
@@ -127,6 +136,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           <EstadoForm key={pedido.estado} id={pedido.id} estado={pedido.estado} />
           {pedido.entrega.tipo === 'provincia' && pedido.estado !== 'cancelado' ? (
             <DespachoForm key={`${pedido.entrega.empresa}|${pedido.entrega.guia}`} id={pedido.id} empresa={pedido.entrega.empresa} guia={pedido.entrega.guia} />
+          ) : null}
+          {pedido.estado !== 'cancelado' ? (
+            <AbonoForm key={`abono-${pagos.length}-${totales.pagadoCents}`} id={pedido.id} siguiente={Math.min(10, pagos.reduce((n, p) => Math.max(n, p.numero_pago), 1) + 1)} saldo={totales.saldoCents / 100} />
           ) : null}
           <PagoForm key={`${pedido.estadoPago}|${totales.pagadoCents}`} id={pedido.id} estadoPago={pedido.estadoPago} pagado={totales.pagadoCents / 100} total={totales.totalCents / 100} />
           <NotasForm key={pedido.notas ?? ''} id={pedido.id} notas={pedido.notas} />

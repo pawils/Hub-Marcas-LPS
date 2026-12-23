@@ -6,7 +6,7 @@ import { z } from 'zod'
 import { requireAuth } from '@/lib/auth/dal'
 import { LegacyApiError } from '@/lib/legacy/client'
 import { erpFetch } from './api'
-import { ESTADOS_PAGO, ESTADOS_PEDIDO, PedidoActualizadoSchema } from './schema'
+import { ESTADOS_PAGO, ESTADOS_PEDIDO, METODOS_PAGO, PedidoActualizadoSchema } from './schema'
 
 /**
  * Escrituras del módulo Pedidos. Reglas comunes:
@@ -147,4 +147,60 @@ export async function guardarNotas(_prev: ActionState, formData: FormData): Prom
   }
   refresh()
   return { ok: true, message: 'Notas guardadas.', at: Date.now() }
+}
+
+// ── Abonos (2° pago, 3° pago final…) ────────────────────────────────────────
+
+const TIPOS_COMPROBANTE = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/heic', 'image/heif'])
+const MAX_COMPROBANTE = 5 * 1024 * 1024 // límite del legacy
+
+const AbonoInput = z.object({
+  id: PedidoId,
+  numero_pago: z.coerce.number().int().min(2).max(10),
+  monto: z.coerce.number().positive('Ingresa el monto del abono.').max(100_000, 'Monto fuera de rango.'),
+  metodo_pago: z.enum(METODOS_PAGO),
+  nota: z.string().trim().max(300, 'Máximo 300 caracteres.').optional().default(''),
+})
+
+const AbonoResponse = z.object({ success: z.literal(true), pago: z.object({ id: z.number() }).loose() }).loose()
+
+/**
+ * Registra un abono con `POST /pedidos/:id/pagos` del legacy, que lo guarda en
+ * el historial de pagos y lo SUMA al pagado (y marca "completo" al llegar al
+ * total). Es la forma correcta de registrar pagos hechos por WhatsApp.
+ */
+export async function registrarAbono(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const auth = await requireAuth()
+  const input = AbonoInput.safeParse({
+    id: formData.get('id'),
+    numero_pago: formData.get('numero_pago'),
+    monto: formData.get('monto'),
+    metodo_pago: formData.get('metodo_pago'),
+    nota: formData.get('nota') ?? '',
+  })
+  if (!input.success) return { ok: false, message: input.error.issues[0]?.message ?? 'Datos inválidos.', at: Date.now() }
+
+  const archivo = formData.get('comprobante')
+  const file = archivo instanceof File && archivo.size > 0 ? archivo : null
+  if (file && !TIPOS_COMPROBANTE.has(file.type)) return { ok: false, message: 'El comprobante debe ser una imagen (JPG, PNG, WEBP o HEIC).', at: Date.now() }
+  if (file && file.size > MAX_COMPROBANTE) return { ok: false, message: 'El comprobante supera los 5 MB.', at: Date.now() }
+
+  const { id, numero_pago, monto, metodo_pago, nota } = input.data
+  const fd = new FormData()
+  fd.set('numero_pago', String(numero_pago))
+  fd.set('etiqueta', numero_pago === 2 ? '2° Pago (Abono)' : `${numero_pago}° Pago`)
+  fd.set('monto', (Math.round(monto * 100) / 100).toFixed(2))
+  fd.set('metodo_pago', metodo_pago)
+  fd.set('nota', nota)
+  fd.set('sumar_al_total', 'true')
+  // Nombre genérico: no se reenvía el nombre del archivo del usuario.
+  if (file) fd.set('comprobante', file, `comprobante.${file.type.split('/')[1]}`)
+
+  try {
+    await erpFetch(auth, `pedidos/${id}/pagos`, { method: 'POST', formData: fd, schema: AbonoResponse })
+  } catch (err) {
+    return fail(err, 'No se pudo registrar el abono.')
+  }
+  refresh()
+  return { ok: true, message: `Abono de S/ ${monto.toFixed(2)} registrado.`, at: Date.now() }
 }

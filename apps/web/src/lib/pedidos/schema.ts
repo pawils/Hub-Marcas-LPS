@@ -26,6 +26,8 @@ export type EstadoPago = (typeof ESTADOS_PAGO)[number]
 export const VERIFICACIONES_VOUCHER = ['pendiente', 'verificado', 'monto_difiere', 'duplicado'] as const
 export type VerificacionVoucher = (typeof VERIFICACIONES_VOUCHER)[number]
 
+export const METODOS_PAGO = ['Yape / Plin', 'Transferencia', 'Efectivo', 'Tarjeta / pasarela'] as const
+
 export const TIPOS_ENTREGA = ['recojo_local', 'provincia'] as const
 export type TipoEntrega = (typeof TIPOS_ENTREGA)[number]
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  alertaCobranza,
   buildCatalogIndex,
   calcularTotales,
   coincideBusqueda,
@@ -69,18 +70,47 @@ describe('dinero', () => {
     expect(toCents('abc')).toBe(0)
   })
 
-  it('el saldo incluye el envío (el legacy lo omitía)', () => {
-    expect(calcularTotales(pedido())).toEqual({
+  it('el flete de provincia es pago en destino: el saldo es solo productos − pagado', () => {
+    // Pedido antiguo con S/ 10 de envío registrado pero no cobrado (reserva S/ 30).
+    expect(calcularTotales(pedido())).toMatchObject({
       productosCents: 6500,
-      envioCents: 1000,
-      totalCents: 7500,
+      totalCents: 6500,
       pagadoCents: 3000,
-      saldoCents: 4500,
+      saldoCents: 3500,
+      flete: 'destino',
+      envioCobradoCents: 0,
     })
+  })
+
+  it('reconoce el envío que sí se cobró (checkout del 15 al 17-dic)', () => {
+    const t = calcularTotales(pedido({ producto_precio: '128.00', monto_reserva: '138.00', monto_pagado: '138.00', estado_pago: 'completo' }))
+    expect(t).toMatchObject({ saldoCents: 0, flete: 'cobrado', envioCobradoCents: 1000 })
+  })
+
+  it('el recojo en taller es gratis', () => {
+    expect(calcularTotales(pedido({ tipo_entrega: 'recojo_local', costo_envio: '0.00' })).flete).toBe('gratis')
   })
 
   it('un pedido cancelado no tiene saldo por cobrar', () => {
     expect(calcularTotales(pedido({ estado_pedido: 'cancelado' })).saldoCents).toBe(0)
+  })
+})
+
+describe('alertas de cobranza', () => {
+  it('detecta el caso DAP-1226-0108: pagado S/ 0 con reserva de S/ 60', () => {
+    const p = pedido({ producto_precio: '139.80', monto_reserva: '60.00', monto_pagado: '0.00', estado_pago: 'parcial' })
+    expect(alertaCobranza(p, calcularTotales(p))).toMatch(/menor que el pago inicial/)
+  })
+
+  it('no alerta en un pedido sano ni en uno cancelado', () => {
+    expect(alertaCobranza(pedido(), calcularTotales(pedido()))).toBeNull()
+    const c = pedido({ monto_pagado: '0.00', estado_pedido: 'cancelado' })
+    expect(alertaCobranza(c, calcularTotales(c))).toBeNull()
+  })
+
+  it('pagado 100% con saldo pendiente', () => {
+    const p = pedido({ estado_pago: 'completo' })
+    expect(alertaCobranza(p, calcularTotales(p))).toMatch(/saldo/)
   })
 })
 
@@ -156,7 +186,7 @@ describe('búsqueda y filtros', () => {
 
   it('resume ventas, cobrado y por cobrar sin contar cancelados', () => {
     const cancelado = toPedidoView(pedido({ id: 3, estado_pedido: 'cancelado' }), index)
-    expect(resumir([view, cancelado])).toMatchObject({ pedidos: 1, ventasCents: 7500, cobradoCents: 3000, porCobrarCents: 4500 })
+    expect(resumir([view, cancelado])).toMatchObject({ pedidos: 1, ventasCents: 6500, cobradoCents: 3000, porCobrarCents: 3500 })
   })
 })
 

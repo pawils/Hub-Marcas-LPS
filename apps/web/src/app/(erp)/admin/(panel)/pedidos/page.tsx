@@ -47,6 +47,7 @@ async function Resultados({ filtros }: { filtros: Filtros }) {
     total: formatSoles(p.totales.totalCents),
     pagado: formatSoles(p.totales.pagadoCents),
     saldo: p.totales.saldoCents > 0 ? formatSoles(p.totales.saldoCents) : null,
+    alertaCobranza: p.alertaCobranza,
     estado: p.estado,
     estadoPago: p.estadoPago,
     voucher: p.voucher.estado,
@@ -66,9 +67,14 @@ async function Resultados({ filtros }: { filtros: Filtros }) {
     <div className="flex flex-col gap-4">
       <section aria-label="Resumen" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Pedidos" value={String(resumen.pedidos)} hint="Sin cancelados, según filtros" />
-        <StatCard label="Ventas" value={formatSoles(resumen.ventasCents)} hint="Productos + envío" tone="primary" />
-        <StatCard label="Por cobrar" value={formatSoles(resumen.porCobrarCents)} hint={`${resumen.conSaldo} con saldo · incluye envío`} tone={resumen.porCobrarCents > 0 ? 'warning' : 'success'} />
-        <StatCard label="Alertas de voucher" value={String(resumen.alertasVoucher)} hint="Duplicado o monto distinto" tone={resumen.alertasVoucher > 0 ? 'error' : 'neutral'} />
+        <StatCard label="Ventas" value={formatSoles(resumen.ventasCents)} hint="Productos (flete en destino)" tone="primary" />
+        <StatCard label="Por cobrar" value={formatSoles(resumen.porCobrarCents)} hint={`${resumen.conSaldo} con saldo pendiente`} tone={resumen.porCobrarCents > 0 ? 'warning' : 'success'} />
+        <StatCard
+          label="Alertas"
+          value={String(resumen.alertasVoucher + resumen.alertasCobranza)}
+          hint={`${resumen.alertasVoucher} de voucher · ${resumen.alertasCobranza} de cobranza`}
+          tone={resumen.alertasVoucher + resumen.alertasCobranza > 0 ? 'error' : 'neutral'}
+        />
       </section>
 
       {/* La tabla se mantiene montada aunque quede vacía, para no perder el mensaje de la acción en lote. */}

@@ -2,9 +2,9 @@
 
 import { LoaderCircle } from 'lucide-react'
 import { startTransition, useActionState, useState, type FormEvent } from 'react'
-import { actualizarPago, cambiarEstado, guardarNotas, registrarDespacho, type ActionState } from '@/lib/pedidos/actions'
+import { actualizarPago, cambiarEstado, guardarNotas, registrarAbono, registrarDespacho, type ActionState } from '@/lib/pedidos/actions'
 import { ESTADO_PAGO_INFO, ESTADO_PEDIDO_INFO } from '@/lib/pedidos/labels'
-import { ESTADOS_PAGO, ESTADOS_PEDIDO, type EstadoPago, type EstadoPedido } from '@/lib/pedidos/schema'
+import { ESTADOS_PAGO, ESTADOS_PEDIDO, METODOS_PAGO, type EstadoPago, type EstadoPedido } from '@/lib/pedidos/schema'
 
 const initial: ActionState = {}
 const inputCls = 'h-9 w-full rounded border border-outline-variant bg-surface-lowest px-2 text-body-md text-on-surface focus:border-primary'
@@ -110,8 +110,12 @@ export function PagoForm({ id, estadoPago, pagado, total }: { id: number; estado
   const [estado, setEstado] = useState<EstadoPago>(estadoPago)
   const [monto, setMonto] = useState(pagado.toFixed(2))
   return (
-    <Card title="Registrar pago">
-      <form onSubmit={submitSinReset(action)} className="flex flex-col gap-3">
+    <details className="group rounded-md border border-outline-variant bg-surface-lowest p-4">
+      <summary className="cursor-pointer font-display text-title-sm text-on-surface">Ajuste manual del pagado</summary>
+      <p className="mt-2 text-body-sm text-on-surface-variant">
+        Solo para corregir errores. Para pagos nuevos usa “Registrar abono”, que deja historial y comprobante.
+      </p>
+      <form onSubmit={submitSinReset(action)} className="mt-3 flex flex-col gap-3">
         <input type="hidden" name="id" value={id} />
         <label className={labelCls}>
           Estado de pago
@@ -148,11 +152,11 @@ export function PagoForm({ id, estadoPago, pagado, total }: { id: number; estado
             className={`${inputCls} tabular-nums`}
           />
         </label>
-        <p className="text-body-sm text-on-surface-variant">Total del pedido con envío: S/ {total.toFixed(2)}</p>
-        <Submit pending={pending}>Guardar pago</Submit>
+        <p className="text-body-sm text-on-surface-variant">Total de productos: S/ {total.toFixed(2)} (el flete se paga en destino).</p>
+        <Submit pending={pending}>Guardar ajuste</Submit>
         <Feedback state={state} />
       </form>
-    </Card>
+    </details>
   )
 }
 
@@ -171,6 +175,69 @@ export function NotasForm({ id, notas }: { id: number; notas: string | null }) {
           className="w-full rounded border border-outline-variant bg-surface-lowest p-2 text-body-md text-on-surface focus:border-primary"
         />
         <Submit pending={pending}>Guardar notas</Submit>
+        <Feedback state={state} />
+      </form>
+    </Card>
+  )
+}
+
+export function AbonoForm({ id, siguiente, saldo }: { id: number; siguiente: number; saldo: number }) {
+  const [state, action, pending] = useActionState(registrarAbono, initial)
+  return (
+    <Card title="Registrar abono">
+      <form onSubmit={submitSinReset(action)} className="flex flex-col gap-3">
+        <input type="hidden" name="id" value={id} />
+        <div className="grid grid-cols-2 gap-3">
+          <label className={labelCls}>
+            N.° de pago
+            <select name="numero_pago" defaultValue={siguiente} className={inputCls}>
+              {Array.from({ length: 9 }, (_, i) => i + 2).map((n) => (
+                <option key={n} value={n}>
+                  {n}° pago
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className={labelCls}>
+            Monto (S/)
+            <input
+              name="monto"
+              type="number"
+              inputMode="decimal"
+              min="0.01"
+              max="100000"
+              step="0.01"
+              required
+              defaultValue={saldo > 0 ? saldo.toFixed(2) : ''}
+              className={`${inputCls} tabular-nums`}
+            />
+          </label>
+        </div>
+        <label className={labelCls}>
+          Método
+          <select name="metodo_pago" defaultValue={METODOS_PAGO[0]} className={inputCls}>
+            {METODOS_PAGO.map((m) => (
+              <option key={m} value={m}>
+                {m}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className={labelCls}>
+          Nota (opcional)
+          <input name="nota" maxLength={300} placeholder="Ej.: pago coordinado por WhatsApp" className={inputCls} />
+        </label>
+        <label className={labelCls}>
+          Comprobante (opcional, imagen hasta 5 MB)
+          <input
+            name="comprobante"
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif"
+            className="text-body-sm text-on-surface-variant file:mr-3 file:rounded file:border-0 file:bg-surface-container file:px-3 file:py-1.5 file:text-label-lg file:text-on-surface"
+          />
+        </label>
+        <Submit pending={pending}>Registrar abono</Submit>
+        <p className="text-body-sm text-on-surface-variant">Se suma al pagado; al cubrir el total el pago pasa a “Pagado 100%”.</p>
         <Feedback state={state} />
       </form>
     </Card>

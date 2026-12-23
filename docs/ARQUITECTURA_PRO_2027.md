@@ -23,13 +23,15 @@
 - [ ] **3. ERP:** layout → Pedidos & Reservas (+ venta asistida y link de pago) → Inventario & WMS → Catálogo PIM → Entorno General → BI → Talleres → Inscripciones → Reclamaciones
   - [x] **3.1 Pedidos & Reservas (lectura y gestión)** · `src/lib/pedidos/*`, `/admin/pedidos`, `/admin/pedidos/[id]`
     - Nombre **actual** del producto por SKU → slug (56/56 líneas resueltas en la copia; 35 tenían nombre antiguo). El nombre vendido se conserva y se muestra como "Vendido como…"; la BD no se reescribe.
-    - Dinero en céntimos. **Total = productos + envío; saldo = total − pagado.** ⚠️ El legacy calcula `saldo = producto_precio − monto_pagado` (sin envío): en la copia oculta S/ 320 por cobrar en 32 pedidos a provincia. **Pendiente confirmar con la dueña** si el envío se cobra en el saldo.
+    - Dinero en céntimos. **Flete: recojo en taller gratis; Shalom/courier = pago en destino** (lo paga el cliente al courier; confirmado por la dueña el 23-dic, ~95-98% de los casos). Total a cobrar = productos; saldo = productos − pagado (igual que el legacy). Entre el 15 y 17-dic el checkout cobró S/ 10 en 4 pedidos: se muestra como "envío cobrado".
     - Columnas `fecha_*` son DATE: se muestran como fecha pura (convertirlas a hora Lima restaba un día con el legacy en UTC).
     - Filtros en la URL (vista, estado, pago, entrega, voucher, con saldo, orden, búsqueda sin tildes por código/cliente/teléfono/producto actual o vendido/SKU/guía), KPIs, paginación de 25.
     - Acciones vía `PATCH /pedidos/:id` legacy (sin modificarlo): cambio de estado en lote (máx. 50, sin cancelación), estado con confirmación para cancelar, despacho (courier + guía), pago acumulado, notas.
     - Comprobantes servidos por el BFF (`/admin/pedidos/[id]/comprobante`): sesión obligatoria, lista blanca de tipos, `no-store`, CSP `sandbox`.
     - Probado contra `artesanitas_test` (lectura, búsqueda por nombre antiguo, despacho, lote, bloqueo de cancelación) y restaurado el pedido de prueba.
-    - Calidad de datos detectada: `DAP-1226-0108` figura "parcial" con S/ 0 pagado (reserva declarada S/ 60) y fecha de entrega con estado "reservado".
+    - Abonos (2°, 3° pago…) con comprobante opcional vía `POST /pedidos/:id/pagos` (suma al pagado y pasa a "Pagado 100%" al completar). El ajuste manual del pagado queda como corrección secundaria. Alertas de cobranza: pagado menor al pago inicial del checkout, "100%" con saldo, "pendiente" con pagos.
+    - Caso `DAP-1226-0108` (producción, por corregir con la dueña): pagó 60 + 70 + 9.80 = 139.80. En BD figura pagado S/ 0 y el 2° pago se registró con captura pero monto S/ 0 (el legacy lo permite si hay archivo). Corrección: ajuste del pagado a S/ 130 + abono 3° de S/ 9.80. Validado en la BD de prueba.
+    - Bugs del legacy anotados para la etapa 6: elegir "pendiente" pone el pagado en 0; un abono con archivo puede guardarse con S/ 0; borrar un abono no lo resta del pagado.
     - Deuda para etapa 6: endpoint v2 con paginación SQL y detalle por id (hoy el legacy devuelve todo), fecha real de despacho editable, venta asistida + link de pago.
 - [ ] **4. Tienda:** catálogo, producto, colecciones, carrito (100% / reserva S/ 30), rastreo, talleres, cumpleaños, inscripciones
 - [ ] **5. Checklist de Railway** (servicio nuevo, `*.railway.internal`, switch final por el usuario)

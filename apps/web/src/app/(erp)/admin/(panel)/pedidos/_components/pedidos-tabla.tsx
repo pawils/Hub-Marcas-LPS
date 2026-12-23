@@ -19,6 +19,7 @@ export interface PedidoRow {
   total: string
   pagado: string
   saldo: string | null
+  alertaCobranza: string | null
   estado: EstadoPedido
   estadoPago: EstadoPago
   voucher: VerificacionVoucher
@@ -143,6 +144,7 @@ export function PedidosTabla({ rows, children }: { rows: PedidoRow[]; children?:
                     <div className="flex flex-col items-start gap-1">
                       <Badge tone={ESTADO_PAGO_INFO[r.estadoPago].tone}>{ESTADO_PAGO_INFO[r.estadoPago].label}</Badge>
                       {r.voucher !== 'verificado' ? <Badge tone={VOUCHER_INFO[r.voucher].tone}>{VOUCHER_INFO[r.voucher].label}</Badge> : null}
+                      {r.alertaCobranza ? <Badge tone="error" title={r.alertaCobranza}>Revisar cobro</Badge> : null}
                     </div>
                   </td>
                   <td className="px-3 py-2 align-top">

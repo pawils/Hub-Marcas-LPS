@@ -16,8 +16,11 @@ import type {
  * - Nombre del producto: se muestra el nombre ACTUAL del catálogo (por SKU y,
  *   si no hay, por slug). El nombre con el que se vendió se conserva como dato
  *   histórico (`nombreOriginal`) y nunca se reescribe en la BD.
- * - Total = productos + envío; saldo = total − pagado. (El legacy calcula el
- *   saldo sin envío; ver docs/ARQUITECTURA_PRO_2027.md.)
+ * - Flete: recojo en taller es gratis; envío por Shalom/courier es PAGO EN
+ *   DESTINO (el cliente paga al courier, Artesanitas no lo cobra; confirmado
+ *   por la dueña el 23-dic-2026). Por eso el total a cobrar es solo productos
+ *   y saldo = productos − pagado. Entre el 15 y 17-dic el checkout cobró S/ 10
+ *   en algunos pedidos: ese monto se muestra como "envío cobrado".
  */
 
 export const ESTADOS_ARCHIVADOS: ReadonlySet<EstadoPedido> = new Set(['enviado', 'entregado', 'post_venta', 'cancelado'])
@@ -160,21 +163,55 @@ export function resolverLineas(pedido: PedidoLegacy, catalog: CatalogIndex): Lin
 
 // ── Totales ─────────────────────────────────────────────────────────────────
 
+export type Flete = 'gratis' | 'destino' | 'cobrado'
+
 export interface Totales {
   productosCents: number
-  envioCents: number
+  /** Total a cobrar por Artesanitas = productos (el flete se paga en destino). */
   totalCents: number
   pagadoCents: number
   saldoCents: number
+  /** Pago inicial declarado en el checkout (reserva o pago total). */
+  reservaCents: number
+  flete: Flete
+  /** Solo si `flete === 'cobrado'`: envío que el cliente pagó a Artesanitas. */
+  envioCobradoCents: number
 }
 
 export function calcularTotales(pedido: PedidoLegacy): Totales {
   const productosCents = toCents(pedido.producto_precio)
-  const envioCents = toCents(pedido.costo_envio)
-  const totalCents = productosCents + envioCents
+  const envioRegistradoCents = toCents(pedido.costo_envio)
   const pagadoCents = toCents(pedido.monto_pagado)
-  const saldoCents = pedido.estado_pedido === 'cancelado' ? 0 : Math.max(0, totalCents - pagadoCents)
-  return { productosCents, envioCents, totalCents, pagadoCents, saldoCents }
+  const excedente = Math.max(0, pagadoCents - productosCents)
+  // Pedidos antiguos con flete cobrado: el cliente pagó productos + envío a Artesanitas.
+  const envioCobradoCents = pedido.tipo_entrega === 'provincia' ? Math.min(envioRegistradoCents, excedente) : 0
+  const flete: Flete = pedido.tipo_entrega === 'recojo_local' ? 'gratis' : envioCobradoCents > 0 ? 'cobrado' : 'destino'
+  const saldoCents = pedido.estado_pedido === 'cancelado' ? 0 : Math.max(0, productosCents - pagadoCents)
+  return {
+    productosCents,
+    totalCents: productosCents,
+    pagadoCents,
+    saldoCents,
+    reservaCents: toCents(pedido.monto_reserva),
+    flete,
+    envioCobradoCents,
+  }
+}
+
+/**
+ * Inconsistencias de cobranza que el administrador debe revisar.
+ * Caso real: DAP-1226-0108 quedó con S/ 0 pagado aunque pagó S/ 60 al reservar
+ * (el ERP antiguo pone el pagado en 0 al elegir "pendiente").
+ */
+export function alertaCobranza(pedido: PedidoLegacy, t: Totales): string | null {
+  if (pedido.estado_pedido === 'cancelado') return null
+  const reservaSinEnvio = Math.min(t.reservaCents, t.productosCents + t.envioCobradoCents)
+  if (t.pagadoCents < reservaSinEnvio) {
+    return `El pagado (${formatSoles(t.pagadoCents)}) es menor que el pago inicial del checkout (${formatSoles(reservaSinEnvio)}). Verifica los comprobantes y corrige el monto.`
+  }
+  if (pedido.estado_pago === 'completo' && t.saldoCents > 0) return 'Marcado como pagado 100% pero tiene saldo. Revisa los abonos.'
+  if (pedido.estado_pago === 'pendiente' && t.pagadoCents > 0) return 'Figura como pago pendiente pero tiene montos pagados.'
+  return null
 }
 
 // ── Vista serializable para la interfaz ─────────────────────────────────────
@@ -197,6 +234,7 @@ export interface PedidoView {
   lineas: LineaPedido[]
   unidades: number
   totales: Totales
+  alertaCobranza: string | null
   archivado: boolean
   conNombresActualizados: boolean
   notas: string | null
@@ -205,6 +243,7 @@ export interface PedidoView {
 
 export function toPedidoView(pedido: PedidoLegacy, catalog: CatalogIndex): PedidoView {
   const lineas = resolverLineas(pedido, catalog)
+  const totales = calcularTotales(pedido)
   return {
     id: pedido.id,
     codigo: pedido.codigo_pedido ?? `#${pedido.id}`,
@@ -234,7 +273,8 @@ export function toPedidoView(pedido: PedidoLegacy, catalog: CatalogIndex): Pedid
     pagosAdicionales: pedido.pagos_adicionales_count,
     lineas,
     unidades: lineas.reduce((n, l) => n + l.cantidad, 0),
-    totales: calcularTotales(pedido),
+    totales,
+    alertaCobranza: alertaCobranza(pedido, totales),
     archivado: ESTADOS_ARCHIVADOS.has(pedido.estado_pedido),
     conNombresActualizados: lineas.some((l) => l.nombreOriginal !== null),
     notas: pedido.notas,
@@ -315,10 +355,11 @@ export interface ResumenPedidos {
   porCobrarCents: number
   conSaldo: number
   alertasVoucher: number
+  alertasCobranza: number
 }
 
 export function resumir(pedidos: readonly PedidoView[]): ResumenPedidos {
-  const r: ResumenPedidos = { pedidos: 0, ventasCents: 0, cobradoCents: 0, porCobrarCents: 0, conSaldo: 0, alertasVoucher: 0 }
+  const r: ResumenPedidos = { pedidos: 0, ventasCents: 0, cobradoCents: 0, porCobrarCents: 0, conSaldo: 0, alertasVoucher: 0, alertasCobranza: 0 }
   for (const p of pedidos) {
     if (p.estado === 'cancelado') continue
     r.pedidos++
@@ -327,6 +368,7 @@ export function resumir(pedidos: readonly PedidoView[]): ResumenPedidos {
     r.porCobrarCents += p.totales.saldoCents
     if (p.totales.saldoCents > 0) r.conSaldo++
     if (p.voucher.estado === 'duplicado' || p.voucher.estado === 'monto_difiere') r.alertasVoucher++
+    if (p.alertaCobranza) r.alertasCobranza++
   }
   return r
 }

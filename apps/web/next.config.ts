@@ -35,6 +35,12 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  experimental: {
+    serverActions: {
+      // Comprobantes de pago de hasta 5 MB (límite del legacy) + margen del multipart.
+      bodySizeLimit: '6mb',
+    },
+  },
   partialPrefetching: true,
   poweredByHeader: false,
   turbopack: {
