@@ -18,11 +18,16 @@ type Props = { params: Promise<{ slug: string }> }
 export async function generateStaticParams() {
   const c = await obtenerCatalogo()
   const slugs = c.ok ? c.productos.map((p) => ({ slug: p.slug })) : []
-  // Cache Components exige al menos uno; si el legacy no respondió en el build, un marcador (→ 404).
-  return slugs.length ? slugs : [{ slug: '__sin-catalogo__' }]
+  // Cache Components exige al menos uno; si el legacy no respondió en el build (en Railway la red
+  // privada no existe durante el build), un marcador que responde 404 sin consultar el catálogo.
+  // Las fichas reales se generan en su primera visita.
+  return slugs.length ? slugs : [{ slug: SIN_CATALOGO }]
 }
 
+const SIN_CATALOGO = '__sin-catalogo__'
+
 async function buscar(slug: string) {
+  if (slug === SIN_CATALOGO) return { producto: null, todos: [] }
   const c = await obtenerCatalogo()
   return c.ok ? { producto: c.productos.find((p) => p.slug === slug.toLowerCase()) ?? null, todos: c.productos } : null
 }

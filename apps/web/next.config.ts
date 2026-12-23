@@ -42,6 +42,10 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   cacheComponents: true,
   experimental: {
+    // Reenvíos al legacy (rewrites): 60 s en vez de 30 s. Crear un pedido espera el análisis
+    // IA del comprobante (el legacy lo corta a los 15 s); cortar antes haría que el cliente vea
+    // un error con el pedido ya creado y reintente.
+    proxyTimeout: 60_000,
     serverActions: {
       // Comprobantes de pago de hasta 5 MB (límite del legacy) + margen del multipart.
       bodySizeLimit: '6mb',
