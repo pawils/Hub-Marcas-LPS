@@ -36,14 +36,14 @@ cliente → artesanitas.lospilares.pe → servicio `tienda` (Next, apps/web)
 ## Pasos
 
 ### A. Antes (sin impacto para clientes)
-1. [ ] **Aprobar y publicar en `main`** el commit legacy 0762944. Verificar `/health` y una compra de prueba normal en la tienda actual.
+1. [x] **Publicado en `main`** como 310a721 (23-dic-2026). `web` desplegado: `/health` 200, escucha en `::` (puertos 8080 de Railway y 3000) sin caer a IPv4.
 2. [ ] En `web` → Variables: `PUBLIC_SITE_URL=https://artesanitas.lospilares.pe` (hoy no cambia nada: es el mismo dominio).
 3. [ ] Bajar el TTL del registro DNS de `artesanitas` (en el proveedor DNS de lospilares.pe) a 300 s, al menos un día antes del cambio.
 
 ### B. Crear el servicio `tienda` (sin dominio propio todavía)
-1. [ ] New → GitHub Repo `pawils/Hub-Marcas-LPS`, rama **`pro-2027`** (pasa a `main` al cerrar la etapa).
-2. [ ] Settings → Source → **Root Directory `/apps/web`**; Config file `/apps/web/railway.json`. Región igual que `web` (us-west2).
-3. [ ] Variables:
+1. [x] New → GitHub Repo `pawils/Hub-Marcas-LPS`, rama **`pro-2027`** (pasa a `main` al cerrar la etapa).
+2. [x] Root Directory `/apps/web`, región us-west2. Build/arranque/healthcheck/watch fijados directamente en el servicio (iguales a `apps/web/railway.json`; la ruta del archivo no se pudo fijar por API y no hace falta).
+3. [x] Variables (`NEXT_PUBLIC_GA_ID` pendiente):
    | Variable | Valor |
    |---|---|
    | `LEGACY_API_URL` | `http://${{web.RAILWAY_PRIVATE_DOMAIN}}:3000` |
@@ -51,8 +51,10 @@ cliente → artesanitas.lospilares.pe → servicio `tienda` (Next, apps/web)
    | `NEGOCIO_SLUG` | `artesanitas` |
    | `NEXT_PUBLIC_META_PIXEL_ID` | `851775257895823` |
    | `NEXT_PUBLIC_GA_ID` | `G-…` cuando exista la propiedad GA4 (si se agrega después, **redeploy**: es de build) |
-4. [ ] Networking → **Generate Domain** (`*.up.railway.app`) solo para probar. Ahí el píxel y GA no se cargan (solo en el dominio real).
-5. [ ] El deploy debe quedar *Active* con healthcheck `/healthz` en verde.
+4. [x] Networking → **Generate Domain** → `https://tienda-production-f94d9f37.up.railway.app` (`*.up.railway.app`) solo para probar. Ahí el píxel y GA no se cargan (solo en el dominio real).
+5. [x] Primer deploy `SUCCESS` con healthcheck `/healthz`.
+
+Comprobado el 23-dic-2026 en el dominio temporal (solo lectura): catálogo real (59 productos), ficha, Rapunzel, talleres, inscripción, checkout, seguimiento, libro, `/registros`, `/taller-artesano`, `/admin/login`, API, imágenes, `sw.js`, robots, sitemap (57 URLs), 301; sin errores de consola, fotos sin fallos, carrito funciona, píxel/GA en modo prueba. Latencia: igual que el legacy en su propio `*.up.railway.app` (Next añade < 0,1 s); los ~1,2 s son del dominio temporal, no de Next.
 
 ### C. Validación con datos reales (dominio temporal)
 Lee datos reales de producción a través del legacy. **No crear pedidos, inscripciones ni hojas de reclamación de prueba**; si se valida una escritura, que sea un pedido real del dueño y se anule después.
