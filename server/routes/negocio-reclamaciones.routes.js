@@ -140,6 +140,20 @@ function calcularDiasHabilesRestantes(fechaLimiteYmd, refDate = new Date()) {
   return count;
 }
 
+// node-postgres entrega las columnas DATE como objetos Date a medianoche LOCAL:
+// String(date).slice(0, 10) producía "Fri Jan 15" (sin año) y 0 días restantes.
+function toYmd(value) {
+  if (!value) return '';
+  if (value instanceof Date) {
+    if (Number.isNaN(value.getTime())) return '';
+    const y = value.getFullYear();
+    const m = String(value.getMonth() + 1).padStart(2, '0');
+    const d = String(value.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+  return String(value).slice(0, 10);
+}
+
 function sanitizeText(val) {
   return String(val == null ? '' : val).trim();
 }
@@ -215,8 +229,8 @@ function mapHojaPublic(row) {
     acepta_declaracion: Boolean(row.acepta_declaracion),
     tiene_evidencia: Boolean(row.tiene_evidencia),
     estado: row.estado,
-    fecha_limite_respuesta: row.fecha_limite_respuesta ? String(row.fecha_limite_respuesta).slice(0, 10) : '',
-    dias_habiles_restantes: calcularDiasHabilesRestantes(row.fecha_limite_respuesta),
+    fecha_limite_respuesta: toYmd(row.fecha_limite_respuesta),
+    dias_habiles_restantes: calcularDiasHabilesRestantes(toYmd(row.fecha_limite_respuesta)),
     respuesta_proveedor: row.respuesta_proveedor || '',
     fecha_respuesta: row.fecha_respuesta || null,
     respondido_por: row.respondido_por || '',
@@ -611,14 +625,14 @@ router.patch('/:negocioSlug/reclamaciones/:id/responder', requireNegocioAuth, as
     const respondidoPor = req.negocioUser?.role || 'administracion';
     const { rows } = await pool.query(
       `UPDATE negocio_reclamaciones
-       SET estado = $1,
+       SET estado = $1::varchar,
            respuesta_proveedor = COALESCE(NULLIF($2, ''), respuesta_proveedor),
            fecha_respuesta = CASE
-             WHEN $1 = 'respondido' THEN COALESCE(fecha_respuesta, NOW())
+             WHEN $1::varchar = 'respondido' THEN COALESCE(fecha_respuesta, NOW())
              ELSE fecha_respuesta
            END,
            respondido_por = CASE
-             WHEN $1 = 'respondido' THEN $3
+             WHEN $1::varchar = 'respondido' THEN $3
              ELSE respondido_por
            END,
            updated_at = NOW()
@@ -709,7 +723,7 @@ router.get('/:negocioSlug/reclamaciones/admin/export.xlsx', requireNegocioAuth, 
       ws.addRow({
         numero_hoja: neutralizeFormula(r.numero_hoja),
         created_at: r.created_at ? new Date(r.created_at).toLocaleString('es-PE', { timeZone: 'America/Lima' }) : '',
-        fecha_limite: r.fecha_limite_respuesta ? String(r.fecha_limite_respuesta).slice(0, 10) : '',
+        fecha_limite: toYmd(r.fecha_limite_respuesta),
         estado: neutralizeFormula(String(r.estado || '').toUpperCase()),
         tipo_reclamacion: neutralizeFormula(String(r.tipo_reclamacion || '').toUpperCase()),
         tipo_bien: neutralizeFormula(String(r.tipo_bien || '').toUpperCase()),
