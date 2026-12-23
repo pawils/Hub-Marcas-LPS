@@ -58,9 +58,15 @@
     - Estados: fuera de plazo, vence hoy, por vencer (≤ 5 días hábiles), en plazo, respondido a tiempo / fuera de plazo; KPI de cumplimiento.
     - Respuesta formal: texto plano, mínimo 40 caracteres, **confirmación explícita** (el legacy envía correo al consumidor) y bloqueo tras responder; el servidor revisa el estado real antes de escribir (sin correos duplicados). El resultado del envío se muestra siempre (si el correo no sale, se indica comunicarlo por otro medio).
     - Evidencia (solo imágenes, CSP sandbox) y exportación Excel (descarga, lista blanca de tipo) vía BFF; datos del proveedor editables (solo afectan hojas nuevas).
-    - **Bugs del legacy corregidos** (commit aparte, pendiente de llevar a `main`): el PATCH de respuesta fallaba siempre en PostgreSQL (42P08) → nadie podía responder ni cambiar estado; la fecha límite salía como "Fri Jan 15" y los días restantes siempre 0 (también en la consulta pública y en el Excel para INDECOPI).
+    - **Bugs del legacy corregidos** (commit aparte; publicado en `main` como a5f5a99 el 23-dic-2026 con aprobación): el PATCH de respuesta fallaba siempre en PostgreSQL (42P08) → nadie podía responder ni cambiar estado; la fecha límite salía como "Fri Jan 15" y los días restantes siempre 0 (también en la consulta pública y en el Excel para INDECOPI).
     - Dato a corregir: la dirección fiscal guardada contiene un texto pegado ("…TRUJILLOerú · Establecimiento Virtual…").
     - Sesión: `await io()` antes de que iron-session lea el reloj (elimina el aviso de Cache Components en todas las rutas).
+  - [x] **3.6 Talleres & Inscripciones** · `src/lib/talleres/*`, `/admin/talleres`, `/admin/talleres/[id]`, `/admin/talleres/nuevo`, `/admin/inscripciones`
+    - Talleres: próximos primero, inscritos y personas (con acompañantes), cobrado y por cobrar por taller; crear/editar/ocultar; enlace público `/inscripcion?taller=ID` para redes (`PUBLIC_SITE_URL`).
+    - Inscripciones: búsqueda (sin tildes), filtros por taller y pago, paginación, exportación Excel vía BFF, registro manual (WhatsApp/Instagram/TikTok/llamada) con las mismas reglas que el formulario público (acompañante obligatorio en talleres para niños, WhatsApp único por taller).
+    - Pagos: se registra el **monto acumulado** y el estado (pendiente / adelanto / pagado) se **deriva** del monto frente al precio, en el servidor; no puede superar el precio. Eliminación en dos pasos.
+    - Legacy: campo aditivo `taller_id` en `GET /inscripciones` (si falta, el BFF empareja por nombre + fecha).
+    - **Bugs del legacy corregidos** (commit aparte `fix(talleres)`, pendiente de llevar a `main`): el formulario público mostraba "Invalid Date" en cada taller; el Excel de inscripciones podía mostrar la fecha del taller un día antes en un servidor UTC.
 - [ ] **4. Tienda:** catálogo, producto, colecciones, carrito (100% / reserva S/ 30), rastreo, talleres, cumpleaños, inscripciones
 - [ ] **5. Checklist de Railway** (servicio nuevo, `*.railway.internal`, switch final por el usuario)
 - [ ] **6. Backend aditivo y seguridad** (ver documento propio)

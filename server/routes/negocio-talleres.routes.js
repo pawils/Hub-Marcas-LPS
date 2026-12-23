@@ -466,7 +466,7 @@ router.get('/:negocioSlug/inscripciones', requireNegocioAuth, async (req, res) =
     try {
         const { whereSql, params } = buildInscripcionesFilter(req);
         const { rows } = await pool.query(
-            `SELECT i.id, i.nombre, i.edad, i.whatsapp, i.acompanantes, i.created_at,
+            `SELECT i.id, i.taller_id, i.nombre, i.edad, i.whatsapp, i.acompanantes, i.created_at,
                     i.estado_pago, i.monto_pagado, i.origen,
                     t.nombre AS taller_nombre, t.fecha AS taller_fecha, t.precio AS taller_precio,
                     (t.precio - i.monto_pagado) AS saldo_pendiente

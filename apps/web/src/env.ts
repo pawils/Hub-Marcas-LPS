@@ -17,6 +17,8 @@ const EnvSchema = z.object({
     .string()
     .regex(/^[a-z0-9-]{2,60}$/)
     .default('artesanitas'),
+  /** URL pública de la tienda (enlaces para compartir: inscripción a talleres, productos). */
+  PUBLIC_SITE_URL: z.url().default('https://artesanitas.lospilares.pe'),
   /** Tiempo máximo de espera de una llamada al legacy, en ms. */
   LEGACY_TIMEOUT_MS: z.coerce.number().int().min(1000).max(60000).default(15000),
 })
