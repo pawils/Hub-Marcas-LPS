@@ -560,7 +560,7 @@ initSlider('slider-taza-navidad');
         modeBadge.textContent = prod.stock_actual <= 0 && prod.vender_sin_stock ? 'Disponible a Pedido' : 'Colección en Preventa';
         modeBadge.className = 'bg-[#B87352] text-white text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full shadow';
         stockBadge.textContent = fechaEstFmt ? ('Entrega estimada: ' + fechaEstFmt) : 'Reserva hoy con S/ 30.00';
-        payHint.textContent = fechaEstFmt ? ('Compra o reserva · Entrega: ' + fechaEstFmt) : 'Reserva con S/ 30.00 · Saldo al entregar';
+        payHint.textContent = fechaEstFmt ? ('Compra o reserva · Entrega: ' + fechaEstFmt) : 'Reserva con S/ 30.00 · Saldo antes del envío';
         btnAddTxt.textContent = 'Agregar a Reserva';
         btnBuyTxt.textContent = 'Reservar Ahora (S/ 30)';
       } else {

@@ -224,7 +224,7 @@
                     <span>- S/ ${pagado.toFixed(2)}</span>
                   </div>
                   <div class="pt-2 border-t border-[#D5C9BD] flex justify-between items-center text-sm sm:text-base font-bold">
-                    <span>Saldo pendiente (al entregar):</span>
+                    <span>Saldo pendiente (antes del envío o recojo):</span>
                     <span class="${saldo > 0 ? 'text-[#B87352]' : 'text-[#008f6b]'}">
                       ${saldo > 0 ? `S/ ${saldo.toFixed(2)}` : '¡Pagado 100%!'}
                     </span>
