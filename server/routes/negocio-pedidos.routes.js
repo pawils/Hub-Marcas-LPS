@@ -672,6 +672,31 @@ router.get('/:negocioSlug/pedidos/seguimiento', trackingLimiter, async (req, res
 });
 
 // ── Helpers compartidos de Checkout, Validación de Stock y Descuento Atómico ──
+/**
+ * ¿Acepta el servidor una reserva de S/ 30 para este producto? Única fuente de verdad:
+ * la usa el alta de pedidos y se publica como `es_preventa` en GET /productos para que
+ * la tienda muestre exactamente lo que se cobrará.
+ */
+/**
+ * URL pública del sitio para las back_urls y el webhook de Mercado Pago. Con la tienda
+ * Next delante, el Host que llega aquí es el interno: se usa PUBLIC_SITE_URL si existe.
+ */
+function publicBaseUrl(req) {
+    const configured = String(process.env.PUBLIC_SITE_URL || '').trim().replace(/\/+$/, '');
+    if (/^https?:\/\/[^/]+$/.test(configured)) return configured;
+    const protocol = req.protocol === 'https' || req.get('x-forwarded-proto') === 'https' ? 'https' : 'http';
+    return `${protocol}://${req.get('host')}`;
+}
+
+function esPreventaServidor(slugInput, dbProd) {
+    const s = String(slugInput || '').trim().toLowerCase();
+    if (!s) return false;
+    return Boolean(PRODUCTOS_PREVENTA[s])
+        || s.startsWith('taza-rapunzel')
+        || s.startsWith('taza-navidad')
+        || Boolean(dbProd && dbProd.vender_sin_stock === true && Number(dbProd.stock_actual || 0) <= 0);
+}
+
 async function resolverItemsPedidoNegocio(negocioId, rawItemsInput, productoSlugInput, cantidadRaw, modalidadPagoRaw) {
     const modalidadPago = sanitizeText(modalidadPagoRaw || '').toLowerCase();
     let parsedItems = [];
@@ -699,7 +724,7 @@ async function resolverItemsPedidoNegocio(negocioId, rawItemsInput, productoSlug
         if (!dbProd && !prevProd && !catProd) return null;
 
         const permiteSinStock = dbProd ? (dbProd.vender_sin_stock === true || dbProd.politica_sin_stock === 'preventa') : Boolean(prevProd);
-        const esPreventaOriginal = Boolean(prevProd) || s.startsWith('taza-rapunzel') || s.startsWith('taza-navidad') || (dbProd && dbProd.vender_sin_stock === true && Number(dbProd.stock_actual || 0) <= 0);
+        const esPreventaOriginal = esPreventaServidor(s, dbProd);
         const precioBase = dbProd
             ? ((dbProd.precio_oferta && Number(dbProd.precio_oferta) > 0 && Number(dbProd.precio_oferta) < Number(dbProd.precio))
                 ? Number(dbProd.precio_oferta)
@@ -1128,9 +1153,8 @@ router.post('/:negocioSlug/checkout/mercadopago', pedidoLimiter, async (req, res
         });
         const preference = new Preference(mpClient);
 
-        const host = req.get('host');
-        const protocol = req.protocol === 'https' || req.get('x-forwarded-proto') === 'https' ? 'https' : 'http';
-        const baseUrl = `${protocol}://${host}`;
+        const baseUrl = publicBaseUrl(req);
+        const protocol = baseUrl.startsWith('https://') ? 'https' : 'http';
         const checkoutUrl = `${baseUrl}/checkout?codigo=${encodeURIComponent(pedido.codigo_pedido)}`;
 
         const mpItems = itemsValidados.map(it => ({
@@ -1222,9 +1246,8 @@ router.post('/:negocioSlug/pedidos/:codigo/checkout-mp', pedidoLimiter, async (r
         });
         const preference = new Preference(mpClient);
 
-        const host = req.get('host');
-        const protocol = req.protocol === 'https' || req.get('x-forwarded-proto') === 'https' ? 'https' : 'http';
-        const baseUrl = `${protocol}://${host}`;
+        const baseUrl = publicBaseUrl(req);
+        const protocol = baseUrl.startsWith('https://') ? 'https' : 'http';
         const trackingUrl = `${baseUrl}/seguimiento?codigo=${encodeURIComponent(pedido.codigo_pedido)}`;
 
         const prefData = {
@@ -3028,3 +3051,4 @@ router.get('/:negocioSlug/migration-snapshot', requireNegocioAuth, requireSuperA
 });
 
 module.exports = router;
+module.exports.esPreventaServidor = esPreventaServidor;
