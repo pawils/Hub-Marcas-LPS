@@ -21,6 +21,16 @@
   - CI (`.github/workflows/web-ci.yml`): audit, lint, typecheck, tests, build · Dependabot semanal
   - Pendiente para la etapa 5: verificar en Railway que la IP real llegue al rate limit del legacy a través de los rewrites
 - [ ] **3. ERP:** layout → Pedidos & Reservas (+ venta asistida y link de pago) → Inventario & WMS → Catálogo PIM → Entorno General → BI → Talleres → Inscripciones → Reclamaciones
+  - [x] **3.1 Pedidos & Reservas (lectura y gestión)** · `src/lib/pedidos/*`, `/admin/pedidos`, `/admin/pedidos/[id]`
+    - Nombre **actual** del producto por SKU → slug (56/56 líneas resueltas en la copia; 35 tenían nombre antiguo). El nombre vendido se conserva y se muestra como "Vendido como…"; la BD no se reescribe.
+    - Dinero en céntimos. **Total = productos + envío; saldo = total − pagado.** ⚠️ El legacy calcula `saldo = producto_precio − monto_pagado` (sin envío): en la copia oculta S/ 320 por cobrar en 32 pedidos a provincia. **Pendiente confirmar con la dueña** si el envío se cobra en el saldo.
+    - Columnas `fecha_*` son DATE: se muestran como fecha pura (convertirlas a hora Lima restaba un día con el legacy en UTC).
+    - Filtros en la URL (vista, estado, pago, entrega, voucher, con saldo, orden, búsqueda sin tildes por código/cliente/teléfono/producto actual o vendido/SKU/guía), KPIs, paginación de 25.
+    - Acciones vía `PATCH /pedidos/:id` legacy (sin modificarlo): cambio de estado en lote (máx. 50, sin cancelación), estado con confirmación para cancelar, despacho (courier + guía), pago acumulado, notas.
+    - Comprobantes servidos por el BFF (`/admin/pedidos/[id]/comprobante`): sesión obligatoria, lista blanca de tipos, `no-store`, CSP `sandbox`.
+    - Probado contra `artesanitas_test` (lectura, búsqueda por nombre antiguo, despacho, lote, bloqueo de cancelación) y restaurado el pedido de prueba.
+    - Calidad de datos detectada: `DAP-1226-0108` figura "parcial" con S/ 0 pagado (reserva declarada S/ 60) y fecha de entrega con estado "reservado".
+    - Deuda para etapa 6: endpoint v2 con paginación SQL y detalle por id (hoy el legacy devuelve todo), fecha real de despacho editable, venta asistida + link de pago.
 - [ ] **4. Tienda:** catálogo, producto, colecciones, carrito (100% / reserva S/ 30), rastreo, talleres, cumpleaños, inscripciones
 - [ ] **5. Checklist de Railway** (servicio nuevo, `*.railway.internal`, switch final por el usuario)
 - [ ] **6. Backend aditivo y seguridad** (ver documento propio)

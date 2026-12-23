@@ -42,6 +42,14 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl)
   }
 
+  // Archivos privados (comprobantes): su Route Handler define una CSP más
+  // estricta (`sandbox`) y su caché; el proxy no debe sobrescribirlas.
+  if (pathname.endsWith('/comprobante')) {
+    const response = NextResponse.next()
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow')
+    return response
+  }
+
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64')
   const csp = buildAdminCsp(nonce, process.env.NODE_ENV === 'development')
 
