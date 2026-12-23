@@ -414,7 +414,8 @@ initSlider('slider-taza-navidad');
     var stockNum = Number(p.stock_actual || 0);
     var permiteSinStock = p.vender_sin_stock === true;
     var agotado = stockNum <= 0 && !permiteSinStock;
-    var isRes = permiteSinStock;
+    // Reserva solo si el servidor la acepta (es_preventa); si no, se cobra completo.
+    var isRes = permiteSinStock && p.es_preventa !== false;
     var precioEfectivo = hasPromo ? Number(p.precio_oferta) : Number(p.precio);
     var reservaUnit = isRes ? 30.00 : precioEfectivo;
     var modalidadStr = isRes ? 'reserva' : 'compra_directa';
@@ -1778,12 +1779,26 @@ initSlider('slider-taza-navidad');
       .then(function (data) {
         var productos = (data && data.productos) || [];
         var nuevosDinamicos = [];
+        // Carritos ya guardados: una pieza que el servidor no acepta reservar se paga completa.
+        var carroCorregido = false;
+        cartItems.forEach(function (it) {
+          var ref = productos.find(function (p) { return p && p.slug === it.slug; });
+          if (ref && ref.es_preventa === false && it.modalidad === 'reserva') {
+            it.modalidad = 'compra_directa';
+            it.reserva = Number(it.precio);
+            carroCorregido = true;
+          }
+        });
+        if (carroCorregido) {
+          saveCartToStorage(cartItems);
+          try { updateCartUI(); } catch (eCarro) {}
+        }
         productos.forEach(function (p) {
           var aliasSlug = STATIC_SLUG_ALIAS[p.slug];
           var staticCard = document.querySelector('[data-slug="' + p.slug + '"]') || (aliasSlug ? document.querySelector('[data-slug="' + aliasSlug + '"]') : null);
           var precioEf = (p.precio_oferta && Number(p.precio_oferta) > 0 && Number(p.precio_oferta) < Number(p.precio)) ? Number(p.precio_oferta) : Number(p.precio);
           var permiteSinStock = p.vender_sin_stock === true;
-          var isRes = permiteSinStock;
+          var isRes = permiteSinStock && p.es_preventa !== false;
           var agotado = Number(p.stock_actual || 0) <= 0 && !permiteSinStock;
           var cleanNombre = cleanProductTitle(p.nombre);
           var cat = classifyCategoryBySlug(p.slug, cleanNombre, p.descripcion);

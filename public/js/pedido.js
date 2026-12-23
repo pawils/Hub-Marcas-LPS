@@ -1489,6 +1489,23 @@
     .then(r => r.ok ? r.json() : { productos: [] })
     .then(data => {
       const lista = (data && data.productos) || [];
+      // Carritos ya guardados: piezas que el servidor no acepta reservar pasan a compra directa (/checkout).
+      const noReservables = new Set(lista.filter(p => p && p.slug && p.vender_sin_stock === true && p.es_preventa === false).map(p => p.slug));
+      const aMover = itemsReserva.filter(i => noReservables.has(i.slug));
+      if (aMover.length > 0) {
+        try {
+          const raw = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || '[]');
+          const base = Array.isArray(raw) ? raw.filter(i => i && !noReservables.has(i.slug)) : [];
+          const directos = aMover.map(i => ({ ...i, reserva: Number(i.precio), modalidad: 'compra_directa' }));
+          localStorage.setItem(CART_STORAGE_KEY, JSON.stringify([...base, ...directos]));
+        } catch (e) {}
+        itemsReserva = itemsReserva.filter(i => !noReservables.has(i.slug));
+        guardarCarritoLocalStorage();
+        renderItemsReserva();
+        actualizarTotales();
+        const nombres = aMover.map(i => i.nombre).join(', ');
+        showError(`${nombres} ya tiene stock: la pasamos a tu carrito como compra directa (pago completo). Puedes pagarla en /checkout.`);
+      }
       const optgroupNav = document.getElementById('optgroup-coleccion-navidad');
       const optgroupPrev = document.getElementById('optgroup-colecciones-preventa');
       let rapunzelActivas = 0;
@@ -1499,7 +1516,8 @@
           ? Number(p.precio_oferta)
           : Number(p.precio);
         const stockActual = Number(p.stock_actual || 0);
-        const permiteReserva = p.vender_sin_stock === true;
+        // Reserva solo si el servidor la acepta (es_preventa); si no, es compra directa al 100 %.
+        const permiteReserva = p.vender_sin_stock === true && p.es_preventa !== false;
         const esVarianteRapunzel = p.slug.startsWith('taza-rapunzel-');
         const esCompraDirectaStock = !permiteReserva && stockActual > 0;
         const mostrarEnRapunzel = esVarianteRapunzel && (permiteReserva || esCompraDirectaStock);
