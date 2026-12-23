@@ -5,7 +5,7 @@ import { unstable_rethrow } from 'next/navigation'
 import { z } from 'zod'
 import { requireAuth } from '@/lib/auth/dal'
 import { LegacyApiError } from '@/lib/legacy/client'
-import { erpFetch } from './api'
+import { erpFetch } from '@/lib/legacy/erp'
 import { ESTADOS_PAGO, ESTADOS_PEDIDO, METODOS_PAGO, PedidoActualizadoSchema } from './schema'
 
 /**

@@ -33,6 +33,12 @@
     - Caso `DAP-1226-0108` (producción, por corregir con la dueña): pagó 60 + 70 + 9.80 = 139.80. En BD figura pagado S/ 0 y el 2° pago se registró con captura pero monto S/ 0 (el legacy lo permite si hay archivo). Corrección: ajuste del pagado a S/ 130 + abono 3° de S/ 9.80. Validado en la BD de prueba.
     - Bugs del legacy anotados para la etapa 6: elegir "pendiente" pone el pagado en 0; un abono con archivo puede guardarse con S/ 0; borrar un abono no lo resta del pagado.
     - Deuda para etapa 6: endpoint v2 con paginación SQL y detalle por id (hoy el legacy devuelve todo), fecha real de despacho editable, venta asistida + link de pago.
+  - [x] **3.2 Inventario & WMS (v1)** · `src/lib/inventario/*`, `/admin/inventario`, `/admin/inventario/[id]`
+    - Listado por SKU/EAN con estado (disponible, bajo mínimo, agotado, preventa, inactivo), costo, precio vigente (oferta solo si es menor), margen y valorización; filtros en URL; KPIs.
+    - Ficha con kardex (últimos 100) y movimientos: entrada, recepción de artesano, conteo físico, merma (motivo obligatorio en merma y conteo). El usuario real se registra en la referencia (el legacy guarda siempre 'admin').
+    - **Solo endpoints de lectura sin efectos**: `/productos/admin` y `/inventario/producto/:id/ficha`. No se usa `GET /inventario/resumen`, que asigna SKU/EAN, desactiva duplicados y cambia políticas de preventa al leer.
+    - Datos: 49 de 62 SKUs activos sin costo → la valorización a costo es parcial (se indica en el KPI). Las ventas web descuentan stock desde el 15-dic.
+    - Deuda etapa 6: movimiento transaccional (UPDATE + INSERT en una transacción con bloqueo de fila), columna de usuario real, kardex global paginado de solo lectura, stock comprometido por reservas, multi-almacén/ubicaciones.
 - [ ] **4. Tienda:** catálogo, producto, colecciones, carrito (100% / reserva S/ 30), rastreo, talleres, cumpleaños, inscripciones
 - [ ] **5. Checklist de Railway** (servicio nuevo, `*.railway.internal`, switch final por el usuario)
 - [ ] **6. Backend aditivo y seguridad** (ver documento propio)

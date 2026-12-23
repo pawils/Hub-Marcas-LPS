@@ -1,8 +1,6 @@
 import 'server-only'
-import { redirect } from 'next/navigation'
-import type { z } from 'zod'
 import type { AuthContext } from '@/lib/auth/dal'
-import { LegacyApiError, legacyFetch, negocioPath } from '@/lib/legacy/client'
+import { erpFetch } from '@/lib/legacy/erp'
 import { buildCatalogIndex, toPedidoView, type CatalogIndex, type PedidoView } from './domain'
 import type { Filtros } from './filters'
 import { PagosResponseSchema, PedidosResponseSchema, ProductosResponseSchema, type PagoAdicional } from './schema'
@@ -12,20 +10,6 @@ import { PagosResponseSchema, PedidosResponseSchema, ProductosResponseSchema, ty
  * `AuthContext` ya validado por `requireAuth()`: aquí no se decide quién
  * puede ver qué, solo se consulta con el token del usuario.
  */
-
-/** Llama al legacy con el token del usuario; si el token expiró, vuelve al login. */
-export async function erpFetch<T extends z.ZodType>(
-  auth: AuthContext,
-  resource: string,
-  req: Omit<Parameters<typeof legacyFetch<T>>[1], 'token'>,
-): Promise<z.infer<T>> {
-  try {
-    return await legacyFetch(negocioPath(resource, auth.user.negocioSlug), { ...req, token: auth.token })
-  } catch (err) {
-    if (err instanceof LegacyApiError && err.status === 401) redirect('/admin/login')
-    throw err
-  }
-}
 
 async function getCatalogIndex(auth: AuthContext): Promise<CatalogIndex> {
   const { productos } = await erpFetch(auth, 'productos/admin', { schema: ProductosResponseSchema })
