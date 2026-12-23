@@ -205,7 +205,7 @@
 
       const defaultOption = `<option value="" disabled ${tallerPreseleccionado ? '' : 'selected'}>-- Selecciona el taller --</option>`;
       const options = talleres.map(t => {
-        const fecha = new Date(t.fecha + 'T00:00:00').toLocaleDateString('es-PE', { day: 'numeric', month: 'long' });
+        const fecha = new Date(String(t.fecha).slice(0, 10) + 'T00:00:00').toLocaleDateString('es-PE', { day: 'numeric', month: 'long' });
         const precioTxt = t.precio ? ` — S/ ${Number(t.precio).toFixed(0)}` : '';
         return `<option value="${t.id}">${escapeHtml(t.nombre)}${precioTxt} — ${fecha}</option>`;
       }).join('');

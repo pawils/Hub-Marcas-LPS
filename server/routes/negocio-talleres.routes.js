@@ -483,7 +483,9 @@ router.get('/:negocioSlug/inscripciones', requireNegocioAuth, async (req, res) =
     }
 });
 
-const fmtFecha = (d) => d ? new Date(d).toLocaleDateString('es-PE', { timeZone: 'America/Lima', day: 'numeric', month: 'short', year: 'numeric' }) : '';
+// taller_fecha es DATE: pg la entrega como medianoche en la zona del SERVIDOR, así que se
+// formatea en esa misma zona (con timeZone Lima, un servidor en UTC mostraría el día anterior).
+const fmtFecha = (d) => d ? new Date(d).toLocaleDateString('es-PE', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 const fmtFechaHora = (d) => d ? new Date(d).toLocaleString('es-PE', { timeZone: 'America/Lima', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
 
 // CSV/Excel injection (OWASP): si una celda empieza con = + - @ o tab, Excel/Sheets
