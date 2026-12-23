@@ -105,7 +105,9 @@
     - **SEO:** `robots.txt` (bloquea `/admin`, `/api/` salvo las fotos de producto, `/checkout`, `/pedido`, ERP legacy) y `sitemap.xml` (páginas públicas + productos vendibles con fotos); canónica en la home (los filtros no duplican), JSON-LD `Store` en la home, `Product` en fichas.
     - **Regla del dueño (23-dic-2026): no hay pago contra entrega.** El saldo de una reserva se paga **antes** de preparar el pedido; con el 100 % pagado se despacha por Shalom o se avisa para recoger. Textos corregidos en Next (checkout, confirmación, ficha, rastreo) y en el legacy (publicado en `main` como 04dcd8a, 23-dic-2026: "Saldo al entregar", "Saldo pendiente (al entregar)", `/pedido`).
     - Para la etapa 5: tras Next, la CAPI recibe la IP del servidor Next (el rewrite no añade `X-Forwarded-For`); hay que reenviarla para no perder coincidencia.
-- [ ] **5. Checklist de Railway** (servicio nuevo, `*.railway.internal`, switch final por el usuario)
+- [ ] **5. Checklist de Railway** (servicio nuevo, `*.railway.internal`, switch final por el usuario) → **`docs/RAILWAY_ETAPA5.md`**
+  - Preparado (23-dic-2026): legacy listo para ir detrás de Next (0762944: escucha IPv6, tope IA 15 s, CAPI) y config del servicio Next (53b134b: `railway.json`, `/healthz`, `proxyTimeout` 60 s, build sin red privada). IP real verificada en el código de Next (`X-Forwarded-For` pasa intacto; BFF la reenvía).
+  - Falta: publicar 0762944 en `main`, `PUBLIC_SITE_URL` en `web`, crear el servicio `tienda`, validar en dominio temporal y el cambio de dominio (dueño).
 - [ ] **6. Backend aditivo y seguridad** (ver documento propio)
 
 > Las secciones de abajo son el borrador original (2026-12-22). Donde contradigan las reglas de arriba, prevalecen las reglas.
