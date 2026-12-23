@@ -75,7 +75,10 @@ router.get('/:negocioSlug/productos', async (req, res) => {
              ORDER BY created_at DESC`,
             [req.negocio.id]
         );
-        res.json({ success: true, productos: rows });
+        // Endpoint público: sin datos internos (costo del artesano = margen del negocio,
+        // ubicación de almacén y parámetros de inventario). El ERP usa /productos/admin.
+        const productos = rows.map(({ costo_artesano, ubicacion_almacen, stock_minimo, ultimo_conteo_at, ...publico }) => publico);
+        res.json({ success: true, productos });
     } catch (error) {
         logger.error('Negocios: error listando productos', { error: error.message });
         res.status(500).json({ success: false, message: 'Error interno.' });
