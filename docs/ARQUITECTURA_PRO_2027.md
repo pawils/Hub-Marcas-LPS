@@ -1,0 +1,135 @@
+# Arquitectura PRO 2027: Hub Marcas LPS (Artesanitas)
+
+> Rama de trabajo: `pro-2027` · Inicio: 2026-12-22 · Estado: **Etapa 2 en curso**
+> Este documento es la guía viva de la reestructuración. Cada etapa termina con su checklist marcado.
+
+## Reglas del usuario (prevalecen sobre cualquier otra sección)
+1. **Cero pérdidas de datos:** nada de `DROP`, `TRUNCATE`, resets ni alteraciones de columnas que borren registros.
+2. **Desarrollo y pruebas solo contra la BD de prueba** (`artesanitas_test`, PostgreSQL 18 local, restaurada de un backup de producción) hasta validar.
+3. **Endpoints de Node.js y tablas actuales intactos**: Next.js consume la API legacy (BFF). Lo nuevo es aditivo.
+4. **Rutas:** `src/app/(shop)/` para la tienda pública y `src/app/(erp)/admin/` para los 8 módulos del ERP con sidebar fijo.
+5. **ERP en azul (`#00355F`)** como estándar neutro, porque el ERP se venderá a otras empresas. La tienda usa la paleta de cada marca.
+6. **Códigos de documento:** `PREFIJO-AAMM-NNNN` (ej. `DAP-2612-0135`), prefijo configurable por empresa, correlativo continuo por empresa.
+7. **SUNAT** (facturación electrónica, GRE, SIRE): pendiente de corto plazo.
+8. Etapa 6 según `docs/SEGURIDAD_Y_ETAPA6.md`.
+
+## Etapas (orden aprobado)
+- [x] **1. Auditoría:** `docs/db/esquema_actual.sql` (esquema real), `docs/API_LEGACY.md` (70 endpoints), `docs/INVESTIGACION_CAPACIDADES_2027.md`, `docs/SEGURIDAD_Y_ETAPA6.md`
+- [ ] **2. Base Next.js** en `apps/web` (independiente del legacy) + BFF hacia Express + login con cookie httpOnly
+- [ ] **3. ERP:** layout → Pedidos & Reservas (+ venta asistida y link de pago) → Inventario & WMS → Catálogo PIM → Entorno General → BI → Talleres → Inscripciones → Reclamaciones
+- [ ] **4. Tienda:** catálogo, producto, colecciones, carrito (100% / reserva S/ 30), rastreo, talleres, cumpleaños, inscripciones
+- [ ] **5. Checklist de Railway** (servicio nuevo, `*.railway.internal`, switch final por el usuario)
+- [ ] **6. Backend aditivo y seguridad** (ver documento propio)
+
+> Las secciones de abajo son el borrador original (2026-12-22). Donde contradigan las reglas de arriba, prevalecen las reglas.
+
+## 1. Por qué
+
+El e-commerce y el ERP nacieron rápido y funcionan, pero no escalan:
+
+| Problema | Impacto hoy |
+|---|---|
+| Las ventas por redes no entran al ERP (control manual aparte) | El 60/40 web/redes no se puede medir; doble trabajo |
+| "Nuevo Pedido" del ERP usa el formulario público | Envía Purchase falso a Meta CAPI; límite de 10 pedidos / 15 min |
+| Los pedidos guardan una copia del nombre del producto, sin FK | Registros muestra nombres antiguos (ej. Rapunzel Borgoña) |
+| Validación y descuento de stock sin transacción | Puede venderse más stock del que hay (sobreventa silenciosa) |
+| Un solo `estado_pedido` mezcla venta, taller y logística | No se modelan despachos parciales, guías ni fechas reales |
+| Fotos y vouchers en BYTEA dentro de PostgreSQL | La BD y los backups crecen; no hay CDN |
+| Catálogo con 4 fuentes de verdad | Cada cambio de precio requiere "sincronizar" |
+| Tailwind compilado en el navegador (407 KB) y JPEG pesados | La web carga lenta en el navegador de Instagram o TikTok |
+| Archivos de 3.000 a 5.000 líneas, sin tests ni CI | Cada cambio es arriesgado |
+
+## 2. Stack objetivo
+
+| Capa | Tecnología | Motivo |
+|---|---|---|
+| Monorepo | npm workspaces (`apps/*`, `packages/*`) | Un repo, código de dominio compartido |
+| Web (tienda + ERP) | **Next.js (App Router) + React + TypeScript estricto** | SSR/ISR para SEO y velocidad en la tienda; app rica para el ERP |
+| UI | **Tailwind CSS v4 compilado** + componentes propios accesibles (Radix primitives) | Mismo lenguaje visual actual, ~25 KB de CSS |
+| Tablas ERP | TanStack Table + paginación en servidor | Escala a miles de pedidos |
+| Validación | Zod (compartida entre cliente y servidor) | Un contrato único |
+| Base de datos | PostgreSQL 18 (local) / Railway (prod) + **Drizzle ORM** y migraciones SQL versionadas | Tipado de punta a punta; sin migraciones en el arranque |
+| Trabajos en segundo plano | **pg-boss** (cola sobre Postgres) en `apps/worker` | Voucher IA, Meta CAPI, emails, push, procesamiento de imágenes, sin Redis |
+| Archivos | **Cloudflare R2** (S3) + `sharp` | Fotos públicas por CDN en WebP/AVIF; vouchers privados con URL firmada |
+| Auth | Sesión JWT en cookie httpOnly (`jose`), roles | owner, admin, vendedor, almacén; portal artesano por token |
+| Pagos | Mercado Pago (credenciales por negocio) | Igual que hoy, con webhook idempotente |
+| Calidad | Vitest (unitarios), Playwright (e2e), ESLint, `tsc --noEmit` | |
+| CI | GitHub Actions: lint, typecheck, test y build en cada PR | |
+| Observabilidad | Logs estructurados (pino), healthchecks, Sentry opcional | |
+
+## 3. Estructura del repositorio
+
+```
+/                      ← app legacy Express (sigue en producción hasta el corte)
+├─ server/  public/      (legacy, sin cambios de fondo salvo hotfixes)
+├─ apps/
+│  ├─ web/             Next.js: tienda (/), ERP (/admin), seguimiento, libro, portal artesano
+│  └─ worker/          procesos pg-boss
+├─ packages/
+│  ├─ db/              esquema Drizzle, migraciones, seeds, scripts de backfill
+│  ├─ core/            dominio puro (precios, stock, máquinas de estado, códigos); 100% testeado
+│  └─ config/          tsconfig y eslint compartidos
+└─ docs/
+```
+
+## 4. Modelo de datos v2 (expand → migrate → contract)
+
+Regla: **solo cambios aditivos** mientras el legacy siga vivo. El legacy no se rompe; las tablas nuevas se llenan por backfill y por triggers de compatibilidad.
+
+### Nuevas entidades
+- **clientes**: `negocio_id, tipo_doc (DNI|CE|RUC|PAS), num_doc, nombre, whatsapp (E.164), email, ciudad`. Única por `(negocio_id, tipo_doc, num_doc)`. Agrupa compras de un mismo cliente sin importar el canal.
+- **pedido_lineas**: `pedido_id, producto_id (FK), sku, nombre_snapshot, cantidad, precio_unitario, descuento, modalidad (reserva|compra), es_preventa, fecha_compromiso`. **La UI muestra el nombre vigente del producto (por FK)**; el snapshot queda para comprobantes y auditoría.
+- **pagos**: unifica abono inicial, pagos adicionales y Mercado Pago. `metodo, proveedor, referencia_operacion, monto, estado (pendiente_verificacion|verificado|rechazado), verificacion_ia jsonb, archivo_id, registrado_por, pagado_at`.
+- **despachos** + **despacho_lineas** (estilo *delivery* SAP / *shipment* WMS): `codigo DES-…, courier, servicio, guia, sede/ciudad destino, bultos, peso, costo_envio, estado (planificado|preparado|despachado|en_transito|entregado|incidencia|devuelto), fecha_planificada, fecha_despacho_real, fecha_entrega_real`. Permite despachos parciales y fechas reales editables.
+- **archivos**: metadatos de objetos en R2 (`bucket, key, mime, bytes, ancho, alto, sha256, visibilidad, entidad, entidad_id`).
+- **pedido_eventos**: auditoría (quién hizo qué y cuándo, con un diff en JSON).
+- **secuencias_documento**: correlativos por negocio, tipo y periodo, sin carreras (`DAP-1226-0135`, `DES-1226-0001`).
+
+### Cambios en `negocio_pedidos` (cabecera)
+`cliente_id, canal (web|instagram|facebook|tiktok|whatsapp|presencial), vendedor_id, utm_source/medium/campaign/content/term, landing_path, fbclid, estado_comercial, estado_fulfillment, version` (bloqueo optimista). `estado_pedido` se mantiene en modo compatibilidad hasta el corte.
+
+### Catálogo
+`negocio_productos` es la **única** fuente de verdad. Se eliminan el HTML estático, `PRODUCTOS_PREVENTA` y `server/data/artesanitas-productos.js` (los datos se migran a la BD). Las variantes (color, líneas, plato) se agrupan con `grupo_variante` + `atributos jsonb` en la fase 1b.
+
+## 5. Fases
+
+### Fase 0: Fundaciones
+- [x] Rama `pro-2027` y este documento
+- [ ] BD local PostgreSQL 18 con la copia de producción (`pg_dump`), fuera de OneDrive
+- [ ] Monorepo (npm workspaces), `packages/config`, TypeScript estricto
+- [ ] `packages/db`: introspección del esquema actual con Drizzle (línea base)
+- [ ] CI en GitHub Actions
+
+### Fase 1: Datos v2
+- [ ] Migraciones aditivas de las entidades nuevas
+- [ ] Backfill: clientes, pedido_lineas (con FK por id/sku/slug/nombre; reporte de líneas sin match), pagos, despachos históricos
+- [ ] Triggers de compatibilidad legacy → v2
+- [ ] Nombres de productos corregidos en todo el ERP
+
+### Fase 2: Núcleo de dominio y API
+- [ ] Checkout transaccional (stock con `SELECT … FOR UPDATE`)
+- [ ] **Venta asistida** (canal, vendedor, sin CAPI, sin rate limit público)
+- [ ] UTM/fbclid/landing en pedidos web
+- [ ] Voucher IA y Meta CAPI asíncronos (pg-boss)
+- [ ] Webhook Mercado Pago idempotente con validación de monto
+- [ ] Despachos: crear, parciales, fechas reales, guías
+
+### Fase 3: ERP en Next (`/admin`)
+Orden: Pedidos + Venta asistida → Despachos → Clientes → Inventario/WMS → Catálogo → BI → Talleres → Artesanos → Reclamaciones.
+
+### Fase 4: Archivos en R2
+- [ ] Bucket público (fotos) y privado (vouchers/evidencias), dominio CDN
+- [ ] Subida con variantes WebP/AVIF; URLs firmadas para privados
+- [ ] Migración en segundo plano de BYTEA → R2, verificación por sha256 y limpieza
+
+### Fase 5: Tienda en Next
+Catálogo (ISR), ficha de producto, carrito, checkout, landings (Rapunzel, Navidad), seguimiento, libro de reclamaciones. Meta: LCP < 2 s en 4G y redirects 301 de URLs antiguas.
+
+### Fase 6: Corte
+DNS/servicio a Next, retiro del Express legacy, contract de columnas obsoletas, backups y monitoreo.
+
+## 6. Reglas de trabajo
+- Nada se despliega a producción sin pasar por la BD local con datos reales (y por staging cuando exista).
+- Migraciones: archivos SQL versionados, nunca en el arranque del servidor, nunca con datos personales en el código.
+- Cada fase se mergea a `main` por PR con CI en verde.
+- Los datos de clientes (dump) viven fuera del repo y fuera de OneDrive.
