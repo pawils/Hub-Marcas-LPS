@@ -52,7 +52,7 @@ export function Encabezado() {
             </li>
           ))}
           <li>
-            <a href="/inscripcion" className="hover:text-brand-beige">
+            <a href="/talleres" className="hover:text-brand-beige">
               Talleres
             </a>
           </li>

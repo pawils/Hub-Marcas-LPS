@@ -23,7 +23,7 @@ export default function HomePage({ searchParams }: { searchParams: Promise<Recor
             <a href="#catalogo" className="inline-flex h-12 items-center rounded-full bg-brand-terracota px-6 text-sm font-semibold text-white hover:bg-white hover:text-brand-ink">
               Ver el catálogo
             </a>
-            <a href="/inscripcion" className="inline-flex h-12 items-center rounded-full border border-white/70 px-6 text-sm font-semibold text-white hover:bg-white/10">
+            <a href="/talleres" className="inline-flex h-12 items-center rounded-full border border-white/70 px-6 text-sm font-semibold text-white hover:bg-white/10">
               Talleres de cerámica
             </a>
           </div>

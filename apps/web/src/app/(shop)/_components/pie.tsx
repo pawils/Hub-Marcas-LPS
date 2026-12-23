@@ -24,7 +24,7 @@ export function Pie() {
           <ul className="mt-2 space-y-1.5 text-brand-muted">
             <li><Link href="/#catalogo" className="hover:text-brand-terracota">Catálogo</Link></li>
             <li><a href="/seguimiento" className="hover:text-brand-terracota">Rastrear mi pedido</a></li>
-            <li><a href="/inscripcion" className="hover:text-brand-terracota">Talleres</a></li>
+            <li><a href="/talleres" className="hover:text-brand-terracota">Talleres y cumpleaños</a></li>
           </ul>
         </nav>
         <nav aria-label="Ayuda">

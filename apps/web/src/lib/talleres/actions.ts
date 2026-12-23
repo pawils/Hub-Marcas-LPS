@@ -1,11 +1,12 @@
 'use server'
 
-import { refresh } from 'next/cache'
+import { refresh, updateTag } from 'next/cache'
 import { redirect, unstable_rethrow } from 'next/navigation'
 import { z } from 'zod'
 import { requireAuth } from '@/lib/auth/dal'
 import { LegacyApiError } from '@/lib/legacy/client'
 import { erpFetch } from '@/lib/legacy/erp'
+import { TAG_TALLERES } from '@/lib/tienda/api'
 import { cargarTalleres } from './api'
 import { estadoPorMonto } from './domain'
 import { InscripcionManualInput, OkSchema, TallerInput, type TallerData } from './schema'
@@ -61,6 +62,7 @@ export async function crearTaller(_prev: TallerState, formData: FormData): Promi
   } catch (err) {
     return fallo(err, 'No se pudo crear el taller.')
   }
+  updateTag(TAG_TALLERES)
   redirect(`/admin/talleres/${id}?creado=1`)
 }
 
@@ -75,6 +77,7 @@ export async function guardarTaller(_prev: TallerState, formData: FormData): Pro
   } catch (err) {
     return fallo(err, 'No se pudo guardar el taller.')
   }
+  updateTag(TAG_TALLERES)
   refresh()
   return { ok: true, message: 'Taller guardado.', at: Date.now() }
 }

@@ -28,7 +28,7 @@ const shopCsp = [
  * Páginas que aún sirve el legacy (vía `fallback` abajo). Tienen scripts y fuentes
  * propias, así que NO reciben la CSP de la tienda Next. Al migrar una, se quita de aquí.
  */
-const LEGACY_PAGES = ['pedido', 'rapunzel', 'inscripcion', 'registros', 'taller-artesano', 'artesanitas', 'js/', 'sw\\.js', 'manifest\\.json']
+const LEGACY_PAGES = ['registros', 'taller-artesano', 'artesanitas', 'js/', 'sw\\.js', 'manifest\\.json']
 
 const securityHeaders = [
   { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },

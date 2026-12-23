@@ -4,9 +4,11 @@ import { legacyFetch, negocioPath } from '@/lib/legacy/client'
 import { limaYmd } from '@/lib/pedidos/domain'
 import { toProductoTienda, type ProductoTienda } from './domain'
 import { CheckoutConfigSchema, PausadosSchema, ProductosPublicosSchema } from './schema'
+import { aTallerPublico, TalleresPublicosSchema, type TallerPublico } from './experiencias'
 import { ProveedorPublicoSchema } from './reclamaciones'
 
 export const TAG_CATALOGO = 'catalogo'
+export const TAG_TALLERES = 'talleres'
 
 export type Catalogo = { ok: true; productos: ProductoTienda[] } | { ok: false }
 
@@ -58,5 +60,20 @@ export async function obtenerProveedor(): Promise<{ razon_social: string; ruc: s
   } catch {
     cacheLife('seconds')
     return null
+  }
+}
+
+/** Talleres abiertos (`GET /talleres`: activos y desde hace 2 días). El ERP invalida el tag al guardar. */
+export async function obtenerTalleres(): Promise<{ ok: true; talleres: TallerPublico[] } | { ok: false }> {
+  'use cache'
+  cacheTag(TAG_TALLERES)
+  try {
+    const { talleres } = await legacyFetch(negocioPath('talleres'), { schema: TalleresPublicosSchema })
+    cacheLife('minutes')
+    const hoy = limaYmd(new Date())
+    return { ok: true, talleres: talleres.map(aTallerPublico).filter((t) => t.fecha >= hoy) }
+  } catch {
+    cacheLife('seconds')
+    return { ok: false }
   }
 }

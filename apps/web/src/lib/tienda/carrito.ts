@@ -33,6 +33,9 @@ function leer(): ItemCarrito[] {
   return cacheItems
 }
 
+/** Lectura puntual del carrito guardado (fuera de React). */
+export const leerCarrito = (): readonly ItemCarrito[] => leer()
+
 function escribir(items: ItemCarrito[]) {
   try {
     localStorage.setItem(CART_KEY, JSON.stringify(items))
